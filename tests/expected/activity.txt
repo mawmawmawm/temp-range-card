@@ -1,0 +1,82 @@
+history request: {"type":"history/history_during_period","entity_ids":["climate.living","binary_sensor.window"],"minimal_response":true,"no_attributes":false} | hours 25 | requests 1
+strip:
+  border 40+20@171.5 #111111/1
+  full 42+16@173 #c62f2f/1
+  rest 60+100@174 #111111/0.5
+  border 160+20@171.5 #111111/1
+  full 162+16@173 #c62f2f/1
+  rest 180+39@174 #111111/0.5
+  border 219+12@171.5 #111111/1
+  full 221+8@173 #1a8cff/1
+  rest 231+5@174 #111111/0.5
+  border 236+8@171.5 #111111/1
+  full 238+4@173 #1a8cff/1
+  rest 244+36@174 #111111/0.5
+  rest 40+157@185 #222222/0.5
+  border 197+12@182.5 #222222/1
+  full 199+8@184 #898781/1
+  rest 209+47@185 #222222/0.5
+  border 256+8@182.5 #222222/1
+  full 258+4@184 #898781/1
+  rest 264+16@185 #222222/0.5
+background, nothing picked: 0 | label margin: 36
+own series: tooltip false | silent true | encode {"x":-1,"y":-1}
+names:
+  pick=0 pressed=false "living: 21.0°, min 18.0, max 23.0, Heating 4.0 h (2×), Cooling 1.0 h (2×)"
+  pick=1 pressed=false "office: 20.0°, min 18.0, max 23.0, Open 30 min (2×)"
+  pick=undefined pressed=null "plain: 19.0°, min 18.0, max 23.0"
+picked 0: rows picked | row me,row,row | opened 0
+  [mdi:fire rgb(198, 47, 47)] Heating 4.0 h (2×) + [mdi:snowflake rgb(26, 140, 255)] Cooling 1.0 h (2×) | at right: -292px; bottom: -21px; 
+  back: full 40+20@15 #c62f2f/0.24 ; full 160+20@15 #c62f2f/0.24 ; full 220+10@15 #1a8cff/0.24 ; full 240+3@15 #1a8cff/0.24
+  curves: 2.2/1 1.5/0.3 1.5/0.3
+Enter on 1: [own icon of binary_sensor.window when on var(--primary-text-color)] Open 30 min (2×) | back: full 200+5@15 #898781/0.24 ; full 260+3@15 #898781/0.24 | focus kept on names: true
+same again: rows | total "" | back 0 | curves: 1 1.5
+row without activity, bar, reading open: sensor.plain, sensor.living, sensor.living
+HA replaced the series: strip back true | extra setOption 1
+nothing changed: extra setOption 0
+temperature change: extra setOption 0
+window opened half an hour ago: full 270+8@184 #898781/1 | office: 20.0°, min 18.0, max 23.0, Open 1.0 h (3×) | requests 1
+new chart instance (theme change): strip true
+no hvac_action, mode counts: bath: 22.0°, min 18.0, max 23.0, Heating 2.0 h (2×)
+unknown entity, not an entity: 0 marks | margin 8 | pick=undefined "bath: 22.0°, min 18.0, max 23.0" ; pick=undefined "plain: 19.0°, min 18.0, max 23.0"
+history fails: rows 3 | marks 0
+activity_dot unset, 29 30 60 120 min: 78+8 117+12 159+12 200+20 | fillings 80+4 119+8 161+8 202+16
+activity_dot unset, 72 h: 78+8 119+8 161+8 200+20 | fillings 80+4 121+4 163+4 202+16
+activity_dot 60: 78+8 119+8 159+12 200+20 | fillings 80+4 121+4 161+8 202+16
+activity_dot "60", 72 h: 78+8 119+8 159+12 200+20 | fillings 80+4 121+4 161+8 202+16
+activity_dot 0: 76+12 117+12 159+12 200+20 | fillings 78+8 119+8 161+8 202+16
+activity_dot not a number: 78+8 117+12 159+12 200+20 | fillings 80+4 119+8 161+8 202+16
+activity_dot negative: 78+8 117+12 159+12 200+20 | fillings 80+4 119+8 161+8 202+16
+activity_dot bursts too close share a border: 77+18 177+12 | fillings 79+4 84+4 89+4 179+8
+activity_state unset, other states: Heating 1.0 h (1×) | 1 marks
+activity_state washing (any case): Washing 1.0 h (1×) | 1 marks
+activity_state "Washing, rinsing": Active 1.5 h (1×) | 1 marks
+activity_state list: Active 1.5 h (1×) | 1 marks
+activity_state no match: Spinning 0 min | 0 marks
+activity_state empty: Open 30 min (2×) | 2 marks
+activity_state false (YAML off): Off 18.0 h (2×) | 2 marks
+activity_state climate drying: Drying 59 min (1×) | 1 marks
+activity_state climate cool, fan: Cooling 1.0 h (2×) | 2 marks
+activity_state climate mode heat: Heating 2.0 h (2×) | 2 marks
+activity_state constructor: Constructor 0 min | 0 marks
+one entity, two rows: Washing 1.0 h (1×) / Rinsing 30 min (1×)
+total, activity_color: [own icon of sensor.washer when washing rgb(144, 133, 233)] Washing 1.0 h (1×) | back: full 180+10@15 #9085e9/0.24
+total, activity_color not a colour: [own icon of sensor.washer when washing var(--secondary-text-color)] Washing 1.0 h (1×) | back: full 180+10@15 #898781/0.24
+total, heating keeps its red: [mdi:fire rgb(198, 47, 47)] Heating 2.0 h (2×) | back: full 40+10@15 #c62f2f/0.24
+total, climate drying: [mdi:water-percent var(--primary-text-color)] Drying 59 min (1×) | back: full 240+10@15 #898781/0.24
+theme's text colour: filling full 258+4@184 #e1e1e1/1 | back full 200+5@15 #e1e1e1/0.24
+height, 248, two lines: "276px"
+height, 15rem: "calc(28px + 15rem)"
+height, not set: ""
+height, 248, no activity: "248px"
+height, 248, never active: "248px"
+height, 248, HA without chart-setup: "248px"
+height, 248, chart refuses the series: "248px"
+tap area: display: block; left: 52px; top: 173px; width: 240px; height: 32px;
+taps: 0px -> 1 | 0px -> -1 | 10px -> 1 | 15px -> -1 | 16px -> 3 | 21px -> -1 | 32px -> 3 | opened 0
+no line, no tap area: "display: none;"
+option not set: history requests 0 | our series false
+HA without chart-setup: rows as without the option true | name opens sensor.living
+chart refuses the series: rows as without the option true | name opens sensor.living | tries 1
+show_chart false: history requests 0 | name opens sensor.living
+de: living: 21,0°, Min. 18,0, Max. 23,0, Heizen 4,0 h (2×), Kühlen 1,0 h (2×)

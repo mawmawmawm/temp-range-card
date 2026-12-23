@@ -17,6 +17,25 @@ const REFRESH_MS = 300000;
 const RETRY_MS = 30000; // after a failed statistics request
 const CHART_DEFAULTS = { chart_type: 'line', period: '5minute', stat_types: ['mean'], hide_legend: true };
 
+// Activity strip: an optional on/off entity per row (activity_entity), drawn as a line between the chart and its hours.
+const ACTIVITY_COLORS = { heat: '#c62f2f', cool: '#1a8cff', on: 'var(--primary-text-color)' }; // heat = the scale's warm end; on = the row's activity_color, else the theme's text colour: readable on dark and light
+// icons of the total; anything else: the entity's own icon in that state
+const ACTIVITY_ICONS = { heat: 'mdi:fire', cool: 'mdi:snowflake', drying: 'mdi:water-percent', fan: 'mdi:fan', defrosting: 'mdi:snowflake-melt' };
+const ACTIVE = { heating: 'heat', preheating: 'heat', cooling: 'cool', on: 'on', open: 'on', opening: 'on', closing: 'on' };
+const ACTIVITY_HOURS = 240; // the recorder keeps states for 10 days by default
+const STRIP = { top: 6, line: 8, gap: 3, rest: 2, pill: 12, inset: 2 }; // px; line = height of a pill and size of a dot, rest = the line between them, inset = border + air around the filling
+// climate: what it does (hvac_action), else its mode, as in Home Assistant's history graph; anything else: its state
+const MODES = { heat: 'heating', cool: 'cooling' };
+const activityState = (id, state, attrs) => (id.startsWith('climate.') ? attrs?.hvac_action ?? MODES[state] ?? state : state);
+// heat | cool | on, or null while not active; states = the row's activity_state, else the usual ones
+const activityKind = (v, states) => (states && !states.includes(String(v).toLowerCase()) ? null : Object.hasOwn(ACTIVE, v) ? ACTIVE[v] : states ? 'on' : null);
+// activity_state: one state, "a, b" or a list; unquoted on/off arrive as booleans in YAML dashboards
+const activityStates = (r) => {
+  const list = [r.activity_state ?? []].flat().flatMap((x) => (x === true ? 'on' : x === false ? 'off' : String(x ?? '').split(',')))
+    .map((x) => x.trim().toLowerCase()).filter(Boolean).map((x) => (r.activity_entity?.startsWith('climate.') && MODES[x]) || x);
+  return list.length ? list : null;
+};
+
 const num = (s) => { const x = s ? parseFloat(s.state) : NaN; return Number.isFinite(x) ? x : null; };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hexRgb = (h) => {
@@ -97,6 +116,9 @@ const FORM_SCHEMA = [
       humidity: { label: 'Show humidity', default: true, selector: { boolean: {} } },
       min_entity: { label: 'Min sensor', description: 'Optional: min from this sensor instead of the statistics.', selector: { entity: { filter: { domain: 'sensor' } } } },
       max_entity: { label: 'Max sensor', description: 'Optional: max from this sensor instead of the statistics.', selector: { entity: { filter: { domain: 'sensor' } } } },
+      activity_entity: { label: 'Activity', description: 'Optional: a thermostat, window, door or switch. The chart shows when it was heating, cooling, open or on.', selector: { entity: {} } },
+      activity_state: { label: 'Active state', description: 'Only for entities with other states, e.g. running. Several: separated by commas.', selector: { text: {} } },
+      activity_color: { label: 'Activity colour', description: 'Hex, e.g. #9085e9. Empty: the text colour. Heating stays red, cooling blue.', selector: { text: {} } },
     },
   } } },
   { name: 'include', selector: { target: { entity: SENSOR_FILTER } } },
@@ -134,6 +156,7 @@ const FORM_SCHEMA = [
         { value: '5minute', label: '5 minutes' }, { value: 'hour', label: 'Hour' }, { value: 'day', label: 'Day' },
         { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }] } } },
     ] },
+    { name: 'activity_dot', selector: num_box({ min: 0, max: 1440, unit_of_measurement: 'min' }) },
   ] },
   { type: 'expandable', name: '', title: 'Humidity', schema: [
     { type: 'grid', name: '', schema: [
@@ -157,11 +180,11 @@ const FORM_LABELS = {
   reading_position: 'Current reading',
   hours: 'Window', decimals: 'Decimals', frame: 'Card frame',
   show_scale: 'Scale row', scale_min: 'Scale min', scale_max: 'Scale max',
-  show_chart: 'Chart', min_y_axis: 'Chart min', max_y_axis: 'Chart max', fit_y_data: 'Extend to fit data', height: 'Chart height', period: 'Chart points',
+  show_chart: 'Chart', min_y_axis: 'Chart min', max_y_axis: 'Chart max', fit_y_data: 'Extend to fit data', height: 'Chart height', period: 'Chart points', activity_dot: 'Activity dot up to',
   humidity: 'Humidity', chart_mode: 'Chart starts on', humidity_scale_min: 'Humidity scale min', humidity_scale_max: 'Humidity scale max',
 };
 const FORM_HELPERS = {
-  entities: 'Drag to reorder. Per sensor: name, icon, colour, humidity, optional min/max sensors.',
+  entities: 'Drag to reorder. Per sensor: name, icon, colour, humidity, optional min/max sensors and activity.',
   include: 'Areas, floors, labels or devices: their sensors of the card\'s type are added after the list. Hidden and diagnostic sensors are left out.',
   sensor_type: 'Empty: from the first sensor. One type per card.',
   hours: 'Empty: 24 h, on battery cards 30 days.',
@@ -172,8 +195,9 @@ const FORM_HELPERS = {
   frame: 'Turn off inside a section that has its own background.',
   scale_min: 'Empty: from the data.',
   show_chart: 'Off: rows only, without the colour swatches.',
-  height: 'Empty: the chart picks its own. 4 section rows = 248 px.',
+  height: 'Empty: the chart picks its own. 4 section rows = 248 px. Activity lines are added on top.',
   period: 'Empty: smoothed by the window (5 minutes, past 10 days daily, past 90 days weekly means). Hour: no smoothing on long windows.',
+  activity_dot: 'Only for sensors with an activity: shorter times show as a dot, longer ones as a pill. Empty: 30 minutes on a 24 h window, more on longer ones.',
   humidity: 'Temperature cards: humidity bar under each temperature bar, and a °C / % switch on the chart.',
   chart_mode: 'Empty: °C. Each device then remembers the last switch.',
   humidity_scale_min: 'Empty: 30–70 %, widened to the data. Also the scale of humidity cards.',
@@ -192,6 +216,10 @@ const I18N = {
       humidity: 'Humidity',
       row: '{name}: {now}, min {min}, max {max}',
       chart: 'Chart',
+      heat: 'Heating',
+      cool: 'Cooling',
+      on: 'On',
+      active: 'Active',
       err_include: 'include: areas, floors, labels, devices or entities, e.g. include: { floor_id: upstairs }',
       err_entities: 'entities: list at least one sensor, or set include',
       err_sensor_type: 'sensor_type: one of {list}',
@@ -208,11 +236,11 @@ const I18N = {
       entities: 'Sensoren', include: 'Zusätzlich einbeziehen', sensor_type: 'Sensortyp', title: 'Titel', icon: 'Titelsymbol', row_label: 'Zeilen zeigen',
       name_width: 'Namensspalte', reading_position: 'Aktueller Wert', hours: 'Zeitraum', decimals: 'Nachkommastellen', frame: 'Kartenrahmen',
       show_scale: 'Skalenzeile', scale_min: 'Skala min', scale_max: 'Skala max',
-      show_chart: 'Diagramm', min_y_axis: 'Diagramm min', max_y_axis: 'Diagramm max', fit_y_data: 'An Daten anpassen', height: 'Diagrammhöhe', period: 'Diagrammpunkte',
+      show_chart: 'Diagramm', min_y_axis: 'Diagramm min', max_y_axis: 'Diagramm max', fit_y_data: 'An Daten anpassen', height: 'Diagrammhöhe', period: 'Diagrammpunkte', activity_dot: 'Aktivität als Punkt bis',
       humidity: 'Luftfeuchtigkeit', chart_mode: 'Diagramm startet mit', humidity_scale_min: 'Feuchteskala min', humidity_scale_max: 'Feuchteskala max',
     },
     helpers: {
-      entities: 'Ziehen zum Sortieren. Pro Sensor: Name, Symbol, Farbe, Luftfeuchtigkeit, optional Min-/Max-Sensoren.',
+      entities: 'Ziehen zum Sortieren. Pro Sensor: Name, Symbol, Farbe, Luftfeuchtigkeit, optional Min-/Max-Sensoren und Aktivität.',
       include: 'Bereiche, Etagen, Labels oder Geräte: ihre Sensoren vom Typ der Karte kommen nach der Liste dazu. Ausgeblendete und Diagnosesensoren bleiben draußen.',
       sensor_type: 'Leer: vom ersten Sensor. Ein Typ pro Karte.',
       hours: 'Leer: 24 h, bei Batterie-Karten 30 Tage.',
@@ -223,8 +251,9 @@ const I18N = {
       frame: 'Ausschalten in einem Abschnitt mit eigenem Hintergrund.',
       scale_min: 'Leer: aus den Daten.',
       show_chart: 'Aus: nur Zeilen, ohne Farbmarken.',
-      height: 'Leer: das Diagramm wählt selbst. 4 Abschnittszeilen = 248 px.',
+      height: 'Leer: das Diagramm wählt selbst. 4 Abschnittszeilen = 248 px. Aktivitätslinien kommen dazu.',
       period: 'Leer: geglättet nach Zeitraum (5 Minuten, ab 10 Tagen Tages-, ab 90 Tagen Wochenmittel). Stunde: keine Glättung bei langen Zeiträumen.',
+      activity_dot: 'Nur für Sensoren mit Aktivität: kürzere Zeiten sind ein Punkt, längere eine Pille. Leer: 30 Minuten bei 24 h, bei längeren Zeiträumen mehr.',
       humidity: 'Temperatur-Karten: Feuchtebalken unter jedem Temperaturbalken und ein °C / %-Schalter am Diagramm.',
       chart_mode: 'Leer: °C. Danach merkt sich jedes Gerät die letzte Wahl.',
       humidity_scale_min: 'Leer: 30–70 %, auf die Daten erweitert. Auch die Skala von Feuchte-Karten.',
@@ -235,6 +264,9 @@ const I18N = {
       humidity_entity: ['Feuchtesensor', 'Leer: der Feuchtesensor desselben Geräts.'], humidity: ['Luftfeuchtigkeit zeigen'],
       min_entity: ['Min-Sensor', 'Optional: Minimum von diesem Sensor statt aus der Statistik.'],
       max_entity: ['Max-Sensor', 'Optional: Maximum von diesem Sensor statt aus der Statistik.'],
+      activity_entity: ['Aktivität', 'Optional: Thermostat, Fenster, Tür oder Schalter. Das Diagramm zeigt, wann geheizt, gekühlt, offen oder an war.'],
+      activity_state: ['Aktiver Zustand', 'Nur für Entitäten mit anderen Zuständen, z. B. running. Mehrere mit Komma trennen.'],
+      activity_color: ['Aktivitätsfarbe', 'Hex, z. B. #9085e9. Leer: die Textfarbe. Heizen bleibt rot, Kühlen blau.'],
     },
     options: {
       temperature: 'Temperatur', humidity: 'Luftfeuchtigkeit', battery: 'Batterie', name: 'Name', icon: 'Symbol', both: 'Symbol und Name', end: 'Am Ende', start: 'Neben dem Namen',
@@ -248,6 +280,10 @@ const I18N = {
       humidity: 'Luftfeuchtigkeit',
       row: '{name}: {now}, Min. {min}, Max. {max}',
       chart: 'Diagramm',
+      heat: 'Heizen',
+      cool: 'Kühlen',
+      on: 'An',
+      active: 'Aktiv',
       err_include: 'include: Bereiche, Etagen, Labels, Geräte oder Entitäten, z. B. include: { floor_id: upstairs }',
       err_entities: 'entities: mindestens einen Sensor angeben oder include setzen',
       err_sensor_type: 'sensor_type: einer von {list}',
@@ -298,9 +334,15 @@ const STYLE = `
   .mode.on { display: flex; }
   .chartbox > .mode { position: absolute; top: 16px; right: 20px; }
   .header .mode { margin-left: auto; }
+  .hit { position: absolute; display: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .total { position: absolute; width: max-content; display: flex; gap: 12px; pointer-events: none; white-space: nowrap; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--primary-text-color); }
+  .total:empty { display: none; }
+  .total > span { display: flex; align-items: center; gap: 4px; }
+  .total.short .word { display: none; }
+  .total ha-icon, .total ha-state-icon { --mdc-icon-size: 16px; width: 16px; height: 16px; display: block; }
   .mode button { all: unset; cursor: pointer; padding: 2px 10px; font-size: 12px; font-weight: 500; line-height: 18px; color: var(--secondary-text-color); }
   .mode button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; border-radius: 12px; }
-  .name[tabindex]:focus-visible, .hnow[tabindex]:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
+  .name[tabindex]:focus-visible, .hnow[tabindex]:focus-visible, .val[tabindex]:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
   .mode button[aria-pressed="true"] { background: var(--primary-color); color: var(--text-primary-color, #fff); }
   .rows { display: grid; grid-template-columns: var(--trc-name-width, 100px) minmax(4ch, auto) minmax(48px, 1fr) minmax(4ch, auto) minmax(6ch, auto);
     column-gap: 6px; row-gap: 14px; align-items: center; padding: 12px 12px 0; font-size: 13px; }
@@ -333,6 +375,7 @@ const STYLE = `
   .hnow { font-size: 11px; font-weight: 400; color: var(--secondary-text-color); }
   .hnow.dry, .now.dry { color: var(--trc-dry-color, #d08a2e); }
   .hnow.wet, .now.wet { color: var(--trc-wet-color, #3987e5); }
+  .rows.picked .row:not(.me) > * { opacity: 0.55; }
   .warn { grid-column: 1 / -1; font-size: 12px; color: var(--secondary-text-color); }
   .axis.haxis { margin-top: -10px; }
   .rows.start { grid-template-columns: var(--trc-name-width, 100px) minmax(6ch, auto) minmax(4ch, auto) minmax(48px, 1fr) minmax(4ch, auto); }
@@ -405,6 +448,8 @@ class TempRangeCard extends HTMLElement {
       if (!o.entity) throw new Error(tx(this._hass?.language, 'text', 'err_entity', { i }));
       o.color = o.color || PALETTE[i % PALETTE.length];
       o.hum = null;
+      o.activity_entity = String(o.activity_entity ?? '').includes('.') ? String(o.activity_entity) : undefined;
+      o.activeStates = activityStates(o);
       return o;
     });
     this._rows = this._explicit.map((r) => ({ ...r }));
@@ -412,7 +457,7 @@ class TempRangeCard extends HTMLElement {
     this._config = { chart: true, show_scale: true, humidity: true, row_label: 'name', ...config };
     this._config.name_width = Number(config.name_width) || (this._config.row_label === 'icon' ? 24 : 100);
     // numbers typed in YAML (the editor limits them): unusable values fall back to the default instead of breaking the card
-    for (const k of ['scale_min', 'scale_max', 'humidity_scale_min', 'humidity_scale_max', 'hours', 'decimals']) {
+    for (const k of ['scale_min', 'scale_max', 'humidity_scale_min', 'humidity_scale_max', 'hours', 'decimals', 'activity_dot']) {
       const v = config[k];
       if (v == null) continue;
       const n = typeof v === 'number' || (typeof v === 'string' && v.trim() !== '') ? Number(v) : NaN;
@@ -446,6 +491,7 @@ class TempRangeCard extends HTMLElement {
     if (chart) chart.hass = hass;
     else if (this._config.chartOn && !this._chartPending[this._mode]) this._makeChart(this._mode);
     this._update(false);
+    if (this._liveActivity()) this._showActivity();
   }
 
   connectedCallback() {
@@ -473,11 +519,14 @@ class TempRangeCard extends HTMLElement {
     const header = c.title
       ? `<div class="header">${c.icon ? `<ha-icon icon="${esc(c.icon)}"></ha-icon>` : ''}${esc(c.title)}${mode}</div>` : '';
     this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card class="${c.frame === false ? 'frameless' : ''}">${header}`
-      + `<div class="chartbox"><div class="chart"></div>${header ? '' : mode}</div>`
+      + `<div class="chartbox"><div class="chart"></div>${header ? '' : mode}<div class="hit" aria-hidden="true"></div><div class="total" aria-hidden="true"></div></div>`
       + `<div class="rows" style="--trc-name-width:${c.name_width}px"></div></ha-card>`;
     this._chartEl = this.shadowRoot.querySelector('.chart');
     this._rowsEl = this.shadowRoot.querySelector('.rows');
     this._modeEl = this.shadowRoot.querySelector('.mode');
+    this._totalEl = this.shadowRoot.querySelector('.total'); // the picked row's; screen readers get it with the row's name
+    this._hitEl = this.shadowRoot.querySelector('.hit'); // over the activity lines; the row's name does the same from the keyboard
+    this._hitEl.addEventListener('click', (ev) => this._tapStrip(ev.clientY - this._hitEl.getBoundingClientRect().top));
     this._resize?.disconnect();
     if (window.ResizeObserver) (this._resize = new ResizeObserver(() => this._thinAxis())).observe(this._rowsEl);
     this._modeEl.addEventListener('click', (ev) => {
@@ -485,6 +534,8 @@ class TempRangeCard extends HTMLElement {
       if (m) this._setMode(m);
     });
     const open = (ev) => {
+      const pick = ev.composedPath().find((n) => n.dataset?.pick)?.dataset.pick;
+      if (pick != null) { this._pickRow(+pick); return; }
       const el = ev.composedPath().find((n) => n.dataset?.entity);
       if (el) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: el.dataset.entity }, bubbles: true, composed: true }));
     };
@@ -492,6 +543,18 @@ class TempRangeCard extends HTMLElement {
     this._rowsEl.addEventListener('keydown', (ev) => {
       if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.getAttribute?.('role') === 'button') { ev.preventDefault(); open(ev); }
     });
+  }
+
+  _pickRow(i) {
+    this._pick = this._pick === i ? null : i;
+    this._showActivity();
+  }
+
+  // a tap on the activity lines picks the nearest one's row
+  _tapStrip(y) {
+    const lines = this._strips[this._mode]?.lines || [], { top, line, gap } = STRIP;
+    const n = Math.max(0, Math.min(lines.length - 1, Math.floor((y - top + gap / 2) / (line + gap))));
+    if (lines.length) this._pickRow(lines[n]);
   }
 
   // narrow cards: a scale label that would touch the one before it is hidden; checked after each redraw and resize
@@ -519,6 +582,10 @@ class TempRangeCard extends HTMLElement {
     this._seen = null;
     this._charts = {};
     this._chartPending = {};
+    this._strips = {};
+    this._activity = {};
+    this._activityAt = 0;
+    this._pick = null;
     this._chartEl.replaceChildren();
     this._mode = this._wantMode === 'hum' && this._rows.some((r) => r.hum) ? 'hum' : 'temp';
     this._syncMode();
@@ -599,6 +666,7 @@ class TempRangeCard extends HTMLElement {
   _syncMode() {
     this._modeEl.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === this._mode)));
     for (const [m, el] of Object.entries(this._charts)) el.style.display = m === this._mode ? el.dataset.trcDisplay : 'none';
+    this._showTotal();
   }
 
   async _makeChart(mode) {
@@ -637,8 +705,9 @@ class TempRangeCard extends HTMLElement {
       const helpers = await window.loadCardHelpers();
       if (token !== this._token) return;
       const el = helpers.createCardElement(cfg);
+      if (this._rows.some((r) => r.activity_entity)) el.addEventListener('chart-setup', (ev) => this._stripReady(mode, ev, token));
       el.hass = this._hass;
-      this._chartEl.style.height = height == null ? '' : typeof height === 'number' ? `${height}px` : String(height);
+      this._sizeChart();
       el.dataset.trcDisplay = height == null ? '' : 'block';
       if (height != null) el.style.height = '100%';
       this._chartEl.appendChild(el);
@@ -651,9 +720,16 @@ class TempRangeCard extends HTMLElement {
     }
   }
 
+  // a set chart.height grows by the activity lines, so that they do not take their room from the curves
+  _sizeChart() {
+    const height = this._config.chart?.height, room = Math.max(0, ...Object.values(this._strips).map((s) => s.room || 0));
+    this._chartEl.style.height = height == null ? '' : typeof height === 'number' ? `${height + room}px` : room ? `calc(${height} + ${room}px)` : String(height);
+  }
+
   _update(force) {
     if (!this._hass || !this._config) return;
     if (this._needsStats && Date.now() - this._fetchedAt > REFRESH_MS) this._fetch();
+    if (this._config.chartOn && Date.now() - this._activityAt > REFRESH_MS) this._fetchActivity();
     const seen = this._ids.map((id) => this._hass.states[id]);
     const changed = !this._seen || seen.some((s, i) => s !== this._seen[i]);
     this._seen = seen;
@@ -688,6 +764,226 @@ class TempRangeCard extends HTMLElement {
       this._fetching = false;
       if (token !== this._token) this._update(true);
     }
+  }
+
+  async _fetchActivity() {
+    this._activityAt = Date.now();
+    const ids = [...new Set(this._rows.map((r) => r.activity_entity).filter((id) => id && this._hass.states[id]))];
+    if (!ids.length) return;
+    const token = this._token, now = Date.now(), hours = Math.min(ACTIVITY_HOURS, this._hours() + 1); // the chart starts an hour early
+    const res = await this._hass.callWS({
+      type: 'history/history_during_period', entity_ids: ids, minimal_response: true, no_attributes: !ids.some((id) => id.startsWith('climate.')),
+      start_time: new Date(now - hours * 3600000).toISOString(), end_time: new Date(now).toISOString(),
+    }).catch(() => null);
+    if (token !== this._token) return;
+    if (!res) { this._activityAt = now - REFRESH_MS + RETRY_MS; return; }
+    this._activity = Object.fromEntries(ids.map((id) => [id, (res[id] || []).map((x) => [x.lu * 1000, activityState(id, x.s, x.a)])]));
+    this._liveActivity();
+    this._showActivity();
+  }
+
+  // state changes since the last history request; true when there was one
+  _liveActivity() {
+    let changed = false;
+    for (const [id, log] of Object.entries(this._activity || {})) {
+      const s = this._hass.states[id];
+      const state = s ? activityState(id, s.state, s.attributes) : null;
+      if (state === (log[log.length - 1]?.[1] ?? null)) continue;
+      log.push([Date.parse(s?.last_updated) || Date.now(), state]);
+      changed = true;
+    }
+    return changed;
+  }
+
+  // stretches [from, to, kind] in which the row's activity_entity was active
+  _runs(r, hours = ACTIVITY_HOURS) {
+    const now = Date.now(), start = now - hours * 3600000, runs = [];
+    (this._activity[r.activity_entity] || []).forEach(([t, state], i, log) => {
+      const kind = activityKind(state, r.activeStates);
+      const a = Math.max(t, start), b = Math.min(log[i + 1]?.[0] ?? now, now), last = runs[runs.length - 1];
+      if (!kind || b <= a) return;
+      if (last && last[2] === kind && last[1] >= a) last[1] = b;
+      else runs.push([a, b, kind]);
+    });
+    return runs;
+  }
+
+  // active times shorter than this are a dot, in ms: activity_dot in minutes, else 1/48 of the window (30 min of 24 h)
+  _dotLimit() {
+    const min = this._config.activity_dot;
+    return (min >= 0 ? min : this._hours() * 1.25) * 60000;
+  }
+
+  // totals within the card's window, e.g. [{ kind: 'heat', raw: 'heating', label: 'Heating', amount: '4.3 h (5×)', text: both }]; words in Home Assistant's language
+  _totals(r) {
+    const h = this._hass, id = r.activity_entity, s = h.states[id], domain = id.split('.')[0], climate = domain === 'climate';
+    const runs = this._runs(r, Math.min(ACTIVITY_HOURS, this._hours()));
+    const kinds = ['heat', 'cool', 'on'].filter((k) => runs.some((x) => x[2] === k));
+    return (kinds.length ? kinds : [r.activeStates ? activityKind(r.activeStates[0], r.activeStates) : climate ? 'heat' : 'on']).map((kind) => {
+      const mine = runs.filter((x) => x[2] === kind), min = mine.reduce((sum, [a, b]) => sum + b - a, 0) / 60000;
+      const usual = { heat: 'heating', cool: 'cooling', on: ['cover', 'valve'].includes(domain) ? 'open' : 'on' }[kind];
+      const own = kind === 'on' && r.activeStates?.filter((x) => activityKind(x, r.activeStates) === 'on'); // activity_state: its own word, "Active" for several
+      const raw = own ? own[0] : usual;
+      const word = String((own?.length > 1 ? tx(h.language, 'text', 'active') : s && (climate ? h.formatEntityAttributeValue?.(s, 'hvac_action', raw) : h.formatEntityState?.(s, raw))) || (own ? raw : tx(h.language, 'text', kind)));
+      const time = min >= 59.5 ? `${formatNum(min / 60, h.locale || { language: h.language }, 1)} h` : min > 0 && min < 1 ? '<1 min' : `${Math.round(min)} min`;
+      const label = `${word[0].toUpperCase()}${word.slice(1)}`, amount = `${time}${mine.length ? ` (${mine.length}×)` : ''}`;
+      return { kind, raw, label, amount, text: `${label} ${amount}` };
+    });
+  }
+
+  _showActivity() {
+    this._render();
+    for (const mode of Object.keys(this._strips)) this._drawStrip(mode);
+    this._showTotal();
+  }
+
+  // the picked row's total above the plot's right edge: icon in the colour of its background, then the text
+  _showTotal() {
+    this._placeHit();
+    const strip = this._strips[this._mode], r = this._rows[this._pick], s = r && this._hass.states[r.activity_entity];
+    if (!strip?.box || !s) { this._totalEl.replaceChildren(); return; }
+    this._totalEl.replaceChildren(...this._totals(r).map(({ kind, raw, label, amount }) => {
+      const el = document.createElement('span'), known = ACTIVITY_ICONS[kind] || (s.entity_id.startsWith('climate.') && ACTIVITY_ICONS[raw]);
+      const icon = document.createElement(known ? 'ha-icon' : 'ha-state-icon');
+      if (known) icon.setAttribute('icon', known); else Object.assign(icon, { hass: this._hass, stateObj: s, stateValue: raw });
+      icon.style.color = cssColor((kind === 'on' && r.activity_color) || ACTIVITY_COLORS[kind]);
+      const word = document.createElement('span');
+      word.className = 'word';
+      word.textContent = label;
+      el.append(icon, word, amount);
+      return el;
+    }));
+    this._placeTotal(strip);
+  }
+
+  // An element of the card over the lines, not a click handler in the chart: Home Assistant zooms the chart on a double tap,
+  // and a row switched on and off is one.
+  _placeHit() {
+    const { ec, box, lines, room } = this._strips[this._mode] || {}, el = this._hitEl;
+    if (!box || !lines?.length) { el.style.display = 'none'; return; }
+    const dom = ec.getDom().getBoundingClientRect(), outer = el.parentNode.getBoundingClientRect();
+    if (!dom.width) return; // not on screen: placed with the next draw
+    el.style.cssText = `display: block; left: ${dom.left - outer.left + box.x}px; top: ${dom.top - outer.top + box.y + box.height}px; width: ${box.width}px; height: ${room + 4}px`;
+  }
+
+  _placeTotal({ ec, box }) {
+    const dom = ec.getDom().getBoundingClientRect(), outer = this._totalEl.parentNode.getBoundingClientRect();
+    if (!dom.width) return; // not on screen: placed with the next draw
+    const toggle = this._totalEl.parentNode.contains(this._modeEl) ? this._modeEl.offsetWidth : 0; // no header: the °C / % switch sits there
+    const taken = toggle ? toggle + 16 : 0;
+    this._totalEl.style.right = `${outer.right - dom.left - box.x - box.width + taken}px`;
+    this._totalEl.classList.remove('short');
+    this._totalEl.classList.toggle('short', this._totalEl.offsetWidth > box.width - taken); // too long: the icons say it
+    this._totalEl.style.bottom = `${outer.bottom - dom.top - box.y + 2}px`;
+  }
+
+  // ha-chart-base sends chart-setup (Home Assistant 2026.11+) for every new ECharts instance: first draw, theme change, back on
+  // the page. Without the event there is no strip, and everything else works as without activity_entity.
+  _stripReady(mode, ev, token) {
+    const ec = ev.composedPath()[0]?.chart;
+    if (token !== this._token || !ec?.setOption) return;
+    const strip = { ec };
+    this._strips[mode] = strip;
+    // new data replaces all series, ours included: put them back. ECharts may still be inside its setOption and would drop
+    // a nested one, so right after it; that is still before the next paint.
+    const missing = () => this._strips[mode] === strip && strip.box && !ec.isDisposed?.() && !this._stripShown(strip);
+    ec.on('finished', () => { if (missing()) queueMicrotask(() => { if (missing()) this._drawStrip(mode); }); });
+    this._showActivity();
+  }
+
+  _stripShown({ ec, box }) {
+    return ec.containPixel({ seriesId: 'trc-strip' }, [box.x + box.width / 2, box.y + box.height / 2]);
+  }
+
+  _drawStrip(mode) {
+    const strip = this._strips[mode];
+    if (!strip || strip.ec.isDisposed?.()) return;
+    try {
+      strip.ec.setOption(this._stripOption(strip, mode));
+      if (strip.ec.getOption().series.some((x) => x.id === 'trc-strip')) { this._sizeChart(); return; }
+    } catch (e) {
+      console.warn('temp-range-card: activity strip failed', e);
+    }
+    delete this._strips[mode]; // the chart does not take it: leave it alone, names open the sensor again
+    this._sizeChart();
+    this._render();
+    this._showTotal();
+  }
+
+  // Two custom series in Home Assistant's own chart: the lines below the plot, and the picked row's background.
+  _stripOption(strip, mode) {
+    const style = getComputedStyle(this), { top, line, gap, rest, pill, inset } = STRIP, limit = this._dotLimit();
+    const color = (c) => { const v = /^var\((--[\w-]+)\)$/.exec(c); return (v ? style.getPropertyValue(v[1]).trim() : c) || '#898781'; };
+    const picked = this._pick;
+    const rows = this._rows.map((r, i) => ({ r, i, color: color(cssColor(r.color)), runs: r.activity_entity ? this._runs(r) : [] }));
+    const lines = rows.filter((x) => x.runs.length); // never on: no line
+    strip.lines = lines.map((x) => x.i);
+    const room = strip.room = lines.length ? top + lines.length * (line + gap) : 0;
+    const rect = (x, y, width, height, fill, opacity, r = 0) => ({ type: 'rect', shape: { x, y, width, height, r }, style: { fill, opacity } });
+    // null when empty: ECharts keeps the old marks of a group that lost all its children
+    const group = (children) => (children.length ? { type: 'group', children } : null);
+    // from-to in px, at least min wide, inside the plot; null when outside
+    const span = (api, box, [a, b], min) => {
+      const right = box.x + box.width, x0 = Math.max(box.x, api.coord([a, 0])[0]), x1 = Math.min(right, api.coord([b, 0])[0]);
+      if (x1 < box.x || x0 > right) return null;
+      const w = Math.max(min, x1 - x0);
+      return [Math.min(x0, right - w), w];
+    };
+    const meaning = (kind, r) => color(kind === 'on' && r.activity_color ? cssColor(r.activity_color) : ACTIVITY_COLORS[kind]);
+    // whole pixels, so that borders stay sharp on every display
+    const drawLines = (params, api) => {
+      const box = params.coordSys, kids = [], left = Math.round(box.x), right = Math.round(box.x + box.width);
+      strip.box = { x: box.x, y: box.y, width: box.width, height: box.height };
+      lines.forEach(({ r, i, color: c, runs }, n) => {
+        const y = Math.round(box.y + box.height) + top + n * (line + gap), o = picked != null && picked !== i ? 0.3 : 1;
+        const pills = []; // [from, to, fillings]: border in the row's colour, filling = what it did
+        for (const run of runs) {
+          const at = span(api, box, run, 0);
+          if (!at) continue;
+          const w = run[1] - run[0] < limit - 1000 ? line : Math.max(pill, Math.round(at[1]));
+          const x = Math.max(left, Math.min(right - w, Math.round(at[0] + (at[1] - w) / 2)));
+          const fill = [x + inset, x + w - inset, run[2]], last = pills[pills.length - 1];
+          if (!last || x > last[1]) { pills.push([x, x + w, [fill]]); continue; }
+          last[1] = Math.max(last[1], x + w); // too close for two borders: one around both
+          const before = last[2][last[2].length - 1];
+          if (before[2] === fill[2] && fill[0] <= before[1]) before[1] = Math.max(before[1], fill[1]); else last[2].push(fill);
+        }
+        // resting line, from where the history starts
+        let from = Math.max(left, Math.round(api.coord([this._activity[r.activity_entity][0][0], 0])[0]));
+        const resting = (to) => { if (to > from) kids.push(rect(from, y + (line - rest) / 2, to - from, rest, c, 0.5 * o)); };
+        for (const [a, b, fills] of pills) {
+          resting(a);
+          from = b;
+          kids.push({ type: 'rect', shape: { x: a + 0.5, y: y + 0.5, width: b - a - 1, height: line - 1, r: (line - 1) / 2 }, style: { fill: 'none', stroke: c, lineWidth: 1, opacity: o } });
+          for (const [f, t, kind] of fills) kids.push(rect(f, y + inset, t - f, line - 2 * inset, meaning(kind, r), o, line / 2 - inset));
+        }
+        resting(right);
+      });
+      if (mode === this._mode) { // the chart was resized
+        this._placeHit();
+        if (picked != null) this._placeTotal(strip);
+      }
+      return group(kids);
+    };
+    const drawBack = (params, api) => {
+      const box = params.coordSys;
+      return group((picked == null ? [] : rows[picked].runs).flatMap((run) => {
+        const at = span(api, box, run, 3);
+        return at ? [rect(at[0], box.y, at[1], box.height, meaning(run[2], rows[picked].r), 0.24)] : [];
+      }));
+    };
+    // no x/y encoding: zooming must not filter them out, and the scale must not count them; no tooltip: they are not readings
+    const own = { type: 'custom', silent: true, animation: false, tooltip: { show: false }, encode: { x: -1, y: -1 }, data: [[0]] };
+    const series = [{ ...own, id: 'trc-strip', z: 3, clip: false, renderItem: drawLines }, { ...own, id: 'trc-back', z: 1, clip: true, renderItem: drawBack }];
+    if (picked != null || strip.styled) { // the picked row's curve stands out (HA's own lines are 1.5 px)
+      const ids = (strip.ec.getOption().series || []).map((x) => String(x.id));
+      rows.forEach(({ r, i }) => ids.filter((id) => id.startsWith(`${mode === 'hum' ? r.hum : r.entity}-`)).forEach((id) => {
+        const opacity = picked != null && picked !== i ? 0.3 : 1;
+        series.push({ id, z: picked === i ? 4 : 2, lineStyle: { opacity, width: picked === i ? 2.2 : 1.5 }, itemStyle: { opacity } });
+      }));
+      strip.styled = picked != null;
+    }
+    return { xAxis: [{ axisLabel: { margin: 8 + room } }], series };
   }
 
   // live value plus the stats min/max, widened by the live value
@@ -754,9 +1050,14 @@ class TempRangeCard extends HTMLElement {
       ? this._humScale(rows.flatMap((x) => (x.h ? [x.h.mn, x.h.mx, x.h.now] : [])), band, c.humidity_scale_min, c.humidity_scale_max) : null;
 
     const start = c.reading_position === 'start';
-    let html = rows.map(({ r, now, mn, mx, h, name }) => {
+    const strip = !!this._strips[this._mode]; // names pick their row only while the chart shows a strip
+    let html = rows.map(({ r, now, mn, mx, h, name }, i) => {
+      const active = strip && !!this._hass.states[r.activity_entity];
+      const say = T_('row', { name, now: now === null ? '–' : fmt(now, r.entity) + suffix, min: fmt(mn, r.entity), max: fmt(mx, r.entity) });
       const bar = `<div class="bar">${T.ticks}${isHum ? bandDiv(T) : ''}${this._seg(T, stops, mn, mx, r.color)}${now !== null ? `<div class="dot" style="left:${T.pos(now)}%"></div>` : ''}</div>`;
       let bars = bar, nowCell = now === null ? '–' : fmt(now, r.entity) + esc(suffix);
+      // the name picks the row, so the reading is what opens the sensor from the keyboard
+      if (active) nowCell = `<span class="val" role="button" tabindex="0" data-focus="n:${esc(r.entity)}" aria-label="${esc(say)}">${nowCell}</span>`;
       if (H) {
         let hbar = '<div class="hbar none"></div>';
         if (h) {
@@ -768,10 +1069,9 @@ class TempRangeCard extends HTMLElement {
         }
         bars = `<div class="bars">${bar}${hbar}</div>`;
       }
-      const say = T_('row', { name, now: now === null ? '–' : fmt(now, r.entity) + suffix, min: fmt(mn, r.entity), max: fmt(mx, r.entity) });
       const nowDiv = `<div class="now${isHum ? wetness(now, T) : ''}"${tint(now)}>${nowCell}</div>`;
-      return `<div class="row" data-entity="${esc(r.entity)}">`
-        + this._label(r, name, say) + (start ? nowDiv : '')
+      return `<div class="row${active && this._pick === i ? ' me' : ''}" data-entity="${esc(r.entity)}">`
+        + this._label(r, name, active ? [say, ...this._totals(r).map((t) => t.text)].join(', ') : say, active ? i : null) + (start ? nowDiv : '')
         + `<div class="mn">${fmt(mn, r.entity)}</div>${bars}`
         + `<div class="mx">${fmt(mx, r.entity)}</div>${start ? '' : nowDiv}</div>`;
     }).join('');
@@ -787,6 +1087,7 @@ class TempRangeCard extends HTMLElement {
     }
     this._rowsEl.classList.toggle('hum', !!H);
     this._rowsEl.classList.toggle('start', start);
+    this._rowsEl.classList.toggle('picked', strip && this._pick != null);
     this._modeEl.classList.toggle('on', !!(c.chartOn && H));
     this._modeEl.querySelector('[data-mode="temp"]').textContent = unit && unit !== '%' ? unit : '°C';
     this._modeEl.setAttribute('aria-label', T_('chart'));
@@ -800,9 +1101,10 @@ class TempRangeCard extends HTMLElement {
   }
 
   // the label cell is the row's keyboard target: Tab reaches it, Enter or Space opens the sensor (aria-label = the whole row)
-  _label(r, name, say) {
+  // pick = the row's number when its name picks it for the activity strip
+  _label(r, name, say, pick) {
     const c = this._config;
-    const a11y = `role="button" tabindex="0" data-focus="r:${esc(r.entity)}" aria-label="${esc(say)}"`;
+    const a11y = `role="button" tabindex="0" data-focus="r:${esc(r.entity)}" aria-label="${esc(say)}"${pick == null ? '' : ` data-pick="${pick}" aria-pressed="${this._pick === pick}"`}`;
     if (c.row_label !== 'icon' && c.row_label !== 'both') {
       return `<div class="name" ${a11y} title="${esc(name)}">${c.chartOn ? `<span class="sw" style="background:${esc(cssColor(r.color))}"></span>` : ''}${esc(name)}</div>`;
     }

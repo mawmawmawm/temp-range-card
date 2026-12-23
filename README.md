@@ -22,6 +22,7 @@ Every room's last 24 hours on one scale: a temperature chart, and per room a min
 - **One scale per card.** Every bar uses the same scale, coloured from cold blue through neutral grey to warm red; the dot is the current reading.
 - **Built-in chart.** Home Assistant's own `statistics-graph`, line colours matched to the row swatches, so the rows double as the legend.
 - **Humidity, optional.** A thin humidity bar under each temperature bar (24 h range, 40–60 % shaded) and the current humidity under the temperature. A °C / % switch flips the chart. The humidity sensor of the same device is picked up by itself; pick another per room, or turn it off.
+- **Activity strip, optional.** Give a row its thermostat, window, door or switch, and a line under the chart shows when it was heating, cooling, open or on. Tap the line or the row's name to see those times behind its curve.
 - **Humidity cards.** A card of humidity sensors shows humidity on the bars: 24 h range, comfort band, % chart.
 - **Rows from areas, floors and labels.** `include` picks sensors the way an action's target does; a new sensor in the room shows up by itself.
 - **Icons instead of names.** `row_label: icon` shows each room's icon in the row colour; on a phone the bars get about two thirds more room.
@@ -103,6 +104,9 @@ Every option is optional except `entities`, and the visual editor offers the sam
 | `humidity_entity` | humidity sensor on the same device | pick another one, e.g. a better sensor in the room |
 | `humidity` | `true` | `false`: no humidity for this row |
 | `min_entity`, `max_entity` | – | take min and max from these sensors instead of the statistics |
+| `activity_entity` | – | thermostat, window, door, switch, …: shows in the chart when it was active, see [Activity strip](#activity-strip) |
+| `activity_state` | heating, cooling, open, on | the state that counts as active, for entities with other states, e.g. `running` |
+| `activity_color` | text colour | colour of the activity; heating stays red, cooling blue |
 
 ### Include
 
@@ -113,7 +117,7 @@ Rows from areas, floors, labels or devices, so a new sensor shows up without edi
 | `floor_id`, `area_id`, `label_id`, `device_id`, `entity_id` | one id or a list each |
 | `exclude` | same keys; leaves sensors out again, e.g. a radiator valve's own sensor |
 
-`entities` come first, then what `include` finds, sorted by area. It takes sensors of the card's type with `state_class: measurement`; like actions, it leaves hidden and diagnostic sensors out when they are reached through an area, floor, label or device. Rows are named after their area (the sensor's name when an area has more than one), take the area's icon and continue the colour palette. Listing a sensor under `entities` as well gives it its own name, colour or icon. The visual editor's picker fills in the ids; in YAML they are the ids from *Settings → Areas, labels & zones*.
+`entities` come first, then what `include` finds, sorted by area. It takes sensors of the card's type with `state_class: measurement`; like actions, it leaves hidden and diagnostic sensors out when they are reached through an area, floor, label or device. Rows are named after their area (the sensor's name when an area has more than one), take the area's icon and continue the colour palette. Listing a sensor under `entities` as well gives it its own name, colour, icon or activity. The visual editor's picker fills in the ids; in YAML they are the ids from *Settings → Areas, labels & zones*.
 
 ### Card
 
@@ -143,7 +147,8 @@ Default `stops` (°C): `[[14, '#1c5cab'], [17, '#3987e5'], [19, '#898781'], [21,
 | option | default | |
 |---|---|---|
 | `show_chart` | `true` | `false` hides the chart, and with it the colour swatches (they are its legend). Icons keep their colour. `chart: false` does the same in YAML |
-| `chart` | – | options for Home Assistant's [`statistics-graph`](https://www.home-assistant.io/dashboards/statistics-graph/): `min_y_axis`, `max_y_axis`, `fit_y_data`, `period`, `chart_type`, …, plus `height` (px or CSS length; default: the chart picks its own) |
+| `activity_dot` | 30 on a 24 h window | minutes: shorter times on the [activity strip](#activity-strip) show as a dot, longer ones as a pill |
+| `chart` | – | options for Home Assistant's [`statistics-graph`](https://www.home-assistant.io/dashboards/statistics-graph/): `min_y_axis`, `max_y_axis`, `fit_y_data`, `period`, `chart_type`, …, plus `height` (px or CSS length; default: the chart picks its own; [activity lines](#activity-strip) are added to it) |
 
 ### Humidity
 
@@ -158,6 +163,35 @@ A card of humidity sensors (first sensor with `device_class: humidity`, or `sens
 | `humidity_scale_min`, `humidity_scale_max` | 30–70 %, widened to the data | humidity scale, also of humidity cards |
 | `humidity_chart` | `min_y_axis: 30`, `max_y_axis: 70`, `fit_y_data: true` | `statistics-graph` options for the % chart; anything not set (period, height, …) comes from `chart` |
 | `humidity_comfort` | `[40, 60]` | shaded band; below it the reading turns amber, above it blue (YAML only) |
+
+### Activity strip
+
+A row with an `activity_entity` gets a line in its colour between the chart and the hours, with a mark for every time the entity was active. The mark's border is the row's colour, its filling says what happened: red heating, blue cooling, anything else the theme's text colour (light on dark, dark on light) or the row's `activity_color`. Rows without one stay as they are.
+
+| mark | meaning |
+|---|---|
+| pill | active for 30 minutes or more; its length is the time (at least 12 px) |
+| dot | active for less than 30 minutes. All dots are the same size: at true length, 8 minutes would be only 2 to 4 px wide on 24 h |
+| several fillings in one border | several times, too close together for a border each. A gap is a pause, so the border shows the whole period, not how long it was active: tap it for the total |
+
+The limit between dot and pill grows with `hours`: 30 minutes on 24 h, 1.5 hours on 3 days, 3.5 hours on a week. `activity_dot` sets it to a fixed number of minutes; `0` draws pills only.
+
+A chart with a set `chart.height` grows by its lines (11 px each, plus 6 px), so the curves keep their room. Without `chart.height` the chart keeps its own height and the lines take their room from the curves; set one if you have many.
+
+| entity | counts as active |
+|---|---|
+| `climate` | heating and cooling, from its `hvac_action`; without one, while its mode is `heat` or `cool`. Drying and fan do not count |
+| `cover`, `valve` | open, opening, closing |
+| `binary_sensor`, `switch`, `input_boolean`, `light`, `fan` | on (a window or door sensor: open) |
+| anything else | the row's `activity_state` |
+
+`activity_state` takes one state or several (`washing, rinsing` or a YAML list), written as Home Assistant stores them (Developer tools → States), e.g. `cleaning` for a vacuum. It replaces the table above for that row: `drying` on a `climate` entity shows only the drying times.
+
+Tap a line on the strip or the row's name (or Enter on the name): the other rows step back, the active times show behind the chart in the colour of their filling, and the total for the card's window appears above it with an icon, e.g. `Heating 4.3 h (5×)` (only the icon and the time where the chart is too narrow). Tap again to go back. The rest of the row opens the sensor as before.
+
+The total is how long and how often over the window, not the current state. Its word and icon are the entity's own for the active state: a sensor shown as window says `Open`, one without a type says `On`. To change them, change "Show as" or the icon in the entity's settings. Several `activity_state` values say `Active`.
+
+Needs Home Assistant 2026.11 or newer and the chart; otherwise the option has no effect. The times come from Home Assistant's history, which keeps 10 days by default, so on longer charts the strip covers the last 10 days.
 
 ### Other sensors
 
@@ -236,6 +270,21 @@ humidity_chart:
 ```
 
 The switch at the top right flips the chart to humidity; the rows stay as they are. Each browser remembers the last choice per card; `chart_mode: humidity` makes a card start on % until someone switches.
+
+### Heating and open windows
+
+```yaml
+entities:
+  - entity: sensor.living_room_temperature
+    activity_entity: climate.living_room           # when it was heating or cooling
+  - entity: sensor.bedroom_temperature
+    activity_entity: binary_sensor.bedroom_window  # when it was open
+  - entity: sensor.laundry_temperature
+    activity_entity: sensor.washing_machine
+    activity_state: running                        # not an on/off entity: which state counts
+    activity_color: '#9085e9'                      # instead of the text colour
+  - entity: sensor.hall_temperature
+```
 
 ### Humidity only
 
@@ -323,6 +372,7 @@ stops: [[60, '#1c5cab'], [66, '#898781'], [72, '#898781'], [80, '#c62f2f']]
 - **"Custom element doesn't exist: temp-range-card".** The browser still has the old resource list: reload, or reset the frontend cache in the Companion app.
 - **Values differ by 0.1 from a Statistics helper.** The card reads 5-minute statistics and rounds to `decimals`; helpers round when they store.
 - **No humidity bar.** The humidity sensor is not on the temperature sensor's device: set `humidity_entity`. It also needs `state_class: measurement`.
+- **No activity strip.** It needs Home Assistant 2026.11 or newer. An entity that was never active in the window gets no line (one with its own states, like `running`, needs `activity_state`), and one excluded from the recorder has no history.
 - **A humidity bar where none belongs** (e.g. a floor-heating thermostat that reports humidity): `humidity: false` on that row.
 - **A row shows a thermometer instead of the room icon.** The sensor (or its device) has no area, or the area has no icon: set `icon` on the row.
 - **The chart always starts on °C / %.** The last switch is remembered per browser and card; a private window or cleared site data starts on `chart_mode` again.
@@ -338,6 +388,7 @@ stops: [[60, '#1c5cab'], [66, '#898781'], [72, '#898781'], [80, '#c62f2f']]
 ## How it works
 
 - Min and max: the websocket command `recorder/statistic_during_period` with a rolling window of `hours`, extended by the live state, refreshed every 5 minutes. Humidity the same way.
+- Activity strip: the websocket command `history/history_during_period` for the `activity_entity` ids, every 5 minutes and extended by live changes, drawn into the `statistics-graph` chart as two extra series. If Home Assistant's chart does not take them, the strip is left out and the chart stays.
 - Humidity sensor lookup: sensors with `device_class: humidity` on the temperature sensor's device; the one whose id matches with `temperature` → `humidity` wins, then the first that is neither hidden nor diagnostic.
 - Row icons: the row's `icon`, else the icon of the sensor's area (or its device's area), else the sensor's icon, else one for the card's type (thermometer, drop, battery, CO2, dots; others a gauge).
 - `include`: the sensor's own area, else its device's; labels count on the sensor, its device and its area; floors through their areas. Read from Home Assistant's registries, again whenever they change.
@@ -345,7 +396,7 @@ stops: [[60, '#1c5cab'], [66, '#898781'], [72, '#898781'], [80, '#c62f2f']]
 - The °C / % choice is stored in the browser's local storage per card (title + sensors); `chart_mode` only sets the start.
 - A new card from the card picker gets one temperature sensor per area (up to 8, named after the area), else the first three.
 - Rows redraw only when their own sensors change; until the first min/max arrive they stay hidden, so the scale doesn't jump.
-- The chart is Home Assistant's `statistics-graph`, created through the card helpers; `chart.height` switches it to fixed-height mode. The % chart is a second one, built on the first switch and kept.
+- The chart is Home Assistant's `statistics-graph`, created through the card helpers; `chart.height` switches it to fixed-height mode, and activity lines are added to that height. The % chart is a second one, built on the first switch and kept.
 
 ## Changes and feedback
 

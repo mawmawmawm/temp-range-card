@@ -12,7 +12,7 @@ The latest release and the latest beta. Fixes ship as a new version; older versi
 
 Like every dashboard card, it runs in the browser inside the Home Assistant frontend, with the rights of whoever is signed in.
 
-- **Reads** sensor states and the entity, device and area registries that the frontend already holds.
+- **Reads** sensor states and the entity, device and area registries that the frontend already holds, and, only for rows with `activity_entity`, the history of those entities.
 - **Asks Home Assistant** for min and max through the frontend's own connection: one websocket command, `recorder/statistic_during_period`.
 - **Draws the chart** with Home Assistant's own `statistics-graph` card.
 - **Stores** one value per card in the browser's local storage: the last °C / % chart choice.

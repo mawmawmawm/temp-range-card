@@ -1,0 +1,173 @@
+// Activity strip (activity_entity): history -> stretches, drawn into HA's chart through chart-setup; the name picks the row.
+const { JSDOM } = require('jsdom');
+const src = require('fs').readFileSync(process.argv[2], 'utf8');
+const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
+const NOW = Date.UTC(2026, 11, 17, 12), H = 3600000;
+w.eval(`Date.now = () => ${NOW}`);
+// stand-in for ha-chart-base's ECharts instance: keeps the options, forgets our series when HA sends new data
+let setup = true, refuse = false; const bases = [];
+// like ECharts' custom series: null removes the old marks, a group without children leaves them on screen
+const drawn = (old, out) => (!out ? { children: [] } : out.children.length ? out : old || out);
+const ecFor = (cfg) => {
+  let series = [], margin = null, sets = 0, busy = false; const on = {};
+  const ha = () => cfg.entities.map((e) => ({ id: `${e.entity}-mean` }));
+  series = ha();
+  return {
+    on: (n, f) => { on[n] = f; }, isDisposed: () => false, getDom: () => ({ getBoundingClientRect: () => ({ left: 12, top: 8, width: 300 }) }), containPixel: ({ seriesId }) => series.some((s) => s.id === seriesId),
+    getOption: () => ({ series }),
+    setOption: (o) => {
+      sets++; if (refuse || busy) return; margin = o.xAxis[0].axisLabel.margin;
+      for (const s of o.series) { const old = series.find((x) => x.id === s.id); if (old) Object.assign(old, s); else series.push({ ...s }); }
+      for (const s of series) if (s.renderItem) s.out = drawn(s.out, s.renderItem({ coordSys: { x: 40, y: 15, width: 240, height: 150 } }, { coord: ([t]) => [40 + 240 * (t - (NOW - 24 * H)) / (24 * H), 0] }));
+    },
+    newData: () => { series = ha(); busy = true; on.finished(); busy = false; }, idle: () => on.finished(),
+    get: (id) => series.find((s) => s.id === id), margin: () => margin, sets: () => sets,
+  };
+};
+w.loadCardHelpers = async () => ({ createCardElement: (cfg) => {
+  const el = w.document.createElement('div'), base = w.document.createElement('ha-chart-base');
+  el.attachShadow({ mode: 'open' }).appendChild(base);
+  base.fire = () => { base.chart = ecFor(cfg); base.dispatchEvent(new w.Event('chart-setup', { bubbles: true, composed: true })); };
+  bases.push(base);
+  if (setup) setTimeout(base.fire, 5);
+  return el;
+} });
+w.eval(src);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const s = (id, state, attributes = {}, t = NOW - 30 * H) => ({ entity_id: id, state, last_updated: new Date(t).toISOString(), attributes: { friendly_name: id.split('.')[1], ...attributes } });
+const T = { device_class: 'temperature', unit_of_measurement: '°C', state_class: 'measurement' };
+const states = {
+  'sensor.living': s('sensor.living', '21', T), 'sensor.office': s('sensor.office', '20', T), 'sensor.bath': s('sensor.bath', '22', T), 'sensor.plain': s('sensor.plain', '19', T),
+  'sensor.washer': s('sensor.washer', 'idle'), 'climate.living': s('climate.living', 'auto', { hvac_action: 'idle' }), 'climate.old': s('climate.old', 'heat'), 'binary_sensor.window': s('binary_sensor.window', 'off', { device_class: 'window' }),
+};
+const at = (h) => (NOW - h * H) / 1000; // h hours ago
+const act = (h, hvac_action) => ({ s: 'auto', a: { hvac_action }, lu: at(h) });
+const history = {
+  'climate.living': [act(30, 'heating'), act(22, 'idle'), act(12, 'preheating'), act(11, 'heating'), act(10, 'idle'), act(6, 'cooling'), act(5, 'idle'), act(4, 'cooling'), act(3.99, 'drying'), act(3, 'fan')],
+  'binary_sensor.window': [{ s: 'off', a: {}, lu: at(25) }, { s: 'on', lu: at(8) }, { s: 'unavailable', lu: at(7.5) }, { s: 'on', lu: at(2) }, { s: 'off', lu: at(1.995) }],
+  'sensor.washer': [{ s: 'idle', a: {}, lu: at(25) }, { s: 'Washing', lu: at(10) }, { s: 'rinsing', lu: at(9) }, { s: 'idle', lu: at(8.5) }, { s: 'heating', lu: at(4) }, { s: 'idle', lu: at(3) }],
+  'climate.old': [{ s: 'heat', a: {}, lu: at(25) }, { s: 'off', a: {}, lu: at(23) }, { s: 'heat', a: {}, lu: at(1) }],
+};
+let asked = [];
+const hass = { states, entities: {}, devices: {}, areas: {}, language: 'en', locale: { language: 'en', number_format: 'language' },
+  callWS: async (m) => { if (m.type !== 'history/history_during_period') return { min: 18, max: 23 }; asked.push(m); return history; },
+  formatEntityState: (st, v) => (st.attributes.device_class === 'window' && v === 'on' ? 'Open' : v) };
+const make = async (config, h = hass) => { const c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.opened = []; c.addEventListener('hass-more-info', (e) => c.opened.push(e.detail.entityId)); c.setConfig(config); c.hass = h; await sleep(40); return c; };
+// the picked row's total: icon (or the entity's own for that state), colour, text
+const total = (c) => [...c.shadowRoot.querySelectorAll('.total > span')].map((x) => { const i = x.firstChild; return `[${i.getAttribute('icon') || `own icon of ${i.stateObj.entity_id} when ${i.stateValue}`} ${i.style.color}] ${x.querySelector('.word').textContent} ${x.lastChild.textContent}`; }).join(' + ');
+const kids = (ec, id) => ec.get(id)?.out.children.map((k) => `${k.style.stroke ? 'border' : k.shape.height === 2 ? 'rest' : 'full'} ${Math.floor(k.shape.x)}+${Math.round(k.shape.width) + (k.style.stroke ? 1 : 0)}@${k.shape.y} ${k.style.stroke || k.style.fill}/${k.style.opacity}`);
+const names = (c) => [...c.shadowRoot.querySelectorAll('.name')];
+const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'climate.living' }, { entity: 'sensor.office', color: '#222222', activity_entity: 'binary_sensor.window' }, { entity: 'sensor.plain', color: '#333333' }];
+
+(async () => {
+  let c = await make({ entities: rows }), ec = bases.at(-1).chart;
+  const { start_time, end_time, ...ask } = asked[0];
+  console.log('history request:', JSON.stringify(ask), '| hours', (Date.parse(end_time) - Date.parse(start_time)) / H, '| requests', asked.length);
+  console.log('strip:\n  ' + kids(ec, 'trc-strip').join('\n  '));
+  console.log('background, nothing picked:', kids(ec, 'trc-back').length, '| label margin:', ec.margin());
+  console.log('own series: tooltip', ec.get('trc-strip').tooltip.show, '| silent', ec.get('trc-strip').silent, '| encode', JSON.stringify(ec.get('trc-strip').encode));
+  console.log('names:\n  ' + names(c).map((n) => `pick=${n.dataset.pick} pressed=${n.getAttribute('aria-pressed')} "${n.getAttribute('aria-label')}"`).join('\n  '));
+  names(c)[0].click();
+  console.log('picked 0:', c.shadowRoot.querySelector('.rows').className, '|', [...c.shadowRoot.querySelectorAll('.row')].map((r) => r.className).join(','), '| opened', c.opened.length);
+  console.log('  ' + total(c), '| at', c.shadowRoot.querySelector('.total').style.cssText, '\n  back:', kids(ec, 'trc-back').join(' ; '));
+  console.log('  curves:', rows.map((r) => { const l = ec.get(r.entity + '-mean'); return `${l.lineStyle.width}/${l.lineStyle.opacity}`; }).join(' '));
+  names(c)[1].dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true, cancelable: true }));
+  console.log('Enter on 1:', total(c), '| back:', kids(ec, 'trc-back').join(' ; '), '| focus kept on names:', names(c)[1].getAttribute('aria-pressed'));
+  names(c)[1].click();
+  console.log('same again:', c.shadowRoot.querySelector('.rows').className, '| total', JSON.stringify(total(c)), '| back', kids(ec, 'trc-back').length, '| curves:', ec.get('sensor.living-mean').lineStyle.opacity, ec.get('sensor.office-mean').lineStyle.width);
+  names(c)[2].click(); c.shadowRoot.querySelector('.bar').click(); c.shadowRoot.querySelector('.val').click();
+  console.log('row without activity, bar, reading open:', c.opened.join(', '));
+
+  let n = ec.sets(); ec.newData(); await sleep(0); // finished fires inside setOption, which drops nested calls
+  console.log('HA replaced the series: strip back', !!ec.get('trc-strip'), '| extra setOption', ec.sets() - n);
+  n = ec.sets(); ec.idle(); console.log('nothing changed: extra setOption', ec.sets() - n);
+  n = ec.sets(); c.hass = { ...hass, states: { ...states, 'sensor.living': s('sensor.living', '21.5', T) } };
+  console.log('temperature change: extra setOption', ec.sets() - n);
+  c.hass = { ...hass, states: { ...states, 'binary_sensor.window': s('binary_sensor.window', 'on', { device_class: 'window' }, NOW - H / 2) } };
+  console.log('window opened half an hour ago:', kids(ec, 'trc-strip').filter((k) => k.startsWith('full')).at(-1), '|', names(c)[1].getAttribute('aria-label'), '| requests', asked.length);
+  bases.at(-1).fire(); ec = bases.at(-1).chart;
+  console.log('new chart instance (theme change): strip', !!ec.get('trc-strip')); c.remove();
+
+  c = await make({ entities: [{ entity: 'sensor.bath', activity_entity: 'climate.old' }] }); ec = bases.at(-1).chart;
+  console.log('no hvac_action, mode counts:', names(c)[0].getAttribute('aria-label')); c.remove();
+  c = await make({ entities: [{ entity: 'sensor.bath', activity_entity: 'binary_sensor.never' }, { entity: 'sensor.plain', activity_entity: 7 }] }); ec = bases.at(-1).chart;
+  console.log('unknown entity, not an entity:', kids(ec, 'trc-strip').length, 'marks | margin', ec.margin(), '|', names(c).map((x) => `pick=${x.dataset.pick} "${x.getAttribute('aria-label')}"`).join(' ; ')); c.remove();
+  c = await make({ entities: rows }, { ...hass, callWS: async (m) => { if (m.type.startsWith('history')) throw new Error('no recorder'); return { min: 18, max: 23 }; } });
+  console.log('history fails: rows', c.shadowRoot.querySelectorAll('.row').length, '| marks', kids(bases.at(-1).chart, 'trc-strip').length); c.remove();
+
+  // dot (8 px) or pill (12 px and more): by minutes, whatever the width; the limit follows the window unless set
+  const dots = async (label, config, act = 'sensor.short') => {
+    states['sensor.short'] = s('sensor.short', 'off'); history['sensor.short'] = [{ s: 'off', lu: at(25) }, ...[[20, 29], [16, 30], [12, 60], [8, 120]].flatMap(([h, min]) => [{ s: 'on', lu: at(h) }, { s: 'off', lu: at(h - min / 60) }])];
+    states['sensor.burst'] = s('sensor.burst', 'off'); history['sensor.burst'] = [{ s: 'off', lu: at(25) }, ...[20, 19.5, 19, 10, 9.8, 9.6].flatMap((h) => [{ s: 'on', lu: at(h) }, { s: 'off', lu: at(h - 0.1) }])];
+    c = await make({ entities: [{ entity: 'sensor.bath', color: '#444444', activity_entity: act }], ...config });
+    const k = kids(bases.at(-1).chart, 'trc-strip').filter((x) => !x.startsWith('rest'));
+    console.log(`activity_dot ${label}:`, k.filter((x) => x.startsWith('border')).map((x) => /\d+\+\d+/.exec(x)[0]).join(' '), '| fillings', k.filter((x) => x.startsWith('full')).map((x) => /\d+\+\d+/.exec(x)[0]).join(' ')); c.remove(); };
+  await dots('unset, 29 30 60 120 min', {});
+  await dots('unset, 72 h', { hours: 72 });
+  await dots('60', { activity_dot: 60 });
+  await dots('"60", 72 h', { activity_dot: '60', hours: 72 });
+  await dots('0', { activity_dot: 0 });
+  await dots('not a number', { activity_dot: 'x' });
+  await dots('negative', { activity_dot: -5 });
+  await dots('bursts too close share a border', {}, 'sensor.burst');
+
+  const said = async (label, activity_entity, activity_state) => { c = await make({ entities: [{ entity: 'sensor.bath', activity_entity, activity_state }] });
+    console.log(`activity_state ${label}:`, names(c)[0].getAttribute('aria-label').split('23.0, ')[1], '|', kids(bases.at(-1).chart, 'trc-strip').filter((k) => k.startsWith('border')).length, 'marks'); c.remove(); };
+  await said('unset, other states', 'sensor.washer');
+  await said('washing (any case)', 'sensor.washer', 'washing');
+  await said('"Washing, rinsing"', 'sensor.washer', 'Washing, rinsing');
+  await said('list', 'sensor.washer', ['washing', 'rinsing']);
+  await said('no match', 'sensor.washer', 'spinning');
+  await said('empty', 'binary_sensor.window', '');
+  await said('false (YAML off)', 'binary_sensor.window', false);
+  await said('climate drying', 'climate.living', 'drying');
+  await said('climate cool, fan', 'climate.living', 'cool, fan');
+  await said('climate mode heat', 'climate.old', 'heat');
+  await said('constructor', 'sensor.washer', 'constructor');
+  c = await make({ entities: [{ entity: 'sensor.bath', activity_entity: 'sensor.washer', activity_state: 'washing' }, { entity: 'sensor.plain', activity_entity: 'sensor.washer', activity_state: 'rinsing' }] });
+  console.log('one entity, two rows:', names(c).map((x) => x.getAttribute('aria-label').split('23.0, ')[1]).join(' / ')); c.remove();
+
+  const picked = async (label, row) => { c = await make({ entities: [{ entity: 'sensor.bath', ...row }] }); names(c)[0].click();
+    console.log(`total, ${label}:`, total(c), '| back:', kids(bases.at(-1).chart, 'trc-back')[0]); c.remove(); };
+  await picked('activity_color', { activity_entity: 'sensor.washer', activity_state: 'washing', activity_color: '#9085e9' });
+  await picked('activity_color not a colour', { activity_entity: 'sensor.washer', activity_state: 'washing', activity_color: 'red;x' });
+  await picked('heating keeps its red', { activity_entity: 'climate.old', activity_color: '#9085e9' });
+  await picked('climate drying', { activity_entity: 'climate.living', activity_state: 'drying' });
+  c = await make({ entities: rows }); c.style.setProperty('--primary-text-color', '#e1e1e1'); names(c)[1].click();
+  console.log("theme's text colour: filling", kids(bases.at(-1).chart, 'trc-strip').filter((k) => k.startsWith('full')).at(-1), '| back', kids(bases.at(-1).chart, 'trc-back')[0]); c.remove();
+
+  // a set chart.height grows by the lines that are drawn
+  const tall = async (label, config) => { c = await make({ entities: rows, ...config }); const el = c.shadowRoot.querySelector('.chart');
+    console.log(`height, ${label}:`, JSON.stringify(el.style.height)); return el; };
+  await tall('248, two lines', { chart: { height: 248 } }); c.remove();
+  await tall('15rem', { chart: { height: '15rem' } }); c.remove();
+  await tall('not set', {}); c.remove();
+  await tall('248, no activity', { entities: rows.map(({ activity_entity, ...r }) => r), chart: { height: 248 } }); c.remove();
+  await tall('248, never active', { entities: [{ entity: 'sensor.bath', activity_entity: 'binary_sensor.never' }], chart: { height: 248 } }); c.remove();
+  setup = false; await tall('248, HA without chart-setup', { chart: { height: 248 } }); c.remove(); setup = true;
+  refuse = true; await tall('248, chart refuses the series', { chart: { height: 248 } }); c.remove(); refuse = false;
+
+  // taps on the lines: nearest line, same as its name; rows without a line are skipped
+  c = await make({ entities: [rows[2], rows[0], { entity: 'sensor.bath', activity_entity: 'binary_sensor.never' }, rows[1]] });
+  const hit = c.shadowRoot.querySelector('.hit');
+  console.log('tap area:', hit.style.cssText);
+  const tap = (y) => { hit.dispatchEvent(new w.MouseEvent('click', { clientY: y, bubbles: true, composed: true })); return `${y}px -> ${[...c.shadowRoot.querySelectorAll('.row')].findIndex((r) => r.classList.contains('me'))}`; };
+  console.log('taps:', [0, 0, 10, 15, 16, 21, 32].map(tap).join(' | '), '| opened', c.opened.length); c.remove();
+  c = await make({ entities: [{ entity: 'sensor.bath', activity_entity: 'binary_sensor.never' }] });
+  console.log('no line, no tap area:', JSON.stringify(c.shadowRoot.querySelector('.hit').style.cssText)); c.remove();
+
+  // exactly as without the option: no request, plain names
+  const plain = rows.map(({ activity_entity, ...r }) => r);
+  asked = []; const a = await make({ entities: plain });
+  console.log('option not set: history requests', asked.length, '| our series', !!bases.at(-1).chart.get('trc-strip'));
+  const same = (x) => x.shadowRoot.querySelector('.rows').outerHTML === a.shadowRoot.querySelector('.rows').outerHTML;
+  setup = false; const old = await make({ entities: rows }); names(old)[0].click();
+  console.log('HA without chart-setup: rows as without the option', same(old), '| name opens', old.opened.join());
+  setup = true; refuse = true; const no = await make({ entities: rows }); names(no)[0].click();
+  console.log('chart refuses the series: rows as without the option', same(no), '| name opens', no.opened.join(), '| tries', bases.at(-1).chart.sets()); refuse = false;
+  asked = []; const off = await make({ entities: rows, show_chart: false }); names(off)[0].click();
+  console.log('show_chart false: history requests', asked.length, '| name opens', off.opened.join());
+  const de = await make({ entities: rows }, { ...hass, language: 'de', locale: { language: 'de', number_format: 'language' } });
+  console.log('de:', names(de)[0].getAttribute('aria-label'));
+  process.exit(0);
+})();
