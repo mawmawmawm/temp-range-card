@@ -168,6 +168,10 @@ A card of humidity sensors (first sensor with `device_class: humidity`, or `sens
 
 A row with an `activity_entity` gets a line in its colour between the chart and the hours, with a mark for every time the entity was active. The mark's border is the row's colour, its filling says what happened: red heating, blue cooling, anything else the theme's text colour (light on dark, dark on light) or the row's `activity_color`. Rows without one stay as they are.
 
+<img alt="Card with every part labelled. Under the chart, the activity strip: a line per room with marks for heating (red), cooling (blue), open or on (white) and an own state (purple); dots are times under 30 minutes" src="screenshot-activity.png" width="580">
+
+Demo data, invented. Thermostats in the living room, dining room and kitchen, windows in the bedroom and kids' room, a tumble dryer with its own state and colour in the hall; the office has no activity, so no line.
+
 | mark | meaning |
 |---|---|
 | pill | active for 30 minutes or more; its length is the time (at least 12 px) |
