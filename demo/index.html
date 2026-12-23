@@ -101,12 +101,12 @@
     'sensor.kitchen_frame_battery': ['Kitchen', frame(48, 30, 25)],
     'sensor.studio_frame_battery': ['Studio', frame(70, 20, 12)],
   };
-  const sleep = (h, out = 31.5) => { const x = h < 12 ? h + 24 : h; return x >= 22.5 && x <= out ? (x - 22.5) / (out - 22.5) : 0; };
+  const sleep = (h, out = 31.35) => { const x = h < 12 ? h + 24 : h; return x < 22.5 ? 0 : x <= out ? (x - 22.5) / (out - 22.5) : Math.exp((out - x) / 0.2); }; // then the window opens
   const CO2 = {
     'sensor.bedroom_co2': ['Bedroom', series(560, (h) => 1350 * sleep(h), 40)],
-    'sensor.kids_co2': ['Kids', series(600, (h) => 1750 * sleep(h, 32), 40)],
+    'sensor.kids_co2': ['Kids', series(600, (h) => 1750 * sleep(h, 31.95), 40)],
     'sensor.living_room_co2': ['Living room', series(520, (h) => bump(h, 19.5, 1.8, 520), 30)],
-    'sensor.office_co2': ['Office', series(470, (h) => (h > 8 && h < 18 ? Math.min(1, (h - 8) / 2.2) * 700 : 0) + bump(h, 14, 2, 150), 30)],
+    'sensor.office_co2': ['Office', series(470, (h) => (h > 8 && h < 18 ? Math.min(1, (h - 8) / 2.2) * 700 : h >= 18 ? 700 * Math.exp((18 - h) / 0.25) : 0) + bump(h, 14, 2, 150), 30)],
   };
   const PM = {
     'sensor.kitchen_pm25': ['Kitchen', series(5, (h) => bump(h, 12.8, 0.35, 26) + bump(h, 18.8, 0.45, 34), 1.5)],
@@ -160,6 +160,10 @@
     'sensor.bedroom': ['binary_sensor.bedroom_window', { on: [[7.3, 7.7]] }],
     'sensor.kids': ['binary_sensor.kids_window', { on: [[7.1, 7.6], [8, 8.3]] }],
     'sensor.hall': ['sensor.washing_machine', { running: [[13, 14.6], [21, 22.4]] }, 'running', '#9085e9'],
+    // cards=co2activity: CO2 and the windows
+    'sensor.bedroom_co2': ['binary_sensor.bedroom_window', { on: [[7.3, 7.7]] }],
+    'sensor.kids_co2': ['binary_sensor.kids_balcony_door', { on: [[7.9, 8.6]] }],
+    'sensor.office_co2': ['binary_sensor.office_window', { on: [[17.9, 18.3]] }],
   };
   const history = {};
   for (const [act, on] of Object.values(ACTIVITY)) {
@@ -226,6 +230,7 @@
     frames: { title: 'Picture frames', icon: 'mdi:battery', hours: 4320, entities: Object.keys(FRAMES) },
     framesraw: { title: 'Picture frames', icon: 'mdi:battery', hours: 4320, chart: { period: 'hour' }, entities: Object.keys(FRAMES) },
     co2: { title: 'CO2', icon: 'mdi:molecule-co2', row_label: 'both', entities: Object.keys(CO2) },
+    co2activity: { title: 'CO2', icon: 'mdi:molecule-co2', row_label: 'both', entities: Object.keys(CO2).map((entity) => ({ entity, ...(ACTIVITY[entity] ? { activity_entity: ACTIVITY[entity][0] } : {}) })) },
     pm25: { title: 'PM2.5', row_label: 'both', entities: Object.keys(PM).map((entity) => (entity === 'sensor.outside_pm25' ? { entity, icon: 'mdi:tree' } : { entity })) },
     upstairs: { title: 'Upstairs', icon: 'mdi:home-thermometer', chart: { min_y_axis: 18, max_y_axis: 24 }, include: { floor_id: 'upstairs' } },
   };
@@ -238,6 +243,7 @@
   if (params.get('labels')) for (const k of Object.keys(cards)) cards[k] = { ...cards[k], row_label: params.get('labels') };
   if (params.get('reading')) for (const k of Object.keys(cards)) cards[k] = { ...cards[k], reading_position: params.get('reading') }; // &reading=start
   if (params.get('dot')) for (const k of Object.keys(cards)) cards[k] = { ...cards[k], activity_dot: +params.get('dot') }; // &dot=60
+  if (params.get('height')) for (const k of Object.keys(cards)) cards[k] = { ...cards[k], chart: { ...cards[k].chart, height: +params.get('height') } }; // &height=248
   if (params.get('humidity') === 'false') for (const k of Object.keys(cards)) cards[k] = { ...cards[k], humidity: false };
   if (params.get('width')) document.body.style.width = params.get('width') + 'px';
   for (const k of (params.get('cards') || 'indoor').split(',')) {
@@ -245,6 +251,7 @@
     document.getElementById('stack').appendChild(el);
     el.setConfig(cards[k]); el.hass = hass;
     if (params.get('mode') === 'hum') setTimeout(() => el.shadowRoot.querySelector('[data-mode=hum]').click(), 50);
+    if (params.get('pick')) setTimeout(() => el.shadowRoot.querySelector(`[data-pick="${params.get('pick')}"]`)?.click(), 400); // &pick=0: a row's activity
   }
 </script>
 <script>
