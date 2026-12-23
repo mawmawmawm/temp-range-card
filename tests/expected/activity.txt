@@ -72,6 +72,8 @@ height, 248, no activity: "248px"
 height, 248, never active: "248px"
 height, 248, HA without chart-setup: "248px"
 height, 248, chart refuses the series: "248px"
+disposed chart: state change ok | tap ok | total "" | tap area none
+  chart back: [own icon of binary_sensor.window when on var(--primary-text-color)] Open 30 min (2×) | tap area block
 tap area: display: block; left: 52px; top: 173px; width: 240px; height: 32px;
 taps: 0px -> 1 | 0px -> -1 | 10px -> 1 | 15px -> -1 | 16px -> 3 | 21px -> -1 | 32px -> 3 | opened 0
 no line, no tap area: "display: none;"

@@ -837,10 +837,17 @@ class TempRangeCard extends HTMLElement {
     this._showTotal();
   }
 
+  // Home Assistant disposes a chart that is out of view and has to change (theme, back on the page) and sets up a new one once
+  // it is seen again. Until then the old one has no element: asking for it throws, and an error in `set hass` costs the card.
+  _liveStrip() {
+    const strip = this._strips[this._mode];
+    return strip && !strip.ec.isDisposed?.() ? strip : undefined;
+  }
+
   // the picked row's total above the plot's right edge: icon in the colour of its background, then the text
   _showTotal() {
     this._placeHit();
-    const strip = this._strips[this._mode], r = this._rows[this._pick], s = r && this._hass.states[r.activity_entity];
+    const strip = this._liveStrip(), r = this._rows[this._pick], s = r && this._hass.states[r.activity_entity];
     if (!strip?.box || !s) { this._totalEl.replaceChildren(); return; }
     this._totalEl.replaceChildren(...this._totals(r).map(({ kind, raw, label, amount }) => {
       const el = document.createElement('span'), known = ACTIVITY_ICONS[kind] || (s.entity_id.startsWith('climate.') && ACTIVITY_ICONS[raw]);
@@ -859,7 +866,7 @@ class TempRangeCard extends HTMLElement {
   // An element of the card over the lines, not a click handler in the chart: Home Assistant zooms the chart on a double tap,
   // and a row switched on and off is one.
   _placeHit() {
-    const { ec, box, lines, room } = this._strips[this._mode] || {}, el = this._hitEl;
+    const { ec, box, lines, room } = this._liveStrip() || {}, el = this._hitEl;
     if (!box || !lines?.length) { el.style.display = 'none'; return; }
     const dom = ec.getDom().getBoundingClientRect(), outer = el.parentNode.getBoundingClientRect();
     if (!dom.width) return; // not on screen: placed with the next draw

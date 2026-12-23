@@ -9,11 +9,11 @@ let setup = true, refuse = false; const bases = [];
 // like ECharts' custom series: null removes the old marks, a group without children leaves them on screen
 const drawn = (old, out) => (!out ? { children: [] } : out.children.length ? out : old || out);
 const ecFor = (cfg) => {
-  let series = [], margin = null, sets = 0, busy = false; const on = {};
+  let series = [], margin = null, sets = 0, busy = false, gone = false; const on = {};
   const ha = () => cfg.entities.map((e) => ({ id: `${e.entity}-mean` }));
   series = ha();
   return {
-    on: (n, f) => { on[n] = f; }, isDisposed: () => false, getDom: () => ({ getBoundingClientRect: () => ({ left: 12, top: 8, width: 300 }) }), containPixel: ({ seriesId }) => series.some((s) => s.id === seriesId),
+    on: (n, f) => { on[n] = f; }, isDisposed: () => gone, dispose: () => { gone = true; }, getDom: () => (gone ? null : { getBoundingClientRect: () => ({ left: 12, top: 8, width: 300 }) }), containPixel: ({ seriesId }) => series.some((s) => s.id === seriesId),
     getOption: () => ({ series }),
     setOption: (o) => {
       sets++; if (refuse || busy) return; margin = o.xAxis[0].axisLabel.margin;
@@ -146,6 +146,13 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   await tall('248, never active', { entities: [{ entity: 'sensor.bath', activity_entity: 'binary_sensor.never' }], chart: { height: 248 } }); c.remove();
   setup = false; await tall('248, HA without chart-setup', { chart: { height: 248 } }); c.remove(); setup = true;
   refuse = true; await tall('248, chart refuses the series', { chart: { height: 248 } }); c.remove(); refuse = false;
+
+  // HA disposed the chart (out of view), then the thermostat changes: an error in set hass would replace the card with HA's error card
+  c = await make({ entities: rows }); names(c)[0].click(); bases.at(-1).chart.dispose();
+  const change = { ...hass, states: { ...states, 'climate.living': s('climate.living', 'auto', { hvac_action: 'heating' }, NOW - H / 2) } };
+  const tryIt = (f) => { try { f(); return 'ok'; } catch (e) { return `throws ${e.message}`; } };
+  console.log('disposed chart: state change', tryIt(() => { c.hass = change; }), '| tap', tryIt(() => names(c)[1].click()), '| total', JSON.stringify(total(c)), '| tap area', c.shadowRoot.querySelector('.hit').style.display);
+  bases.at(-1).fire(); console.log('  chart back:', total(c), '| tap area', c.shadowRoot.querySelector('.hit').style.display); c.remove();
 
   // taps on the lines: nearest line, same as its name; rows without a line are skipped
   c = await make({ entities: [rows[2], rows[0], { entity: 'sensor.bath', activity_entity: 'binary_sensor.never' }, rows[1]] });
