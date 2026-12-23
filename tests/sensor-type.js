@@ -50,6 +50,11 @@ const show = (card) => {
   card = await mk({ entities: [{ entity: 'sensor.bad_humidity' }, { entity: 'sensor.wohn_temperature', name: 'Wohn' }] });
   console.log('mixed (humidity first):\n  ' + show(card));
 
+  const f = { ...states['sensor.wohn_temperature'], entity_id: 'sensor.garage', state: '50', attributes: { ...states['sensor.wohn_temperature'].attributes, friendly_name: 'Garage', unit_of_measurement: '°F' } };
+  states['sensor.garage'] = f;
+  card = await mk({ entities: [{ entity: 'sensor.wohn_temperature' }, { entity: 'sensor.garage' }] });
+  console.log('°C and °F:', [...card.shadowRoot.querySelectorAll('.warn')].map((x) => x.textContent).join(' / '));
+
   for (const bad of ['co2', 'Humidity', 1]) {
     try { (await mk({ sensor_type: bad, entities: ['sensor.mqtt_rh'] })); console.log('FAIL accepted', bad); } catch (e) { console.log(`sensor_type ${JSON.stringify(bad)}: rejected ->`, e.message); }
   }

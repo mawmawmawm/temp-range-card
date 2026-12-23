@@ -23,6 +23,7 @@ mixed (humidity first):
   bad_humidity | 55 93 | now 72 % (now wet) | band true | hbar false
   Wohn | 19 22 | now 21 % (now dry) | band true | hbar false
   axis: 0 20 40 60 80 100 % | switch: false | warn: Wohn: not a humidity sensor. One sensor type per card (sensor_type).
+°C and °F: Garage: not in °C. One unit per card.
 sensor_type "co2": rejected -> sensor_type: one of temperature, humidity, battery, carbon_dioxide, pm25
 sensor_type "Humidity": rejected -> sensor_type: one of temperature, humidity, battery, carbon_dioxide, pm25
 sensor_type 1: rejected -> sensor_type: one of temperature, humidity, battery, carbon_dioxide, pm25

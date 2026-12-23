@@ -11,6 +11,12 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - **`activity_dot`** sets how many minutes make a pill instead of a dot. Default 30 on a 24 h window, more on longer ones.
 - A chart with a set `chart.height` grows by its activity lines (11 px each, plus 6 px), so the curves keep their room.
 
+### Fixed
+- Rows in another unit than the first one (°F next to °C) get a hint under the rows; until now they shared the scale without a word.
+
+### Docs
+- README rewritten. Every example has its code and a picture taken from that code (`demo/readme.js`).
+
 ### Editor
 - New fields: Activity, Active state and Activity colour (per sensor), Activity dot up to (under Chart).
 

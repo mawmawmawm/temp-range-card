@@ -217,6 +217,7 @@ const I18N = {
     types: { temperature: 'temperature', humidity: 'humidity', battery: 'battery', carbon_dioxide: 'CO2', pm25: 'PM2.5' },
     text: {
       warn: '{names}: not a {type} sensor. One sensor type per card (sensor_type).',
+      units: '{names}: not in {unit}. One unit per card.',
       none: 'No sensors match include.',
       humidity: 'Humidity',
       row: '{name}: {now}, min {min}, max {max}',
@@ -281,6 +282,7 @@ const I18N = {
     types: { temperature: 'Temperatur', humidity: 'Luftfeuchtigkeit', battery: 'Batterie' },
     text: {
       warn: '{names}: kein Sensor vom Typ {type}. Ein Sensortyp pro Karte (sensor_type).',
+      units: '{names}: nicht in {unit}. Eine Einheit pro Karte.',
       none: 'Keine Sensoren passen zu include.',
       humidity: 'Luftfeuchtigkeit',
       row: '{name}: {now}, Min. {min}, Max. {max}',
@@ -1124,6 +1126,8 @@ class TempRangeCard extends HTMLElement {
     if (other.length) {
       html += `<div class="warn">${esc(T_('warn', { names: other.map((x) => x.name).join(', '), type: tx(lang, 'types', this._kind) ?? this._kind }))}</div>`;
     }
+    const odd = rows.filter((x) => x.s?.attributes.unit_of_measurement && x.s.attributes.unit_of_measurement !== unit && !other.includes(x));
+    if (odd.length) html += `<div class="warn">${esc(T_('units', { names: odd.map((x) => x.name).join(', '), unit }))}</div>`;
     if (!rows.length) html = `<div class="warn">${esc(T_('none'))}</div>`;
     if (c.show_scale && rows.length) {
       html += `<div class="axis">${T.labels(isHum || (!isTemp && unit === '%') ? ' %' : '', tickFmt)}</div>`;

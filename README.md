@@ -1,8 +1,8 @@
-<p align="center"><img src="art/hero.png" alt="Temperature Range Card*, a Home Assistant dashboard card. *And humidity, batteries, CO2, PM2.5 and most other sensors. Min, max and now on one scale; no helpers: long-term statistics; rows from areas, floors and labels; windows up to a year, smooth charts. Shown: an indoor temperature card and a battery card with invented demo data" width="880"></p>
+<p align="center"><img src="art/hero.png" alt="Temperature Range Card*, a Home Assistant dashboard card. *And humidity, batteries, CO2, PM2.5 and most other sensors. Shown: a temperature card with its activity strip and a battery card, both with invented demo data" width="880"></p>
 
-Every room's last 24 hours on one scale: a temperature chart, and per room a min–max bar with the current reading. Humidity rides along where the sensor has it.
+A chart shows how temperatures moved. It is bad at telling you which room ran warm today, and by how much. This card adds a row per room under Home Assistant's own chart: minimum, maximum and the current reading, all rooms on one scale. Since v0.8 it can also show when the heating ran or a window stood open.
 
-\*And humidity, batteries, CO2, PM2.5 and most other sensors with statistics: min, max and now over hours or months ([other sensors](#other-sensors)).
+\*The name stopped being accurate in v0.7. Humidity, batteries, CO2, PM2.5 and most other sensors with statistics work too ([other sensors](#other-sensors)).
 
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
 [![Release](https://img.shields.io/github/v/release/mawmawmawm/temp-range-card)](https://github.com/mawmawmawm/temp-range-card/releases/latest)
@@ -11,72 +11,61 @@ Every room's last 24 hours on one scale: a temperature chart, and per room a min
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mawmawmawm&repository=temp-range-card&category=plugin)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="screenshot-dark.png">
-  <img alt="Temperature Range Card with every part labelled: °C / % chart switch; under the chart the activity strip, a line per room with marks for heating, cooling, open or on and an own state, dots for times under 30 minutes; per room swatch, name, 24 h min, temperature range bar, humidity range bar, 24 h max, current temperature and humidity" src="screenshot-light.png" width="580">
+  <source media="(prefers-color-scheme: dark)" srcset="images/labelled-dark.png">
+  <img alt="The card with every part labelled: °C / % chart switch; under the chart the activity strip, a line per room with marks for heating, cooling, open or on and an own state, dots for times under 30 minutes; per room chart colour, name, 24 h min, temperature range, humidity range, 24 h max, current temperature and humidity" src="images/labelled-light.png" width="580">
 </picture>
 
-Demo data, invented. The [activity strip](#activity-strip) under the chart is optional and needs Home Assistant 2026.11 or newer.
+All pictures show invented demo data. They are taken from the YAML next to them by a script, so if a picture and its code disagree, that is a bug.
 
-## Features
+<details>
+<summary>The code of the card above</summary>
 
-- **No helpers.** Min and max come straight from Home Assistant's long-term statistics, as a rolling window (24 h unless set).
-- **Batteries, CO2, PM2.5 and other sensors.** Same rows for any sensor with statistics: battery cards colour low levels and look back 30 days, CO2 and PM2.5 cards colour high readings; anything else (power, lux, …) gets bars in the row colour. One sensor type per card.
-- **One scale per card.** Every bar uses the same scale, coloured from cold blue through neutral grey to warm red; the dot is the current reading.
-- **Built-in chart.** Home Assistant's own `statistics-graph`, line colours matched to the row swatches, so the rows double as the legend.
-- **Humidity, optional.** A thin humidity bar under each temperature bar (24 h range, 40–60 % shaded) and the current humidity under the temperature. A °C / % switch flips the chart. The humidity sensor of the same device is picked up by itself; pick another per room, or turn it off.
-- **Activity strip, optional.** Give a row its thermostat, window, door or switch, and a line under the chart shows when it was heating, cooling, open or on. Tap the line or the row's name to see those times behind its curve.
-- **Humidity cards.** A card of humidity sensors shows humidity on the bars: 24 h range, comfort band, % chart.
-- **Rows from areas, floors and labels.** `include` picks sensors the way an action's target does; a new sensor in the room shows up by itself.
-- **Icons instead of names.** `row_label: icon` shows each room's icon in the row colour; on a phone the bars get about two thirds more room.
-- **Fits into sections.** `frame: false` drops the card's own box, `chart.height` matches the chart to a section's grid rows.
-- **°C and °F.** The colour scale follows the sensor's unit.
+<!-- picture: labelled-dark.png theme=dark annotate=1 -->
+<!-- picture: labelled-light.png theme=light annotate=1 -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+icon: mdi:home-thermometer
+entities:
+  - entity: sensor.living_room_temperature
+    activity_entity: climate.living_room
+  - entity: sensor.dining_temperature
+    activity_entity: climate.dining
+  - entity: sensor.kitchen_temperature
+    activity_entity: climate.kitchen
+  - entity: sensor.office_temperature          # no activity, no line
+  - entity: sensor.hall_temperature
+    activity_entity: sensor.tumble_dryer
+    activity_state: running                    # not an on/off entity: the state that counts
+    activity_color: '#9085e9'
+  - entity: sensor.bedroom_temperature
+    activity_entity: binary_sensor.bedroom_window
+  - entity: sensor.kids_temperature
+    activity_entity: binary_sensor.kids_window
+chart:
+  min_y_axis: 18
+  max_y_axis: 24
+  fit_y_data: true
+  height: 248
+```
 
-## Gallery
-
-Same card, different options. Demo data, invented.
-
-<table>
-<tr>
-<td width="33%"><img alt="Phone width, rows with names" src="gallery-phone.png"><br>Phone, rows with names (default)</td>
-<td width="33%"><img alt="Phone width, room icons instead of names, inside a section" src="screenshot-icons.png"><br><code>row_label: icon</code>, inside a section (<code>frame: false</code>)</td>
-<td width="33%"><img alt="Chart switched to humidity" src="screenshot-humidity.png"><br>Chart switched to %</td>
-</tr>
-<tr>
-<td><img alt="Temperature only, no humidity" src="gallery-temperature-only.png"><br><code>humidity: false</code></td>
-<td><img alt="Rows only, no chart" src="gallery-rows-only.png"><br><code>show_chart: false</code></td>
-<td><img alt="Icon and name, no chart, light theme" src="gallery-icon-name-light.png"><br><code>row_label: both</code>, no chart, light theme</td>
-</tr>
-<tr>
-<td valign="top"><img alt="Battery card over 30 days: low levels in amber and red, a recharged picture frame, a replaced battery" src="gallery-battery.png"><br>Batteries: <code>sensor_type: battery</code>, 30 days</td>
-<td valign="top"><img alt="CO2 and PM2.5 cards over 24 hours, high readings in amber and red" src="gallery-air.png"><br>CO2 and PM2.5, <code>row_label: both</code></td>
-<td></td>
-</tr>
-</table>
-
-On a wider screen the bars get the extra room:
-
-<img alt="Wide card on a tablet or desktop: long bars, icons and names" src="gallery-wide.png" width="820">
-
-## Why
-
-A chart shows how temperatures moved. What it doesn't show at a glance is which room ran warm or cold today, and by how much. The rows add exactly that. A thermometer catching the late-afternoon sun turns into a long red bar you can't miss.
-
-It started as a button-card template with two Statistics helpers per room. It worked, but it was no fun to set up.
+</details>
 
 ## Installation
 
-### HACS
+**HACS:** click the button above, or add this repository under HACS → ⋮ → **Custom repositories** (type **Dashboard**). Download the card, then reload the browser. The Companion app is more attached to its cache: Settings → Debugging → Reset frontend cache.
 
-1. Click the **Open in HACS** button above, or add this repository under HACS → ⋮ → **Custom repositories** (type **Dashboard**).
-2. **Download** the card. HACS registers the resource.
-3. Reload the browser (on the Companion app: Settings → Debugging → Reset frontend cache).
+**By hand:** copy `temp-range-card.js` to `/config/www/` and add `/local/temp-range-card.js` as a JavaScript module under *Settings → Dashboards → ⋮ → Resources*.
 
-### Manual
-
-Copy `temp-range-card.js` to `/config/www/`, then add `/local/temp-range-card.js` as a JavaScript module under *Settings → Dashboards → ⋮ → Resources*.
+The card needs Home Assistant 2024.8. The [activity strip](#activity-strip) needs 2026.11, because that is the first version that lets a card draw into its charts. On older versions everything else works and the strip is left out.
 
 ## Quick start
 
+A list of sensors is a complete config. Humidity comes along by itself when the temperature sensor's device also measures it.
+
+<img align="right" width="372" alt="Card with three rooms: chart, and per room a temperature and a humidity bar" src="images/quick-start.png">
+
+<!-- picture: quick-start.png -->
 ```yaml
 type: custom:temp-range-card
 entities:
@@ -85,13 +74,382 @@ entities:
   - entity: sensor.bedroom_temperature
 ```
 
-If a sensor's device also has a humidity sensor, its row shows humidity too. The sensors need `state_class: measurement`; most temperature and humidity sensors have it. Without it Home Assistant keeps no statistics, and the row shows `–` for min and max.
+<br clear="right">
 
-Or add the card from the card picker: it starts with one temperature sensor per room. Then use the visual editor: a sortable sensor list (name, colour, optional min/max and humidity sensors per sensor) plus the card, chart and humidity options. Short YAML with bare ids (`- sensor.x`) works too, but the visual editor needs the `- entity:` form.
+The sensors need `state_class: measurement`; without it Home Assistant keeps no statistics and the row shows `–` for min and max. Most temperature sensors have it.
+
+You don't have to write YAML. The card picker creates a card with one temperature sensor per room, and the visual editor covers everything below that isn't marked *YAML only*. It wants sensors as `- entity: sensor.x`; the short form `- sensor.x` works in YAML only.
+
+## Examples
+
+### Heating and open windows
+
+`activity_entity` gives a row a line under the chart, in the row's colour, with a mark for every time the entity was active. Red is heating, blue is cooling, everything else takes the theme's text colour. Tap a line or the row's name and its times appear behind the curve, with the total above. Here the kitchen is picked: the radiator ran once in the morning, and the air conditioning cleaned up after baking and cooking.
+
+<img align="right" width="372" alt="Kitchen picked: its curve stands out, heating and cooling times are shaded behind it, the total is above the chart" src="images/activity.png">
+
+<!-- picture: activity.png pick=1 -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+entities:
+  - entity: sensor.living_room_temperature
+    activity_entity: climate.living_room
+  - entity: sensor.kitchen_temperature
+    activity_entity: climate.kitchen
+  - entity: sensor.bedroom_temperature
+    activity_entity: binary_sensor.bedroom_window
+chart:
+  min_y_axis: 18
+  max_y_axis: 24
+  height: 248
+```
+
+<br clear="right">
+
+It works for any sensor type. For CO2, a window contact explains most of the curve:
+
+<img align="right" width="372" alt="CO2 card: readings climb at night and drop when the window marks begin" src="images/co2.png">
+
+<!-- picture: co2.png -->
+```yaml
+type: custom:temp-range-card
+title: CO2
+icon: mdi:molecule-co2
+row_label: both
+entities:
+  - entity: sensor.bedroom_co2
+    activity_entity: binary_sensor.bedroom_window
+  - entity: sensor.kids_co2
+    activity_entity: binary_sensor.kids_window
+  - entity: sensor.living_room_co2
+  - entity: sensor.office_co2
+    activity_entity: binary_sensor.office_window
+chart:
+  height: 248
+```
+
+<br clear="right">
+
+### On a phone, inside a section
+
+This is the layout I would start with on a phone. Icons instead of names leave the bars about two thirds more room, `frame: false` drops the card's own box so the section's background does the work, and `reading_position: start` puts the reading next to the icon. Both cards use the same name width, so their bars line up, while each keeps its own scale.
+
+A height of 248 px equals four rows of a section (4 × 56 px plus three gaps of 8 px). The icons come from the areas in Home Assistant.
+
+<img align="right" width="372" alt="Two cards in one section with icons instead of names, readings next to the icons" src="images/section.png">
+
+<!-- picture: section.png -->
+```yaml
+type: grid
+cards:
+  - type: heading
+    heading: Climate
+    icon: mdi:home-thermometer
+  - type: custom:temp-range-card
+    frame: false
+    row_label: icon
+    reading_position: start
+    entities:
+      - entity: sensor.living_room_temperature
+        activity_entity: climate.living_room
+      - entity: sensor.dining_temperature
+        activity_entity: climate.dining
+      - entity: sensor.bedroom_temperature
+        activity_entity: binary_sensor.bedroom_window
+      - entity: sensor.kids_temperature
+        activity_entity: binary_sensor.kids_window
+    chart:
+      min_y_axis: 18
+      max_y_axis: 24
+      height: 248
+  - type: custom:temp-range-card
+    frame: false
+    row_label: icon
+    reading_position: start
+    entities:
+      - entity: sensor.outside_temperature
+        color: '#2a78d6'
+      - entity: sensor.cellar_temperature
+        color: '#eb6834'
+        icon: mdi:stairs-down
+        humidity_entity: sensor.cellar_humidity
+    show_chart: false
+```
+
+<br clear="right">
+
+### Humidity
+
+The second, thinner bar is humidity, with the 40–60 % band shaded. The °C / % switch flips the chart; the rows stay. Every browser remembers its last choice per card, `chart_mode` only decides where it starts.
+
+The humidity sensor is found through the temperature sensor's device. That fails for template sensors, which have no device, and it is unhelpful for floor-heating thermostats, which measure humidity in a place nobody cares about.
+
+<img align="right" width="372" alt="Chart switched to humidity; the hall has no humidity bar" src="images/humidity.png">
+
+<!-- picture: humidity.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor & cellar
+chart_mode: humidity
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.hall_temperature
+    humidity: false          # not useful here
+  - entity: sensor.cellar_temperature
+    humidity_entity: sensor.cellar_humidity
+humidity_chart:
+  min_y_axis: 30
+  max_y_axis: 80
+```
+
+<br clear="right">
+
+A card whose first sensor measures humidity becomes a humidity card, with the comfort band behind the main bar:
+
+<img align="right" width="372" alt="Humidity card in a light theme: humidity on the main bars, shaded comfort band" src="images/humidity-card.png">
+
+<!-- picture: humidity-card.png theme=light -->
+```yaml
+type: custom:temp-range-card
+title: Humidity
+entities:
+  - entity: sensor.kitchen_humidity
+  - entity: sensor.bedroom_humidity
+  - entity: sensor.kids_humidity
+  - entity: sensor.cellar_humidity
+```
+
+<br clear="right">
+
+### Less card
+
+Both halves are optional. `humidity: false` removes the second bar and the switch, `show_chart: false` the chart.
+
+<img align="right" width="372" alt="Rows only: icon, name, min, bar, max and reading" src="images/rows-only.png">
+
+<!-- picture: rows-only.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+row_label: both
+humidity: false
+show_chart: false
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.dining_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.office_temperature
+  - entity: sensor.bedroom_temperature
+```
+
+<br clear="right">
+
+### Rows by themselves
+
+`include` works like the target of an action: areas, floors, labels, devices. A new sensor in the room shows up without editing the card. In a real house it also finds the temperature sensor of the radiator valve, the fridge and the 3D printer, hence `exclude`.
+
+<img align="right" width="372" alt="Card filled from a floor: office, bedroom and kids" src="images/include.png">
+
+<!-- picture: include.png -->
+```yaml
+type: custom:temp-range-card
+title: Upstairs
+include:
+  floor_id: upstairs
+  exclude:
+    entity_id: sensor.bedroom_valve_temperature
+chart:
+  min_y_axis: 18
+  max_y_axis: 24
+```
+
+<br clear="right">
+
+### Batteries
+
+Battery cards look back 30 days and colour low levels. The bars tell you more than the reading alone: the thermometer went from almost empty to full because someone changed its battery, and the picture frame needs charging every nine days.
+
+<img align="right" width="372" alt="Battery card over 30 days, low levels in amber and red" src="images/batteries.png">
+
+<!-- picture: batteries.png -->
+```yaml
+type: custom:temp-range-card
+title: Batteries
+icon: mdi:battery
+entities:
+  - entity: sensor.front_door_battery
+  - entity: sensor.hall_motion_battery
+  - entity: sensor.bedroom_window_battery
+  - entity: sensor.smoke_alarm_battery
+  - entity: sensor.picture_frame_battery
+  - entity: sensor.kids_thermometer_battery
+```
+
+<br clear="right">
+
+With `include` alone there is no first sensor to take the type from, so it has to be set. This one collects everything labelled `battery`:
+
+```yaml
+type: custom:temp-range-card
+title: Batteries
+sensor_type: battery
+include:
+  label_id: battery
+```
+
+`hours` goes up to a year. Battery levels are noisy, so past 10 days the chart draws daily means and past 90 days weekly ones; the bars keep the real extremes. `chart: { period: hour }` brings the noise back.
+
+<img align="right" width="372" alt="Three picture frames over 180 days, smooth weekly means" src="images/half-a-year.png">
+
+<!-- picture: half-a-year.png -->
+```yaml
+type: custom:temp-range-card
+title: Picture frames
+icon: mdi:battery
+hours: 4320            # 180 days
+entities:
+  - entity: sensor.hallway_frame_battery
+  - entity: sensor.kitchen_frame_battery
+  - entity: sensor.studio_frame_battery
+```
+
+<br clear="right">
+
+### Particles, watts and the rest
+
+PM2.5 has its own colours, like CO2. For a type the card has no opinion about, such as power, the bars take the row's colour.
+
+<img align="right" width="372" alt="PM2.5 card: cooking shows up in amber and red" src="images/pm25.png">
+
+<!-- picture: pm25.png -->
+```yaml
+type: custom:temp-range-card
+title: PM2.5
+row_label: both
+entities:
+  - entity: sensor.kitchen_pm25
+  - entity: sensor.living_room_pm25
+  - entity: sensor.bedroom_pm25
+  - entity: sensor.outside_pm25
+    icon: mdi:tree
+```
+
+<br clear="right">
+
+<img align="right" width="372" alt="Power card in watts, bars in the row colours" src="images/power.png">
+
+<!-- picture: power.png -->
+```yaml
+type: custom:temp-range-card
+title: Power
+icon: mdi:flash
+row_label: both
+decimals: 0
+entities:
+  - entity: sensor.fridge_power
+    icon: mdi:fridge
+  - entity: sensor.desk_power
+    icon: mdi:desk
+  - entity: sensor.television_power
+    icon: mdi:television
+```
+
+<br clear="right">
+
+### Fixed scale
+
+By default the scale runs from the lowest to the highest value on the card. Outside, a fixed one is easier to compare from day to day.
+
+<img align="right" width="372" alt="Outside and cellar on a fixed scale from -10 to 30 °C" src="images/fixed-scale.png">
+
+<!-- picture: fixed-scale.png -->
+```yaml
+type: custom:temp-range-card
+title: Outside & cellar
+icon: mdi:tree-outline
+humidity: false
+scale_min: -10
+scale_max: 30
+entities:
+  - entity: sensor.outside_temperature
+  - entity: sensor.cellar_temperature
+chart:
+  min_y_axis: -10
+  max_y_axis: 30
+```
+
+<br clear="right">
+
+### Fahrenheit and your own colours
+
+The default colours are converted for °F sensors. If 72 °F is cold where you live, set your own: `[value, colour]` pairs in the card's unit, blended in between.
+
+<img align="right" width="372" alt="Card in °F with bars from violet over green to red" src="images/fahrenheit.png">
+
+<!-- picture: fahrenheit.png unit=F -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+humidity: false
+show_chart: false
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.office_temperature
+stops:
+  - [66, '#7a5cd6']
+  - [69, '#1baf7a']
+  - [72, '#eda100']
+  - [75, '#c62f2f']
+```
+
+<br clear="right">
+
+### Since midnight instead of the last 24 hours
+
+The window rolls. For a calendar day, point the row at your own min and max sensors, e.g. trigger-based template sensors that reset at 00:00:
+
+```yaml
+type: custom:temp-range-card
+entities:
+  - entity: sensor.living_room_temperature
+    min_entity: sensor.living_room_min_today
+    max_entity: sensor.living_room_max_today
+```
+
+### On a tablet
+
+Same options, more pixels. The bars take all of them.
+
+<img alt="Wide card with long bars, icons and names" src="images/wide.png" width="820">
+
+<!-- picture: wide.png width=820 -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+icon: mdi:home-thermometer
+row_label: both
+entities:
+  - entity: sensor.living_room_temperature
+    activity_entity: climate.living_room
+  - entity: sensor.dining_temperature
+    activity_entity: climate.dining
+  - entity: sensor.kitchen_temperature
+    activity_entity: climate.kitchen
+  - entity: sensor.office_temperature
+  - entity: sensor.bedroom_temperature
+    activity_entity: binary_sensor.bedroom_window
+chart:
+  min_y_axis: 18
+  max_y_axis: 24
+  height: 248
+```
 
 ## Options
 
-Every option is optional except `entities`, and the visual editor offers the same groups. Options from earlier versions keep working.
+Only `entities` or `include` is required. The visual editor has the same groups. Options are never renamed or removed; `tests/compat.js` runs configs from every earlier version to keep me honest.
 
 ### Sensors
 
@@ -112,7 +470,7 @@ Every option is optional except `entities`, and the visual editor offers the sam
 
 ### Include
 
-Rows from areas, floors, labels or devices, so a new sensor shows up without editing the card. Works like the target of an action: every sensor any of the keys reaches.
+Every sensor that any of the keys reaches, as in the target of an action.
 
 | key | |
 |---|---|
@@ -140,7 +498,7 @@ Rows from areas, floors, labels or devices, so a new sensor shows up without edi
 |---|---|---|
 | `show_scale` | `true` | scale row under the bars |
 | `scale_min`, `scale_max` | from the data | fixed scale; otherwise floor(lowest) … ceil(highest), ticks every 1/2/5/10/20/50/… |
-| `stops` | see below | bar colours `[[value, '#hex'], …]` in the card's unit, interpolated; hex colours only (YAML only) |
+| `stops` | see below | bar colours `[[value, '#hex'], …]` in the card's unit, interpolated; hex colours only (*YAML only*) |
 
 Default `stops` (°C): `[[14, '#1c5cab'], [17, '#3987e5'], [19, '#898781'], [21, '#898781'], [23, '#e66767'], [26, '#c62f2f']]`. Sensors in °F get the same stops converted.
 
@@ -150,7 +508,7 @@ Default `stops` (°C): `[[14, '#1c5cab'], [17, '#3987e5'], [19, '#898781'], [21,
 |---|---|---|
 | `show_chart` | `true` | `false` hides the chart, and with it the colour swatches (they are its legend). Icons keep their colour. `chart: false` does the same in YAML |
 | `activity_dot` | 30 on a 24 h window | minutes: shorter times on the [activity strip](#activity-strip) show as a dot, longer ones as a pill |
-| `chart` | – | options for Home Assistant's [`statistics-graph`](https://www.home-assistant.io/dashboards/statistics-graph/): `min_y_axis`, `max_y_axis`, `fit_y_data`, `period`, `chart_type`, …, plus `height` (px or CSS length; default: the chart picks its own; [activity lines](#activity-strip) are added to it) |
+| `chart` | – | options for Home Assistant's [`statistics-graph`](https://www.home-assistant.io/dashboards/statistics-graph/): `min_y_axis`, `max_y_axis`, `fit_y_data`, `period`, plus `height` (px or CSS length; default: the chart picks its own; [activity lines](#activity-strip) are added to it). Its other options, such as `chart_type`, are *YAML only* |
 
 ### Humidity
 
@@ -164,17 +522,17 @@ A card of humidity sensors (first sensor with `device_class: humidity`, or `sens
 | `chart_mode` | `temperature` | which chart a device shows first, `temperature` or `humidity`; after that each device remembers the last switch |
 | `humidity_scale_min`, `humidity_scale_max` | 30–70 %, widened to the data | humidity scale, also of humidity cards |
 | `humidity_chart` | `min_y_axis: 30`, `max_y_axis: 70`, `fit_y_data: true` | `statistics-graph` options for the % chart; anything not set (period, height, …) comes from `chart` |
-| `humidity_comfort` | `[40, 60]` | shaded band; below it the reading turns amber, above it blue (YAML only) |
+| `humidity_comfort` | `[40, 60]` | shaded band; below it the reading turns amber, above it blue (*YAML only*) |
 
 ### Activity strip
 
-A row with an `activity_entity` gets a line in its colour between the chart and the hours, with a mark for every time the entity was active. A line without marks: nothing happened in the card's window. The mark's border is the row's colour, its filling says what happened: red heating, blue cooling, anything else the theme's text colour (light on dark, dark on light) or the row's `activity_color`. Rows without one stay as they are. The labelled picture at the top shows a strip with thermostats (living room, dining room, kitchen), windows (bedroom, kids' room) and a tumble dryer with its own state and colour (hall).
+A row with an `activity_entity` gets a line between the chart and the hours. The mark's border is the row's colour, its filling says what happened: red for heating, blue for cooling, otherwise the theme's text colour or the row's `activity_color`. A line without marks means that nothing happened in the card's window.
 
 | mark | meaning |
 |---|---|
 | pill | active for 30 minutes or more; its length is the time (at least 12 px) |
-| dot | active for less than 30 minutes. All dots are the same size: at true length, 8 minutes would be only 2 to 4 px wide on 24 h |
-| several fillings in one border | several times, too close together for a border each. A gap is a pause, so the border shows the whole period, not how long it was active: tap it for the total |
+| dot | active for less than 30 minutes; all dots are the same size |
+| several fillings in one border | several times, too close together for a border each. The gaps are pauses; tap it for the real total |
 
 The limit between dot and pill grows with `hours`: 30 minutes on 24 h, 1.5 hours on 3 days, 3.5 hours on a week. `activity_dot` sets it to a fixed number of minutes; `0` draws pills only.
 
@@ -189,17 +547,17 @@ A chart with a set `chart.height` grows by its lines (11 px each, plus 6 px), so
 
 `activity_state` takes one state or several (`washing, rinsing` or a YAML list), written as Home Assistant stores them (Developer tools → States), e.g. `cleaning` for a vacuum. It replaces the table above for that row: `drying` on a `climate` entity shows only the drying times.
 
-Tap a line on the strip or the row's name (or Enter on the name): the other rows step back, the active times show behind the chart in the colour of their filling, and the total for the card's window appears above it with an icon, e.g. `Heating 4.3 h (5×)` (only the icon and the time where the chart is too narrow). Tap again to go back. The rest of the row opens the sensor as before.
+Tap a line or the row's name (or press Enter on the name) to see its times behind the curve and the total above the chart, e.g. `Heating 4.3 h (5×)`; on a narrow chart only the icon and the time. Tap again to go back. The rest of the row still opens the sensor.
 
-The total is how long and how often over the window, not the current state. Its word and icon are the entity's own for the active state: a sensor shown as window says `Open`, one without a type says `On`. To change them, change "Show as" or the icon in the entity's settings. Several `activity_state` values say `Active`.
+The word and icon of the total are Home Assistant's own for that entity: a sensor shown as window says `Open`, one without a type says `On`. Change "Show as" or the icon in the entity's settings if you disagree. Several `activity_state` values say `Active`.
 
-Needs Home Assistant 2026.11 or newer and the chart; otherwise the option has no effect. The times come from Home Assistant's history, which keeps 10 days by default, so on longer charts the strip covers the last 10 days.
+The strip needs the chart and Home Assistant 2026.11. Its times come from the recorder, which keeps 10 days by default, so on longer charts strip and total cover the last 10 days.
 
-The card loads that history once and then only what is new. Some thermostats write a state every few seconds, because their temperature reading jumps; if the first load is slow, use an entity that only changes when the heating does, e.g. a threshold helper on the heater's power sensor (with `activity_color: '#c62f2f'` it is red like a thermostat's heating).
+Some thermostats have no `hvac_action`. They only report that they are switched on, and the strip can show no more than that. If the heater has a power sensor, a threshold helper on it is a better `activity_entity`; with `activity_color: '#c62f2f'` it is as red as the others.
 
 ### Other sensors
 
-Any sensor with `state_class: measurement` works: Home Assistant keeps min/max statistics only for those. Its `device_class` sets what the colours mean; all rows of a card share one type and unit.
+Any sensor with `state_class: measurement` works. Its `device_class` decides what the colours mean. One type and one unit per card.
 
 | `device_class` | bar colours | scale | window |
 |---|---|---|---|
@@ -208,7 +566,9 @@ Any sensor with `state_class: measurement` works: Home Assistant keeps min/max s
 | `pm25` | grey to 15 µg/m³, amber at 25, red from 35 | from 0 | 24 h |
 | anything else (`power`, `illuminance`, `pressure`, `signal_strength`, `distance`, …) | the row colour | from the data | 24 h |
 
-On the first three the reading takes the bar colour once it leaves the grey. `stops`, `scale_min`/`scale_max`, `hours` and `decimals` override all of it. Not suited: counters (`energy`, `gas`, `water`, `volume`, `monetary`; their min/max is just the start and end of the window, use a `utility_meter` or `derivative` helper instead), `wind_direction` (an angle: 350° and 10° are neighbours), and sensors without a state class.
+On the first three the reading takes the bar colour once it leaves the grey. `stops`, `scale_min`/`scale_max`, `hours` and `decimals` override all of it.
+
+Two kinds of sensors make no sense here. The minimum and maximum of a counter (`energy`, `gas`, `water`, `volume`, `monetary`) are the start and the end of the window; use a `utility_meter` or `derivative` helper instead. And `wind_direction` is an angle: 350° and 10° are neighbours, which a bar cannot know.
 
 ### Theme
 
@@ -223,152 +583,23 @@ Colours follow your theme (`primary-color`, `divider-color`, `secondary-backgrou
 
 Bar colours come from `stops`.
 
-## Examples
+## Design decisions
 
-### Inside a section
+**Statistics instead of helpers.** The first version was a button-card template with two Statistics helpers per room. It worked, but it was no fun to set up. The card asks Home Assistant's recorder for minimum and maximum instead (`recorder/statistic_during_period`), which had the numbers all along.
 
-A section with its own background, the card without its own box, and a chart as tall as a `statistics-graph` with `grid_options: rows: 4` (rows × 56 px + gaps × 8 px = 248 px):
+**One scale for all rows.** A bar that is scaled to its own room always looks the same. On a shared scale the thermometer that catches the late-afternoon sun turns into a long red bar.
 
-```yaml
-type: grid
-cards:
-  - type: heading
-    heading: Indoor
-    icon: mdi:home-thermometer
-  - type: custom:temp-range-card
-    frame: false
-    entities:
-      - entity: sensor.living_room_temperature
-        name: Living room
-        color: '#2a78d6'
-      - entity: sensor.kitchen_temperature
-        name: Kitchen
-        color: '#1baf7a'
-    chart:
-      min_y_axis: 18
-      max_y_axis: 24
-      fit_y_data: true
-      height: 248
-```
+**Grey means fine.** Between 19 and 21 °C the bars are grey, a full battery is grey, so is 800 ppm of CO2. If everything is coloured, colour says nothing.
 
-Cards with the same `name_width` line up, and each scales to its own range. Without a title the °C / % switch sits on the chart:
+**Home Assistant's chart, not our own.** The chart is the stock `statistics-graph`. We get its zoom, tooltips and theme for free and pay with having to live in someone else's chart. For the activity strip that was the hard part: Home Assistant replaces all series whenever new data arrives, ours included. In v0.8.0-beta.1 we put them back once the chart had finished its 500 ms animation. New readings restart that animation, so the lines flickered, and with enough sensors they stayed away. Home Assistant also discards charts that are out of view, which the first two betas noticed by replacing the whole card with an error message.
 
-<img alt="Two stacked cards with aligned bars" src="screenshot-stacked.png" width="412">
+**A strip below the curves.** We first built variants that show heating in the curves themselves: a thicker line, a glow, a filled area, a red background. The background survived, for one room at a time and only after a tap. A separate lane with its own scale was the other candidate, and I didn't want a second scale to read. The strip shares the chart's time axis and needs no scale of its own.
 
-### Humidity
+**Dots for short times.** Drawn to scale, eight minutes are 2 to 4 px on a 24-hour chart. Below 30 minutes every mark is therefore the same dot, and the exact time is in the total. We also tried writing the durations on the marks; on 24 hours they don't fit.
 
-Rows find their humidity sensor on the temperature sensor's device. Set one by hand where the device has none or a better sensor sits in the room, and switch it off where it makes no sense:
+**History once.** Home Assistant returns every attribute change of a `climate` entity, and some thermostats rewrite their temperature every few seconds: one of them produced 11,000 states a day. Up to beta.3 the card fetched all of that every five minutes, 2.4 MB of JSON for two such thermostats. Now it loads the window once and then only what is new, about 14 kB for the same two.
 
-```yaml
-entities:
-  - entity: sensor.living_room_temperature        # humidity from the same device
-  - entity: sensor.dining_temperature
-    humidity_entity: sensor.air_monitor_humidity  # a better sensor in the room
-  - entity: sensor.cellar_temperature
-    humidity_entity: sensor.cellar_humidity       # template sensor, no device
-  - entity: sensor.floor_heating_temperature
-    humidity: false                               # thermostat reports humidity, not useful here
-humidity_chart:
-  min_y_axis: 30
-  max_y_axis: 80
-```
-
-The switch at the top right flips the chart to humidity; the rows stay as they are. Each browser remembers the last choice per card; `chart_mode: humidity` makes a card start on % until someone switches.
-
-### Heating and open windows
-
-```yaml
-entities:
-  - entity: sensor.living_room_temperature
-    activity_entity: climate.living_room           # when it was heating or cooling
-  - entity: sensor.bedroom_temperature
-    activity_entity: binary_sensor.bedroom_window  # when it was open
-  - entity: sensor.laundry_temperature
-    activity_entity: sensor.washing_machine
-    activity_state: running                        # not an on/off entity: which state counts
-    activity_color: '#9085e9'                      # instead of the text colour
-  - entity: sensor.hall_temperature
-```
-
-### Humidity only
-
-```yaml
-type: custom:temp-range-card
-title: Humidity
-entities:
-  - entity: sensor.bathroom_humidity
-  - entity: sensor.cellar_humidity
-  - entity: sensor.bedroom_humidity
-```
-
-### A floor, a label, minus one sensor
-
-```yaml
-type: custom:temp-range-card
-title: Upstairs
-include:
-  floor_id: upstairs
-  label_id: climate            # plus everything labelled "climate"
-  exclude:
-    entity_id: sensor.bedroom_valve_temperature
-```
-
-### Batteries
-
-```yaml
-type: custom:temp-range-card
-title: Batteries
-include:
-  label_id: battery
-sensor_type: battery     # include alone needs the type
-```
-
-### On a phone: icons instead of names
-
-```yaml
-type: custom:temp-range-card
-frame: false
-row_label: icon      # icons come from the rooms (areas); set `icon:` per row to override
-entities:
-  - entity: sensor.living_room_temperature
-  - entity: sensor.cellar_temperature
-    icon: mdi:stairs-down
-```
-
-### Outdoor, fixed scale
-
-```yaml
-type: custom:temp-range-card
-title: Outside
-entities:
-  - sensor.balcony_temperature
-  - sensor.cellar_temperature
-scale_min: -10
-scale_max: 30
-chart:
-  min_y_axis: -10
-  max_y_axis: 30
-```
-
-### Since midnight instead of rolling 24 h
-
-Point a row at your own min/max sensors, e.g. trigger-based template sensors that reset at 00:00:
-
-```yaml
-entities:
-  - entity: sensor.floor_heating_temperature
-    name: Floor heating
-    min_entity: sensor.floor_heating_min_today
-    max_entity: sensor.floor_heating_max_today
-```
-
-### Fahrenheit, own colours
-
-```yaml
-entities:
-  - sensor.office_temperature
-stops: [[60, '#1c5cab'], [66, '#898781'], [72, '#898781'], [80, '#c62f2f']]
-```
+**What stays out.** Tabs or collapsible groups inside the card: I don't want display logic here that Home Assistant already has, so make one card per group. Mixed units in one card: a shared scale needs a shared unit.
 
 ## Troubleshooting
 
@@ -376,14 +607,14 @@ stops: [[60, '#1c5cab'], [66, '#898781'], [72, '#898781'], [80, '#c62f2f']]
 - **"Custom element doesn't exist: temp-range-card".** The browser still has the old resource list: reload, or reset the frontend cache in the Companion app.
 - **Values differ by 0.1 from a Statistics helper.** The card reads 5-minute statistics and rounds to `decimals`; helpers round when they store.
 - **No humidity bar.** The humidity sensor is not on the temperature sensor's device: set `humidity_entity`. It also needs `state_class: measurement`.
-- **No activity strip.** It needs Home Assistant 2026.11 or newer. A single missing line: Home Assistant has no history for that entity (wrong id, excluded from the recorder, or unavailable the whole time). A line without marks: the entity was never active in the window, or it has its own states, like `running`, and needs `activity_state`.
-- **A humidity bar where none belongs** (e.g. a floor-heating thermostat that reports humidity): `humidity: false` on that row.
+- **No activity strip.** It needs Home Assistant 2026.11 and the chart. A single missing line: Home Assistant has no history for that entity (wrong id, excluded from the recorder, or unavailable the whole time). A line without marks: the entity was never active in the window, or it has its own states, like `running`, and needs `activity_state`.
+- **A humidity bar where none belongs** (floor-heating thermostats like to report humidity): `humidity: false` on that row.
 - **A row shows a thermometer instead of the room icon.** The sensor (or its device) has no area, or the area has no icon: set `icon` on the row.
 - **The chart always starts on °C / %.** The last switch is remembered per browser and card; a private window or cleared site data starts on `chart_mode` again.
 - **Config error about `stops`.** Each entry needs a number and a hex colour: `[[14, '#1c5cab'], [26, '#c62f2f']]`. Colour names like `red` don't work there.
 - **`include` brings a sensor you don't want** (a thermostat's or valve's own sensor): add it under `include: exclude:`, or hide the entity in Home Assistant.
 - **`include` misses a sensor.** It needs the card's sensor type and `state_class: measurement`, and is left out when hidden or diagnostic. Or list it under `entities`.
-- **"not a temperature sensor" under the rows.** The card mixes sensor types (e.g. temperature and humidity); use one card per type.
+- **"not a temperature sensor" under the rows.** The card mixes sensor types (e.g. temperature and humidity); use one card per type. The same goes for "not in °C" and units.
 - **A humidity sensor shows `°`.** It has no device class: set `sensor_type: humidity`.
 - **A chart jitters** (e.g. a battery that reports noisy levels): `chart: { period: day }`, `week` or `month` draws daily, weekly or monthly means (long windows do this by themselves). The bars keep the real min and max.
 - **Every peak on a long chart:** `chart: { period: hour }` turns the smoothing off (editor: Chart → Chart points). Past 10 days, hourly statistics are the finest Home Assistant keeps; within 10 days the chart already shows 5-minute points.
@@ -392,7 +623,7 @@ stops: [[60, '#1c5cab'], [66, '#898781'], [72, '#898781'], [80, '#c62f2f']]
 ## How it works
 
 - Min and max: the websocket command `recorder/statistic_during_period` with a rolling window of `hours`, extended by the live state, refreshed every 5 minutes. Humidity the same way.
-- Activity strip: the websocket command `history/history_during_period` for the `activity_entity` ids, every 5 minutes and extended by live changes, drawn into the `statistics-graph` chart as two extra series. If Home Assistant's chart does not take them, the strip is left out and the chart stays.
+- Activity strip: the websocket command `history/history_during_period` for the `activity_entity` ids, the whole window once, then every 5 minutes what is new, extended by live changes. Drawn into the `statistics-graph` chart as two extra series; if the chart does not take them, the strip is left out and the chart stays.
 - Humidity sensor lookup: sensors with `device_class: humidity` on the temperature sensor's device; the one whose id matches with `temperature` → `humidity` wins, then the first that is neither hidden nor diagnostic.
 - Row icons: the row's `icon`, else the icon of the sensor's area (or its device's area), else the sensor's icon, else one for the card's type (thermometer, drop, battery, CO2, dots; others a gauge).
 - `include`: the sensor's own area, else its device's; labels count on the sensor, its device and its area; floors through their areas. Read from Home Assistant's registries, again whenever they change.
@@ -402,19 +633,13 @@ stops: [[60, '#1c5cab'], [66, '#898781'], [72, '#898781'], [80, '#c62f2f']]
 - Rows redraw only when their own sensors change; until the first min/max arrive they stay hidden, so the scale doesn't jump.
 - The chart is Home Assistant's `statistics-graph`, created through the card helpers; `chart.height` switches it to fixed-height mode, and activity lines are added to that height. The % chart is a second one, built on the first switch and kept.
 
-## Changes and feedback
+## Project
 
-What changed in each version: [CHANGELOG.md](CHANGELOG.md). Bugs and ideas: [open an issue](https://github.com/mawmawmawm/temp-range-card/issues/new/choose).
-
-## How it's built
-
-- **Small on purpose.** One file, `temp-range-card.js`, about 800 lines including the German texts: no build step, no dependencies, not minified. What HACS installs is the file you can read here.
-- **Talks only to Home Assistant**, through the frontend's own connection: one websocket command for min and max, plus Home Assistant's own chart card. No other requests, no `eval`, no service calls. Details and how to report a problem: [SECURITY.md](SECURITY.md).
-- **Configs keep working.** Options are only added, never renamed or removed; `tests/compat.js` runs configs from every earlier version.
-- **Written with AI assistance** (Claude); the commits say so. The maintainer decides what goes in; every change runs the tests, and releases are tried on a real Home Assistant before they go final.
-- `tests/run.sh`: jsdom checks of the card logic (see `tests/README.md`).
-- `demo/index.html` renders the card with invented demo data and a stand-in chart; the screenshots come from it via `demo/shoot.js`.
-- Pull requests welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+- What changed in each version: [CHANGELOG.md](CHANGELOG.md). Bugs and ideas: [open an issue](https://github.com/mawmawmawm/temp-range-card/issues/new/choose). Pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).
+- The card is one file of about 1,200 lines, German texts included. No build step, no dependencies, not minified: what HACS installs is what you can read here.
+- It talks to Home Assistant through the frontend's own connection and to nobody else. No outside requests, no `eval`, no service calls. Details in [SECURITY.md](SECURITY.md).
+- Written with AI assistance (Claude); the commits say so. I decide what goes in, every change runs the tests, and releases run in a real Home Assistant before they go final.
+- `tests/run.sh` runs the card in jsdom ([tests/README.md](tests/README.md)). `demo/index.html` renders it with invented data and a stand-in chart; `demo/readme.js` takes the pictures on this page from the YAML on this page.
 
 ## License
 
