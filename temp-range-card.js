@@ -871,10 +871,12 @@ class TempRangeCard extends HTMLElement {
     if (!dom.width) return; // not on screen: placed with the next draw
     const toggle = this._totalEl.parentNode.contains(this._modeEl) ? this._modeEl.offsetWidth : 0; // no header: the °C / % switch sits there
     const taken = toggle ? toggle + 16 : 0;
+    this._totalEl.style.fontFamily = ec.getOption().textStyle?.fontFamily || ''; // part of the chart: its font, not the theme's
     this._totalEl.style.right = `${outer.right - dom.left - box.x - box.width + taken}px`;
     this._totalEl.classList.remove('short');
     this._totalEl.classList.toggle('short', this._totalEl.offsetWidth > box.width - taken); // too long: the icons say it
-    this._totalEl.style.bottom = `${outer.bottom - dom.top - box.y + 2}px`;
+    const mode = toggle && this._modeEl.getBoundingClientRect(); // level with the switch, else with the unit above the axis
+    this._totalEl.style.bottom = `${mode ? outer.bottom - (mode.top + mode.bottom) / 2 - 8 : outer.bottom - dom.top - box.y + 2}px`;
   }
 
   // ha-chart-base sends chart-setup (Home Assistant 2026.11+) for every new ECharts instance: first draw, theme change, back on
@@ -884,10 +886,11 @@ class TempRangeCard extends HTMLElement {
     if (token !== this._token || !ec?.setOption) return;
     const strip = { ec };
     this._strips[mode] = strip;
-    // new data replaces all series, ours included: put them back. ECharts may still be inside its setOption and would drop
-    // a nested one, so right after it; that is still before the next paint.
+    // new data replaces all series, ours included: put them back with the first frame drawn without them (rendered), not when the
+    // curves' animation ends (finished), or the lines flicker. ECharts may still be inside its setOption and would drop a
+    // nested one, so right after it; that is still before the browser paints.
     const missing = () => this._strips[mode] === strip && strip.box && !ec.isDisposed?.() && !this._stripShown(strip);
-    ec.on('finished', () => { if (missing()) queueMicrotask(() => { if (missing()) this._drawStrip(mode); }); });
+    ec.on('rendered', () => { if (missing()) queueMicrotask(() => { if (missing()) this._drawStrip(mode); }); });
     this._showActivity();
   }
 

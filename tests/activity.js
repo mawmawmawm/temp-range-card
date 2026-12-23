@@ -20,7 +20,7 @@ const ecFor = (cfg) => {
       for (const s of o.series) { const old = series.find((x) => x.id === s.id); if (old) Object.assign(old, s); else series.push({ ...s }); }
       for (const s of series) if (s.renderItem) s.out = drawn(s.out, s.renderItem({ coordSys: { x: 40, y: 15, width: 240, height: 150 } }, { coord: ([t]) => [40 + 240 * (t - (NOW - 24 * H)) / (24 * H), 0] }));
     },
-    newData: () => { series = ha(); busy = true; on.finished(); busy = false; }, idle: () => on.finished(),
+    newData: () => { series = ha(); busy = true; on.rendered?.(); busy = false; }, idle: () => { on.rendered?.(); on.finished?.(); }, // finished comes only when the curves' animation has ended
     get: (id) => series.find((s) => s.id === id), margin: () => margin, sets: () => sets,
   };
 };
@@ -78,7 +78,7 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   names(c)[2].click(); c.shadowRoot.querySelector('.bar').click(); c.shadowRoot.querySelector('.val').click();
   console.log('row without activity, bar, reading open:', c.opened.join(', '));
 
-  let n = ec.sets(); ec.newData(); await sleep(0); // finished fires inside setOption, which drops nested calls
+  let n = ec.sets(); ec.newData(); await sleep(0); // the first frame is drawn inside setOption, which drops nested calls
   console.log('HA replaced the series: strip back', !!ec.get('trc-strip'), '| extra setOption', ec.sets() - n);
   n = ec.sets(); ec.idle(); console.log('nothing changed: extra setOption', ec.sets() - n);
   n = ec.sets(); c.hass = { ...hass, states: { ...states, 'sensor.living': s('sensor.living', '21.5', T) } };
