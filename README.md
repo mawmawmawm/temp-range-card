@@ -1,4 +1,4 @@
-<p align="center"><img src="art/hero.png" alt="Temperature Range Card*, a Home Assistant dashboard card. *And humidity, batteries, CO2, PM2.5 and most other sensors. Shown: a temperature card with its activity strip and a battery card, both with invented demo data" width="880"></p>
+<p align="center"><img src="art/hero.png" alt="Temperature Range Card*, a Home Assistant dashboard card. *And humidity, batteries, CO2, PM2.5 and most other sensors. Shown: a temperature card with its activity strip and a battery card, both with demo data" width="880"></p>
 
 A chart shows how temperatures moved. It is bad at telling you which room ran warm today, and by how much. This card adds a row per room under Home Assistant's own chart: minimum, maximum and the current reading, all rooms on one scale. Since v0.8 it can also show when the heating ran or a window stood open.
 
@@ -15,7 +15,7 @@ A chart shows how temperatures moved. It is bad at telling you which room ran wa
   <img alt="The card with every part labelled: °C / % chart switch; under the chart the activity strip, a line per room with marks for heating, cooling, open or on and an own state, dots for times under 30 minutes; per room chart colour, name, 24 h min, temperature range, humidity range, 24 h max, current temperature and humidity" src="images/labelled-light.png" width="580">
 </picture>
 
-All pictures show invented demo data. They are taken from the YAML next to them by a script, so if a picture and its code disagree, that is a bug.
+All pictures show demo data. They are taken from the YAML next to them by a script, so if a picture and its code disagree, that is a bug.
 
 <details>
 <summary>The code of the card above</summary>
@@ -131,9 +131,109 @@ chart:
 
 <br clear="right">
 
+An entity that is not simply on or off needs `activity_state`: the dryer below reports `running` among other things. `activity_color` tells it apart from windows and doors. Airing for 15 minutes would be a dot; with `activity_dot: 0` every mark is a pill.
+
+<img align="right" width="372" alt="Hall, bedroom and kids: violet marks for the tumble dryer, short pills for open windows" src="images/activity-own.png">
+
+<!-- picture: activity-own.png -->
+```yaml
+type: custom:temp-range-card
+title: Dryer & windows
+activity_dot: 0                  # pills only, no dots
+entities:
+  - entity: sensor.hall_temperature
+    activity_entity: sensor.tumble_dryer
+    activity_state: running
+    activity_color: '#9085e9'
+  - entity: sensor.bedroom_temperature
+    activity_entity: binary_sensor.bedroom_window
+  - entity: sensor.kids_temperature
+    activity_entity: binary_sensor.kids_window
+chart:
+  min_y_axis: 18
+  max_y_axis: 24
+  height: 248
+```
+
+<br clear="right">
+
+### Names, icons and colours
+
+Without further settings a row has the sensor's name and a colour from the built-in palette. All three can be set per row. `name_width` is the width of the name column in px, for names that need more than the usual 100; two cards with the same width line up.
+
+<img align="right" width="372" alt="Rows with their own names, icons and colours in a wider name column" src="images/names.png">
+
+<!-- picture: names.png -->
+```yaml
+type: custom:temp-range-card
+title: Upstairs
+row_label: both
+name_width: 150
+entities:
+  - entity: sensor.office_temperature
+    name: Desk by the window
+    icon: mdi:desk
+    color: '#1baf7a'
+  - entity: sensor.bedroom_temperature
+    name: Main bedroom
+    color: '#4a3aa7'
+  - entity: sensor.kids_temperature
+    name: Kids, bunk bed
+    color: '#eb6834'
+chart:
+  min_y_axis: 18
+  max_y_axis: 24
+```
+
+<br clear="right">
+
+With `row_label: icon` the icon replaces the name, and the bars get the space. The icon is the one of the room (area) in Home Assistant unless the row has its own. The name shows on hover.
+
+<img align="right" width="372" alt="Rows with icons only, the bars start right next to them" src="images/icons.png">
+
+<!-- picture: icons.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+row_label: icon
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.dining_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.bedroom_temperature
+  - entity: sensor.kids_temperature
+chart:
+  min_y_axis: 18
+  max_y_axis: 24
+```
+
+<br clear="right">
+
+### The current reading on the left
+
+`reading_position: start` moves the reading next to the name. The row then reads name, now, min, bar, max.
+
+<img align="right" width="372" alt="Rows with the current reading right after the name, then min, bar and max" src="images/reading-left.png">
+
+<!-- picture: reading-left.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+reading_position: start
+show_chart: false
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.dining_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.bedroom_temperature
+  - entity: sensor.kids_temperature
+```
+
+<br clear="right">
+
 ### On a phone, inside a section
 
-This is the layout I would start with on a phone. Icons instead of names leave the bars about two thirds more room, `frame: false` drops the card's own box so the section's background does the work, and `reading_position: start` puts the reading next to the icon. Both cards use the same name width, so their bars line up, while each keeps its own scale.
+This is the layout I would start with on a phone. It combines the last two. Icons instead of names leave the bars about two thirds more room, `frame: false` drops the card's own box so the section's background does the work, and `reading_position: start` puts the reading next to the icon. Both cards use the same name width, so their bars line up, while each keeps its own scale.
 
 A height of 248 px equals four rows of a section (4 × 56 px plus three gaps of 8 px). The icons come from the areas in Home Assistant.
 
@@ -223,6 +323,27 @@ entities:
 
 <br clear="right">
 
+The band and the scale can be moved. Readings below the band turn amber, above it blue:
+
+<img align="right" width="372" alt="Three rooms: the office's humidity in amber, the cellar's in blue, the band between them" src="images/comfort.png">
+
+<!-- picture: comfort.png -->
+```yaml
+type: custom:temp-range-card
+title: Comfort band
+show_chart: false
+humidity_scale_min: 20
+humidity_scale_max: 80
+humidity_comfort: [45, 55]
+entities:
+  - entity: sensor.office_temperature
+  - entity: sensor.living_room_temperature
+  - entity: sensor.cellar_temperature
+    humidity_entity: sensor.cellar_humidity
+```
+
+<br clear="right">
+
 ### Less card
 
 Both halves are optional. `humidity: false` removes the second bar and the switch, `show_chart: false` the chart.
@@ -242,6 +363,54 @@ entities:
   - entity: sensor.kitchen_temperature
   - entity: sensor.office_temperature
   - entity: sensor.bedroom_temperature
+```
+
+<br clear="right">
+
+The scale under the bars can go too, and `decimals: 0` rounds the numbers. The bars keep the exact values.
+
+<img align="right" width="372" alt="Rows with whole degrees and no scale under the bars" src="images/no-scale.png">
+
+<!-- picture: no-scale.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+humidity: false
+show_chart: false
+show_scale: false
+decimals: 0
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.office_temperature
+  - entity: sensor.bedroom_temperature
+```
+
+<br clear="right">
+
+`frame: false` removes border, background and padding, for sections that already have a background:
+
+<img align="right" width="372" alt="A section with two cards: one with border and background, one directly on the section" src="images/frame.png">
+
+<!-- picture: frame.png -->
+```yaml
+type: grid
+cards:
+  - type: custom:temp-range-card
+    title: With a frame
+    humidity: false
+    show_chart: false
+    entities:
+      - entity: sensor.living_room_temperature
+      - entity: sensor.kitchen_temperature
+  - type: custom:temp-range-card
+    title: Without
+    frame: false
+    humidity: false
+    show_chart: false
+    entities:
+      - entity: sensor.living_room_temperature
+      - entity: sensor.kitchen_temperature
 ```
 
 <br clear="right">
@@ -291,6 +460,9 @@ entities:
 
 With `include` alone there is no first sensor to take the type from, so it has to be set. This one collects everything labelled `battery`:
 
+<img align="right" width="372" alt="Battery card filled from a label" src="images/battery-label.png">
+
+<!-- picture: battery-label.png -->
 ```yaml
 type: custom:temp-range-card
 title: Batteries
@@ -299,7 +471,9 @@ include:
   label_id: battery
 ```
 
-`hours` goes up to a year. Battery levels are noisy, so past 10 days the chart draws daily means and past 90 days weekly ones; the bars keep the real extremes. `chart: { period: hour }` brings the noise back.
+<br clear="right">
+
+`hours` goes up to a year. Battery levels are noisy, so past 10 days the chart draws daily means and past 90 days weekly ones; the bars keep the real extremes.
 
 <img align="right" width="372" alt="Three picture frames over 180 days, smooth weekly means" src="images/half-a-year.png">
 
@@ -313,6 +487,26 @@ entities:
   - entity: sensor.hallway_frame_battery
   - entity: sensor.kitchen_frame_battery
   - entity: sensor.studio_frame_battery
+```
+
+<br clear="right">
+
+`period: hour` brings the noise back:
+
+<img align="right" width="372" alt="The same picture frames with every spike in the chart" src="images/half-a-year-raw.png">
+
+<!-- picture: half-a-year-raw.png -->
+```yaml
+type: custom:temp-range-card
+title: Picture frames, unsmoothed
+icon: mdi:battery
+hours: 4320
+entities:
+  - entity: sensor.hallway_frame_battery
+  - entity: sensor.kitchen_frame_battery
+  - entity: sensor.studio_frame_battery
+chart:
+  period: hour
 ```
 
 <br clear="right">
@@ -382,6 +576,30 @@ chart:
 
 <br clear="right">
 
+### Chart height and axis
+
+`height` is in px. `min_y_axis` and `max_y_axis` are hard limits, a curve that goes beyond them is cut off. With `fit_y_data: true` the axis grows instead. Here it should run from 20 to 21 °C, but someone was baking.
+
+<img align="right" width="372" alt="Low chart whose axis grew beyond 20 to 21 °C to fit the curves" src="images/chart-axis.png">
+
+<!-- picture: chart-axis.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+humidity: false
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.office_temperature
+chart:
+  height: 160
+  min_y_axis: 20
+  max_y_axis: 21
+  fit_y_data: true
+```
+
+<br clear="right">
+
 ### Fahrenheit and your own colours
 
 The default colours are converted for °F sensors. If 72 °F is cold where you live, set your own: `[value, colour]` pairs in the card's unit, blended in between.
@@ -409,15 +627,27 @@ stops:
 
 ### Since midnight instead of the last 24 hours
 
-The window rolls. For a calendar day, point the row at your own min and max sensors, e.g. trigger-based template sensors that reset at 00:00:
+The window rolls. For a calendar day, point the row at your own min and max sensors, e.g. trigger-based template sensors that reset at 00:00. The picture shows the same sensor both ways:
 
+<img align="right" width="372" alt="Two rows of the same sensor: the range since midnight is shorter than that of the last 24 hours" src="images/since-midnight.png">
+
+<!-- picture: since-midnight.png -->
 ```yaml
 type: custom:temp-range-card
+title: Living room
+humidity: false
+show_chart: false
+name_width: 110
 entities:
   - entity: sensor.living_room_temperature
+    name: Last 24 hours
+  - entity: sensor.living_room_temperature
+    name: Since midnight
     min_entity: sensor.living_room_min_today
     max_entity: sensor.living_room_max_today
 ```
+
+<br clear="right">
 
 ### On a tablet
 
@@ -581,7 +811,20 @@ Colours follow your theme (`primary-color`, `divider-color`, `secondary-backgrou
 | `trc-dot-color` | `#fff` | the dot for the current reading |
 | `trc-dot-ring-color` | `rgba(0, 0, 0, 0.45)` | the ring around that dot |
 
-Bar colours come from `stops`.
+Bar colours come from `stops`. The [comfort band card](#humidity) again, with all four changed:
+
+<img align="right" width="372" alt="The comfort band card with green and orange humidity readings and dark dots" src="images/theme.png">
+
+<!-- picture: theme.png card=comfort.png -->
+```yaml
+my-theme:
+  trc-dry-color: '#eb6834'
+  trc-wet-color: '#1baf7a'
+  trc-dot-color: '#1c1c1c'
+  trc-dot-ring-color: '#e1e1e1'
+```
+
+<br clear="right">
 
 ## Design decisions
 
@@ -639,7 +882,7 @@ Bar colours come from `stops`.
 - The card is one file of about 1,200 lines, German texts included. No build step, no dependencies, not minified: what HACS installs is what you can read here.
 - It talks to Home Assistant through the frontend's own connection and to nobody else. No outside requests, no `eval`, no service calls. Details in [SECURITY.md](SECURITY.md).
 - Written with AI assistance (Claude); the commits say so. I decide what goes in, every change runs the tests, and releases run in a real Home Assistant before they go final.
-- `tests/run.sh` runs the card in jsdom ([tests/README.md](tests/README.md)). `demo/index.html` renders it with invented data and a stand-in chart; `demo/readme.js` takes the pictures on this page from the YAML on this page.
+- `tests/run.sh` runs the card in jsdom ([tests/README.md](tests/README.md)). `demo/index.html` renders it with demo data and a stand-in chart; `demo/readme.js` takes the pictures on this page from the YAML on this page.
 
 ## License
 

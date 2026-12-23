@@ -2,6 +2,7 @@
 //   node demo/readme.js <dir with node_modules/{playwright,js-yaml}> [picture name …]
 // A picture's code block has a line before it: <!-- picture: strip.png width=380 pick=2 -->
 // (options are the demo page's parameters: theme, pick, unit, width, annotate). Every other YAML block is only tried.
+// A theme's variables are shown on the card of another picture: card=comfort.png
 const fs = require('fs'), path = require('path');
 const [deps, ...only] = process.argv.slice(2);
 const { chromium } = require(path.resolve(deps, 'node_modules/playwright')), yaml = require(path.resolve(deps, 'node_modules/js-yaml'));
@@ -17,9 +18,11 @@ const blocks = [...text.matchAll(/((?:<!-- picture: .+? -->\n+)*)```yaml\n([\s\S
     for (let job; (job = jobs.shift());) {
       const page = await browser.newPage({ viewport: { width: 1000, height: 1600 }, deviceScaleFactor: 2 });
       const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => (m.type() === 'error' || m.text().startsWith('temp-range-card')) && errors.push(m.text()));
-      const config = yaml.load(job.code), label = job.name || JSON.stringify(config).slice(0, 70);
+      const loaded = yaml.load(job.code), on = job.options.card && blocks.find((b) => b.pictures.some((p) => p.name === job.options.card));
+      const config = on ? yaml.load(on.code) : loaded, theme = on ? Object.values(loaded)[0] : {}, label = job.name || JSON.stringify(config).slice(0, 70);
       await page.goto(`file://${__dirname}/index.html?${new URLSearchParams({ ...job.options, config: JSON.stringify(config) })}`);
       await page.waitForTimeout(job.options.annotate ? 1600 : 900);
+      await page.evaluate((v) => Object.entries(v).forEach(([k, x]) => document.body.style.setProperty(`--${k}`, x)), theme);
       const hint = await page.evaluate(() => [...document.querySelectorAll('temp-range-card')].map((c) => c.shadowRoot.querySelector('.warn')?.textContent || (c.shadowRoot.querySelectorAll('.row').length ? '' : 'no rows')).join(''));
       if (errors.length || hint) { bad += 1; console.log('FAIL', label, errors, hint); } else console.log('ok  ', label);
       if (job.name) {

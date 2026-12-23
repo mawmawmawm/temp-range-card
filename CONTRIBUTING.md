@@ -15,7 +15,7 @@ Bug reports, ideas and pull requests are welcome. Please open an [issue](https:/
 tests/run.sh       # syntax check + jsdom tests (needs Node)
 ```
 
-`demo/index.html` renders the card with invented data and a stand-in chart; open it in a browser to see a change. The chart itself is Home Assistant's `statistics-graph` and only shows in a real Home Assistant.
+`demo/index.html` renders the card with demo data and a stand-in chart; open it in a browser to see a change. The chart itself is Home Assistant's `statistics-graph` and only shows in a real Home Assistant.
 
 To try a change in your own Home Assistant, copy `temp-range-card.js` to `/config/www/` and add `/local/temp-range-card.js` as a dashboard resource (instead of the HACS one).
 

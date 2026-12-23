@@ -191,6 +191,10 @@
       stats[id] = { min: Math.min(...v), max: Math.max(...v) };
     }
   }
+  { // helpers that reset at 00:00
+    const today = all['sensor.living_room_temperature'][1].filter((_, i) => times[i] >= new Date(end).setHours(0, 0, 0, 0));
+    for (const k of ['min', 'max']) states[`sensor.living_room_${k}_today`] = { entity_id: `sensor.living_room_${k}_today`, state: String(Math[k](...today)), attributes: { friendly_name: `Living room ${k} today`, unit_of_measurement: unit, device_class: 'temperature' } };
+  }
   // registry: each temperature sensor shares a device with its humidity sensor; the cellar has none (picked by hand)
   const entities = {}, devices = {}, areas = {};
   const AREA_ICON = { living_room: 'mdi:sofa', dining: 'mdi:silverware-fork-knife', kitchen: 'mdi:stove', office: 'mdi:chair-rolling', hall: 'mdi:door', bedroom: 'mdi:bed', kids: 'mdi:teddy-bear', outside: 'mdi:tree' };
@@ -234,8 +238,8 @@
           return [...b.values()].map(([x, s, n]) => [x, +(s / n).toFixed(1)]); };
         let lo = Math.floor(Math.min(...vals)), hi = Math.ceil(Math.max(...vals));
         const step = hi > 200 ? 500 : hi > 100 ? 50 : hi > 30 ? 10 : 1; hi = Math.ceil(hi / step) * step;
-        if (cfg.min_y_axis != null && (cfg.fit_y_data === false || cfg.min_y_axis < lo)) lo = cfg.min_y_axis;
-        if (cfg.max_y_axis != null && (cfg.fit_y_data === false || cfg.max_y_axis > hi)) hi = cfg.max_y_axis;
+        if (cfg.min_y_axis != null && (!cfg.fit_y_data || cfg.min_y_axis < lo)) lo = cfg.min_y_axis;
+        if (cfg.max_y_axis != null && (!cfg.fit_y_data || cfg.max_y_axis > hi)) hi = cfg.max_y_axis;
         ch.setOption({
           animation: false, textStyle: { fontFamily: 'Roboto', color: css('--secondary-text-color') },
           // containLabel as in statistics-graph: the activity strip makes its room through the label margin
@@ -290,14 +294,14 @@
   if (params.get('height')) for (const k of Object.keys(cards)) cards[k] = { ...cards[k], chart: { ...cards[k].chart, height: +params.get('height') } }; // &height=248
   if (params.get('humidity') === 'false') for (const k of Object.keys(cards)) cards[k] = { ...cards[k], humidity: false };
   if (params.get('width')) document.body.style.width = params.get('width') + 'px';
-  // &config=<JSON>: a card's config, or a section (type: grid) with a heading and cards, as readme.js takes them from the README
+  // &config=<JSON>: a card's config, or a section (type: grid) with cards and maybe a heading, as readme.js takes them from the README
   let show = (params.get('cards') || 'indoor').split(',');
   if (params.get('config')) {
     const given = JSON.parse(params.get('config')), section = given.type === 'grid', list = section ? given.cards : [given];
     if (section) {
       const head = list.find((c) => c.type === 'heading');
       document.getElementById('stack').style.cssText = 'background:color-mix(in srgb, var(--card-background-color) 80%, var(--primary-background-color));border-radius:16px;padding:12px;gap:12px';
-      document.getElementById('stack').insertAdjacentHTML('afterbegin', `<div style="display:flex;gap:8px;align-items:center;color:var(--secondary-text-color);font-size:14px"><ha-icon icon="${head.icon}"></ha-icon>${head.heading}</div>`);
+      if (head) document.getElementById('stack').insertAdjacentHTML('afterbegin', `<div style="display:flex;gap:8px;align-items:center;color:var(--secondary-text-color);font-size:14px"><ha-icon icon="${head.icon}"></ha-icon>${head.heading}</div>`);
     }
     show = list.filter((c) => c.type === 'custom:temp-range-card').map((c, i) => { cards[`given${i}`] = c; return `given${i}`; });
   }
