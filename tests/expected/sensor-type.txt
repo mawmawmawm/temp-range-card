@@ -17,13 +17,21 @@ own stops: linear-gradient(to right, rgb(112,112,112), rgb(116,116,116), rgb(120
 sensor_type temperature wins: 72.0° | warn: bad_humidity: not a temperature sensor. One sensor type per card (sensor_type).
 mixed (temperature first):
   wohn_temperature | 19.0 22.0 | now 21.0° (now) | band false | hbar false
-  Bad | 55.0 93.0 | now 72.0° (now) | band false | hbar false
-  axis: 20 40 60 80 | switch: false | warn: Bad: not a temperature sensor. One sensor type per card (sensor_type).
+  Bad | 55.0 93.0 | now 72.0 % (now) | band false | hbar false
+  axis: 19 20 21 22 | switch: false | warn: Bad: not a temperature sensor. One sensor type per card (sensor_type).
 mixed (humidity first):
   bad_humidity | 55 93 | now 72 % (now wet) | band true | hbar false
-  Wohn | 19 22 | now 21 % (now dry) | band true | hbar false
-  axis: 0 20 40 60 80 100 % | switch: false | warn: Wohn: not a humidity sensor. One sensor type per card (sensor_type).
-°C and °F: Garage: not in °C. One unit per card.
+  Wohn | 19 22 | now 21 °C (now) | band false | hbar false
+  axis: 20 40 60 80 100 % | switch: false | warn: Wohn: not a humidity sensor. One sensor type per card (sensor_type).
+°C and °F: Garage: not in °C. One unit per card. 
+  wohn_temperature | 19.0 22.0 | now 21.0° (now) | band false | hbar false
+  Garage | – – | now 50.0 °F (now) | band false | hbar false
+  axis: 19 20 21 22 | switch: false | warn: Garage: not in °C. One unit per card.
+first sensor without a unit (unavailable):
+  Away | – – | now – (now) | band false | hbar false
+  wohn_temperature | 19.0 22.0 | now 21.0° (now) | band false | hbar false
+  axis: 19 20 21 22 | switch: false | warn: -
+both characters for µ are one unit: bars 2 | hints 0
 sensor_type "co2": rejected -> sensor_type: one of temperature, humidity, battery, carbon_dioxide, pm25
 sensor_type "Humidity": rejected -> sensor_type: one of temperature, humidity, battery, carbon_dioxide, pm25
 sensor_type 1: rejected -> sensor_type: one of temperature, humidity, battery, carbon_dioxide, pm25

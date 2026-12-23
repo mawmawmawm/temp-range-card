@@ -781,13 +781,13 @@ Tap a line or the row's name (or press Enter on the name) to see its times behin
 
 The word and icon of the total are Home Assistant's own for that entity: a sensor shown as window says `Open`, one without a type says `On`. Change "Show as" or the icon in the entity's settings if you disagree. Several `activity_state` values say `Active`.
 
-The strip needs the chart and Home Assistant 2026.11. Its times come from the recorder, which keeps 10 days by default, so on longer charts strip and total cover the last 10 days.
+The strip needs the chart and Home Assistant 2026.11. Its times come from the recorder, which keeps 10 days by default, so on longer charts strip and total cover the last 10 days. While the entity was unavailable, the line has a gap. Without any history there is no total, and the name opens the sensor.
 
 Some thermostats have no `hvac_action`. They only report that they are switched on, so the strip says `On` in the neutral colour. Up to v0.8.0-beta.3 it said `Heating`, and one floor heating got credit for 60 minutes when it had drawn power for 34. If the heater has a power sensor, a threshold helper on it is the better `activity_entity`; with `activity_color: '#c62f2f'` it is as red as the others. If your thermostat really heats whenever it is on, `activity_state: heat` takes its word for it.
 
 ### Other sensors
 
-Any sensor with `state_class: measurement` works. Its `device_class` decides what the colours mean. One type and one unit per card.
+Any sensor with `state_class: measurement` works. Its `device_class` decides what the colours mean. One type and one unit per card: a row in another unit shows its numbers, but no bar.
 
 | `device_class` | bar colours | scale | window |
 |---|---|---|---|
@@ -857,7 +857,7 @@ my-theme:
 - **Config error about `stops`.** Each entry needs a number and a hex colour: `[[14, '#1c5cab'], [26, '#c62f2f']]`. Colour names like `red` don't work there.
 - **`include` brings a sensor you don't want** (a thermostat's or valve's own sensor): add it under `include: exclude:`, or hide the entity in Home Assistant.
 - **`include` misses a sensor.** It needs the card's sensor type and `state_class: measurement`, and is left out when hidden or diagnostic. Or list it under `entities`.
-- **"not a temperature sensor" under the rows.** The card mixes sensor types (e.g. temperature and humidity); use one card per type. The same goes for "not in °C" and units.
+- **"not a temperature sensor" under the rows.** The card mixes sensor types (e.g. temperature and humidity); use one card per type. The same goes for "not in °C" and units: such a row has no bar, because it is not on the card's scale.
 - **A humidity sensor shows `°`.** It has no device class: set `sensor_type: humidity`.
 - **A chart jitters** (e.g. a battery that reports noisy levels): `chart: { period: day }`, `week` or `month` draws daily, weekly or monthly means (long windows do this by themselves). The bars keep the real min and max.
 - **Every peak on a long chart:** `chart: { period: hour }` turns the smoothing off (editor: Chart → Chart points). Past 10 days, hourly statistics are the finest Home Assistant keeps; within 10 days the chart already shows 5-minute points.

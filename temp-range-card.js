@@ -334,7 +334,7 @@ const STYLE = `
   .rows.hum { row-gap: 10px; }
   .bars { display: flex; flex-direction: column; gap: 5px; }
   .hbar { position: relative; height: 4px; border-radius: 2px; background: var(--secondary-background-color); }
-  .hbar.none { visibility: hidden; }
+  .bar.none, .hbar.none { visibility: hidden; }
   .hbar .band, .bar .band { position: absolute; top: -1px; bottom: -1px; background: var(--divider-color); }
   .hbar .seg { border-radius: 2px; }
   .hbar .dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; box-shadow: 0 0 0 1.5px var(--trc-dot-ring-color, rgba(0, 0, 0, 0.45)); }
@@ -497,7 +497,7 @@ class TempRangeCard extends HTMLElement {
 
   // the picked row's activity shows behind its curve; picked again: off
   _pickRow(i) {
-    this._pick = this._pick === i ? null : i;
+    this._pick = this._pick === i || !this._hasHistory(this._rows[i]) ? null : i;
     this._showActivity();
   }
 
@@ -639,8 +639,12 @@ class TempRangeCard extends HTMLElement {
 
   // a line for every activity Home Assistant has a history of, also when nothing happened in it; until the history is here, for every activity
   _hasLine(r) {
-    const id = r.activity_entity;
-    return !!id && (this._activityTo ? !!this._activity[id]?.some(([, state]) => !NO_STATE.includes(state)) : !!this._hass.states[id]);
+    return this._activityTo ? this._hasHistory(r) : !!this._hass.states[r.activity_entity];
+  }
+
+  // without one (request failed, excluded from the recorder, unavailable all the time) there is no total: 0 min would be made up
+  _hasHistory(r) {
+    return !!this._activity[r.activity_entity]?.some(([, state]) => !NO_STATE.includes(state));
   }
 
   // a set chart.height grows by the activity lines, so that they do not take their room from the curves; from the start, or
@@ -654,7 +658,7 @@ class TempRangeCard extends HTMLElement {
   _update() {
     if (!this._hass || !this._config) return;
     if (this._needsStats && Date.now() - this._fetchedAt > REFRESH_MS) this._fetch();
-    if (this._config.chartOn && Date.now() - this._activityAt > REFRESH_MS) this._fetchActivity();
+    if (this._config.chartOn && drawsStrip(this._hass) && Date.now() - this._activityAt > REFRESH_MS) this._fetchActivity();
     const seen = this._ids.map((id) => this._hass.states[id]), old = this._seen;
     this._seen = seen;
     if (!old || seen.some((s, i) => s !== old[i])) this._render();
@@ -704,7 +708,7 @@ class TempRangeCard extends HTMLElement {
     for (const id of ids) {
       if (!res[id]?.length) { // no history: no line, unless the state is older than the window (the recorder has dropped it)
         const s = this._hass.states[id];
-        if (from === start && Date.parse(s.last_updated) <= start) this._activity[id] = [[start, activityState(id, s.state, s.attributes)]];
+        if (from === start && Date.parse(s?.last_updated) <= start) this._activity[id] = [[start, activityState(id, s.state, s.attributes)]];
         continue;
       }
       const old = from > start ? (this._activity[id] || []).filter(([t]) => t < from) : [];
@@ -888,9 +892,14 @@ class TempRangeCard extends HTMLElement {
         }
         let from = Math.max(left, Math.round(api.coord([log[0][0], 0])[0])); // the resting line, from where the history starts
         const resting = (to) => { if (to > from) kids.push(rect(from, y + (line - rest) / 2, to - from, rest, 0, { fill: c, opacity: 0.5 * opacity })); };
-        for (const [a, b, fills] of pills) {
+        const gaps = log.flatMap(([t, state], k) => { // nobody knows what it did: no line
+          const px = (v) => Math.round(api.coord([v, 0])[0]), a = px(t), b = log[k + 1] ? px(log[k + 1][0]) : right;
+          return NO_STATE.includes(state) && b - a > 2 ? [[a, b]] : []; // a restart of Home Assistant is no gap
+        });
+        for (const [a, b, fills] of [...pills, ...gaps].sort((p, q) => p[0] - q[0])) {
           resting(a);
-          from = b;
+          from = Math.max(from, b);
+          if (!fills) continue;
           kids.push(rect(a + 0.5, y + 0.5, b - a - 1, line - 1, (line - 1) / 2, { fill: 'none', stroke: c, lineWidth: 1, opacity }));
           for (const [f, t, kind] of fills) kids.push(rect(f, y + inset, t - f, line - 2 * inset, line / 2 - inset, { fill: meaning(kind, r), opacity }));
         }
@@ -930,9 +939,12 @@ class TempRangeCard extends HTMLElement {
     const c = this._config, states = this._hass.states, ents = this._hass.entities || {};
     const rows = this._rows.map((r) => {
       const s = states[r.entity], own = r.min_entity && r.max_entity ? { mn: num(states[r.min_entity]), mx: num(states[r.max_entity]) } : {};
-      return { r, s, ...this._range(r.entity), ...own, h: r.hum ? this._range(r.hum) : null, name: r.name || s?.attributes.friendly_name || r.entity };
+      return { r, s, ...this._range(r.entity), ...own, h: r.hum ? this._range(r.hum) : null, name: r.name || s?.attributes.friendly_name || r.entity, unit: s?.attributes.unit_of_measurement, type: s?.attributes.device_class };
     });
-    const unit = rows.find((x) => x.s)?.s.attributes.unit_of_measurement;
+    // one type and one unit per card. Other types get a hint (sensors without a device_class are fine); other units also no bar: they are not on the scale
+    const other = rows.filter((x) => ![undefined, '', this._kind].includes(x.type)), unit = (rows.find((x) => x.unit && !other.includes(x)) || rows.find((x) => x.unit))?.unit;
+    const norm = (u) => String(u).normalize('NFKC'); // two characters look like µ
+    const odd = rows.filter((x) => x.unit && norm(x.unit) !== norm(unit)), scaled = rows.filter((x) => !odd.includes(x));
     const isHum = this._kind === 'humidity', isTemp = this._kind === 'temperature', P = profile(this._kind);
     const band = c.humidity_comfort || HUM_COMFORT, loc = this._hass.locale || { language: this._hass.language };
     // decimals: the card's option, else the sensor's display precision (entity settings), else 1 (0 on humidity and presets)
@@ -941,11 +953,11 @@ class TempRangeCard extends HTMLElement {
     const values = (xs) => xs.flatMap((x) => (x ? [x.mn, x.mx, x.now] : [])).filter((v) => v !== null);
     let T, stops, suffix; // T = the main scale, H = the humidity bars' under it
     if (isHum) {
-      T = this._humScale(values(rows), band, c.humidity_scale_min ?? c.scale_min, c.humidity_scale_max ?? c.scale_max);
+      T = this._humScale(values(scaled), band, c.humidity_scale_min ?? c.scale_min, c.humidity_scale_max ?? c.scale_max);
       stops = c.stops || T.stops;
       suffix = ' %';
     } else {
-      const ends = (k) => rows.flatMap((x) => [x[k], x.now]).filter((v) => v !== null), lows = ends('mn');
+      const ends = (k) => scaled.flatMap((x) => [x[k], x.now]).filter((v) => v !== null), lows = ends('mn');
       const lo = c.scale_min ?? P?.min ?? (lows.length ? Math.floor(Math.min(...lows)) : 0);
       const hi = c.scale_max ?? P?.max ?? Math.max(Math.ceil(Math.max(...ends('mx'))), lo + 2);
       T = this._scale(lo, hi, tickStep(hi - lo || 1, hi >= 100 ? 3 : 6));
@@ -961,9 +973,9 @@ class TempRangeCard extends HTMLElement {
 
     const start = c.reading_position === 'start', strip = !!this._strips[this._mode]; // names pick their row only while the chart shows a strip
     let html = rows.map((x, i) => {
-      const { r, now, h, name } = x, id = r.entity, active = strip && !!states[r.activity_entity];
-      const mn = fmt(x.mn, id), mx = fmt(x.mx, id), reading = now === null ? '–' : fmt(now, id) + suffix, say = this._text('row', { name, now: reading, min: mn, max: mx });
-      let bars = `<div class="bar">${T.ticks}${inBar(T, stops, x, r.color)}</div>`, nowCell = esc(reading);
+      const { r, now, h, name } = x, id = r.entity, off = odd.includes(x), active = strip && !!states[r.activity_entity] && this._hasHistory(r);
+      const mn = fmt(x.mn, id), mx = fmt(x.mx, id), reading = now === null ? '–' : fmt(now, id) + (off ? ` ${x.unit}` : suffix), say = this._text('row', { name, now: reading, min: mn, max: mx });
+      let bars = off ? '<div class="bar none"></div>' : `<div class="bar">${T.ticks}${inBar(T, stops, x, r.color)}</div>`, nowCell = esc(reading);
       // the name picks the row, so the reading is what opens the sensor from the keyboard
       if (active) nowCell = `<span class="val" ${button(`n:${id}`, say)}>${nowCell}</span>`;
       if (H) {
@@ -975,16 +987,14 @@ class TempRangeCard extends HTMLElement {
         }
         bars = `<div class="bars">${bars}${hbar}</div>`;
       }
-      const nowDiv = `<div class="now${isHum ? wetness(now) : ''}"${tint(now)}>${nowCell}</div>`;
+      const nowDiv = `<div class="now${isHum && !off ? wetness(now) : ''}"${off ? '' : tint(now)}>${nowCell}</div>`;
       return `<div class="row${active && this._pick === i ? ' me' : ''}" data-entity="${esc(id)}">`
         + this._label(r, name, active ? [say, ...this._totals(r).map((t) => t.text)].join(', ') : say, active ? i : null) + (start ? nowDiv : '')
         + `<div class="mn">${mn}</div>${bars}<div class="mx">${mx}</div>${start ? '' : nowDiv}</div>`;
     }).join('');
-    // one type and one unit per card: other sensors still render, with a hint (sensors without a device_class are fine)
     const warn = (key, xs, vars) => { if (xs.length) html += `<div class="warn">${esc(this._text(key, { names: xs.map((x) => x.name).join(', '), ...vars }))}</div>`; };
-    const other = rows.filter((x) => ![undefined, '', this._kind].includes(x.s?.attributes.device_class));
     warn('warn', other, { type: tx(this._hass.language, 'types', this._kind) ?? this._kind });
-    warn('units', rows.filter((x) => ![undefined, '', unit].includes(x.s?.attributes.unit_of_measurement) && !other.includes(x)), { unit });
+    warn('units', odd.filter((x) => !other.includes(x)), { unit });
     if (!rows.length) html = `<div class="warn">${esc(this._text('none'))}</div>`;
     else if (c.show_scale) {
       const tick = (t) => formatNum(t, loc);

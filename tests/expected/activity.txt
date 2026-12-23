@@ -15,7 +15,6 @@ strip:
   rest 40+157@185 #222222/0.5
   border 197+12@182.5 #222222/1
   full 199+8@184 #898781/1
-  rest 209+47@185 #222222/0.5
   border 256+8@182.5 #222222/1
   full 258+4@184 #898781/1
   rest 264+16@185 #222222/0.5
@@ -82,6 +81,14 @@ height, 248, binary_sensor.nohistory: "248px"
 height, 248, binary_sensor.gone: "248px"
   marks 0
 unchanged since before the window: rest 40+240@174 #555555/0.5
+no history, request failed: bath: 22.0°, min 18.0, max 23.0 | total "" | opened sensor.bath
+  tap on its room: picked null
+no history, excluded from the recorder: bath: 22.0°, min 18.0, max 23.0 | total "" | opened sensor.bath
+  tap on its room: picked null
+no history, always unavailable: bath: 22.0°, min 18.0, max 23.0 | total "" | opened sensor.bath
+  tap on its room: picked null
+unavailable for 6 h, 6 min and the last 3 h: rest 40+40@174 #555555/0.5 ; rest 140+140@174 #555555/0.5
+entity gone during the request: histories climate.quiet | total ""
 loading, 2026.12: at once 276px | chart 276px margin 36 marks 0 | history 276px margin 36
 loading, one without history: at once 276px | chart 276px margin 36 marks 0 | history 265px margin 25
 loading, 2026.10, no strip: at once 248px | chart 248px margin undefined marks undefined | history 248px margin undefined
@@ -98,5 +105,8 @@ no line, no tap area: "display: none;"
 option not set: history requests 0 | our series false
 HA without chart-setup: rows as without the option true | name opens sensor.living
 chart refuses the series: rows as without the option true | name opens sensor.living | tries 1
+HA 2024.8.0: history requests 0
+HA 2026.10.4: history requests 0
+HA 2026.11.0: history requests 1
 show_chart false: history requests 0 | name opens sensor.living
 de: living: 21,0°, Min. 18,0, Max. 23,0, Heizen 4,0 h (2×), Kühlen 1,0 h (2×)

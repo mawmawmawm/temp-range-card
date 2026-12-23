@@ -53,7 +53,15 @@ const show = (card) => {
   const f = { ...states['sensor.wohn_temperature'], entity_id: 'sensor.garage', state: '50', attributes: { ...states['sensor.wohn_temperature'].attributes, friendly_name: 'Garage', unit_of_measurement: '°F' } };
   states['sensor.garage'] = f;
   card = await mk({ entities: [{ entity: 'sensor.wohn_temperature' }, { entity: 'sensor.garage' }] });
-  console.log('°C and °F:', [...card.shadowRoot.querySelectorAll('.warn')].map((x) => x.textContent).join(' / '));
+  console.log('°C and °F:', [...card.shadowRoot.querySelectorAll('.warn')].map((x) => x.textContent).join(' / '), '\n  ' + show(card));
+  const none = { ...f, entity_id: 'sensor.away', state: 'unavailable', attributes: { device_class: 'temperature', friendly_name: 'Away' } };
+  states['sensor.away'] = none;
+  card = await mk({ entities: [{ entity: 'sensor.away' }, { entity: 'sensor.wohn_temperature' }] });
+  console.log('first sensor without a unit (unavailable):\n  ' + show(card));
+  states['sensor.pm_a'] = { ...f, entity_id: 'sensor.pm_a', state: '8', attributes: { device_class: 'pm25', state_class: 'measurement', unit_of_measurement: '\u00b5g/m³', friendly_name: 'A' } };
+  states['sensor.pm_b'] = { ...states['sensor.pm_a'], entity_id: 'sensor.pm_b', attributes: { ...states['sensor.pm_a'].attributes, unit_of_measurement: '\u03bcg/m³', friendly_name: 'B' } };
+  card = await mk({ entities: ['sensor.pm_a', 'sensor.pm_b'] });
+  console.log('both characters for µ are one unit: bars', card.shadowRoot.querySelectorAll('.bar:not(.none)').length, '| hints', card.shadowRoot.querySelectorAll('.warn').length);
 
   for (const bad of ['co2', 'Humidity', 1]) {
     try { (await mk({ sensor_type: bad, entities: ['sensor.mqtt_rh'] })); console.log('FAIL accepted', bad); } catch (e) { console.log(`sensor_type ${JSON.stringify(bad)}: rejected ->`, e.message); }

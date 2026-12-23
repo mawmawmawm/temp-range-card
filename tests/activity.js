@@ -49,7 +49,7 @@ const history = {
   'climate.old': [{ s: 'heat', a: {}, lu: at(25) }, { s: 'off', a: {}, lu: at(23) }, { s: 'heat', a: {}, lu: at(1) }],
 };
 let asked = [];
-const hass = { states, entities: {}, devices: {}, areas: {}, language: 'en', locale: { language: 'en', number_format: 'language' },
+const hass = { config: { version: '2026.12.1' }, states, entities: {}, devices: {}, areas: {}, language: 'en', locale: { language: 'en', number_format: 'language' },
   callWS: async (m) => { if (m.type !== 'history/history_during_period') return { min: 18, max: 23 }; asked.push(m); return history; },
   formatEntityState: (st, v) => (st.attributes.device_class === 'window' && v === 'on' ? 'Open' : v) };
 const make = async (config, h = hass) => { const c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.opened = []; c.addEventListener('hass-more-info', (e) => c.opened.push(e.detail.entityId)); c.setConfig(config); c.hass = h; await sleep(40); return c; };
@@ -139,14 +139,14 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   console.log("theme's text colour: filling", kids(bases.at(-1).chart, 'trc-strip').filter((k) => k.startsWith('full')).at(-1), '| back', kids(bases.at(-1).chart, 'trc-back')[0]); c.remove();
 
   // a set chart.height grows by the lines that are drawn
-  const tall = async (label, config) => { c = await make({ entities: rows, ...config }); const el = c.shadowRoot.querySelector('.chart');
+  const tall = async (label, config, h = hass) => { c = await make({ entities: rows, ...config }, h); const el = c.shadowRoot.querySelector('.chart');
     console.log(`height, ${label}:`, JSON.stringify(el.style.height)); return el; };
   await tall('248, two lines', { chart: { height: 248 } }); c.remove();
   await tall('15rem', { chart: { height: '15rem' } }); c.remove();
   await tall('not set', {}); c.remove();
   await tall('248, no activity', { entities: rows.map(({ activity_entity, ...r }) => r), chart: { height: 248 } }); c.remove();
   await tall('248, never active', { entities: [{ entity: 'sensor.bath', activity_entity: 'binary_sensor.never' }], chart: { height: 248 } }); c.remove();
-  setup = false; await tall('248, HA without chart-setup', { chart: { height: 248 } }); c.remove(); setup = true;
+  setup = false; await tall('248, HA without chart-setup', { chart: { height: 248 } }, { ...hass, config: { version: '2026.10.4' } }); c.remove(); setup = true;
   refuse = true; await tall('248, chart refuses the series', { chart: { height: 248 } }); c.remove(); refuse = false;
 
   // every activity with a history has its line, also a quiet one; none for an entity without history or never available
@@ -160,6 +160,23 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   // no history, but unchanged since before the window: the recorder dropped it, the line is there
   const long = { ...hass, states: { ...states, 'binary_sensor.nohistory': s('binary_sensor.nohistory', 'off', {}, NOW - 300 * H) } };
   c = await make({ entities: [quiet('binary_sensor.nohistory')] }, long); console.log('unchanged since before the window:', kids(bases.at(-1).chart, 'trc-strip').join(' ; ')); c.remove();
+
+  // no history = no total and the name opens the sensor, never "0 min"; unavailable = a gap in the line, a restart is none
+  const answer = (f, h = hass) => ({ ...h, callWS: async (m) => (m.type.startsWith('history') ? f(m) : { min: 18, max: 23 }) });
+  const blank = async (label, id, f) => { c = await make({ entities: [quiet(id)] }, answer(f)); names(c)[0].click();
+    console.log(`no history, ${label}:`, names(c)[0].getAttribute('aria-label'), '| total', JSON.stringify(total(c)), '| opened', c.opened.join());
+    c.shadowRoot.querySelector('.hit').dispatchEvent(new w.MouseEvent('click', { clientY: 0, bubbles: true, composed: true })); console.log('  tap on its room: picked', c._pick); c.remove(); };
+  await blank('request failed', 'climate.living', () => { throw new Error('busy'); });
+  await blank('excluded from the recorder', 'binary_sensor.nohistory', () => ({}));
+  await blank('always unavailable', 'binary_sensor.gone', () => history);
+  c = await make({ entities: [quiet('binary_sensor.window')] }, answer(() => ({ 'binary_sensor.window': [{ s: 'off', a: {}, lu: at(25) }, { s: 'unavailable', lu: at(20) }, { s: 'off', lu: at(14) }, { s: 'unavailable', lu: at(10) }, { s: 'off', lu: at(9.9) }, { s: 'unknown', lu: at(3) }] })));
+  console.log('unavailable for 6 h, 6 min and the last 3 h:', kids(bases.at(-1).chart, 'trc-strip').join(' ; ')); c.remove();
+
+  // an entity that goes away while its history is on the way does not cost the others theirs
+  let arrive; const late = answer(() => new Promise((r) => { arrive = () => r({ 'climate.quiet': history['climate.quiet'] }); }));
+  const { 'climate.living': _gone, ...left } = states;
+  c = await make({ entities: [quiet('climate.living'), quiet('climate.quiet')] }, late); c.hass = { ...late, states: left }; arrive(); await sleep(5);
+  console.log('entity gone during the request: histories', Object.keys(c._activity).join(), '| total', JSON.stringify(total(c))); c.remove();
 
   // the room for the lines is there from the first moment: nothing jumps while the chart and the history load
   const steps = async (label, version, ids) => {
@@ -210,6 +227,7 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   console.log('HA without chart-setup: rows as without the option', same(old), '| name opens', old.opened.join());
   setup = true; refuse = true; const no = await make({ entities: rows }); names(no)[0].click();
   console.log('chart refuses the series: rows as without the option', same(no), '| name opens', no.opened.join(), '| tries', bases.at(-1).chart.sets()); refuse = false;
+  asked = []; for (const version of ['2024.8.0', '2026.10.4', '2026.11.0']) { const n = asked.length; (await make({ entities: rows }, { ...hass, config: { version } })).remove(); console.log(`HA ${version}: history requests`, asked.length - n); }
   asked = []; const off = await make({ entities: rows, show_chart: false }); names(off)[0].click();
   console.log('show_chart false: history requests', asked.length, '| name opens', off.opened.join());
   const de = await make({ entities: rows }, { ...hass, language: 'de', locale: { language: 'de', number_format: 'language' } });
