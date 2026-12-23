@@ -25,7 +25,10 @@ const ACTIVE = { heating: 'heat', preheating: 'heat', cooling: 'cool', on: 'on',
 const ACTIVITY_HOURS = 240; // the recorder keeps states for 10 days by default
 const ACTIVITY_OVERLAP = 60000; // later history requests start this long before the last one: the recorder writes with a delay
 const NO_STATE = [null, 'unavailable', 'unknown'];
+// Home Assistant 2026.11+ lets the card draw into its chart (chart-setup)
+const drawsStrip = (hass) => { const [y, m] = String(hass?.config?.version || '').split('.').map(Number); return y > 2026 || (y === 2026 && m >= 11); };
 const STRIP = { top: 6, line: 8, gap: 3, rest: 2, pill: 12, inset: 2 }; // px; line = height of a pill and size of a dot, rest = the line between them, inset = border + air around the filling
+const stripRoom = (lines) => (lines ? STRIP.top + lines * (STRIP.line + STRIP.gap) : 0);
 // climate: what it does (hvac_action), else its mode, as in Home Assistant's history graph; anything else: its state
 const MODES = { heat: 'heating', cool: 'cooling' };
 const activityState = (id, state, attrs) => (id.startsWith('climate.') ? attrs?.hvac_action ?? MODES[state] ?? state : state);
@@ -589,6 +592,7 @@ class TempRangeCard extends HTMLElement {
     this._activityAt = 0;
     this._activityTo = 0;
     this._activityIds = [];
+    this._noStrip = false;
     this._pick = null;
     this._chartEl.replaceChildren();
     this._mode = this._wantMode === 'hum' && this._rows.some((r) => r.hum) ? 'hum' : 'temp';
@@ -706,12 +710,12 @@ class TempRangeCard extends HTMLElement {
       }
       // statistics-graph fills its container only when grid_options.rows is a number
       if (height != null) cfg.grid_options = { ...cfg.grid_options, rows: 1 };
+      this._sizeChart(); // before anything is loaded: the rows below keep their place
       const helpers = await window.loadCardHelpers();
       if (token !== this._token) return;
       const el = helpers.createCardElement(cfg);
       if (this._rows.some((r) => r.activity_entity)) el.addEventListener('chart-setup', (ev) => this._stripReady(mode, ev, token));
       el.hass = this._hass;
-      this._sizeChart();
       el.dataset.trcDisplay = height == null ? '' : 'block';
       if (height != null) el.style.height = '100%';
       this._chartEl.appendChild(el);
@@ -724,9 +728,17 @@ class TempRangeCard extends HTMLElement {
     }
   }
 
-  // a set chart.height grows by the activity lines, so that they do not take their room from the curves
+  // a line for every activity Home Assistant has a history of, also when nothing happened in it; until the history is here, for every activity
+  _hasLine(r) {
+    const id = r.activity_entity;
+    return !!id && (this._activityTo ? !!this._activity[id]?.some(([, state]) => !NO_STATE.includes(state)) : !!this._hass.states[id]);
+  }
+
+  // a set chart.height grows by the activity lines, so that they do not take their room from the curves; from the start, or
+  // everything below jumps when they arrive
   _sizeChart() {
-    const height = this._config.chart?.height, room = Math.max(0, ...Object.values(this._strips).map((s) => s.room || 0));
+    const height = this._config.chart?.height, strips = Object.values(this._strips).map((s) => s.room || 0);
+    const room = strips.length ? Math.max(...strips) : drawsStrip(this._hass) && !this._noStrip ? stripRoom(this._rows.filter((r) => this._hasLine(r)).length) : 0;
     this._chartEl.style.height = height == null ? '' : typeof height === 'number' ? `${height + room}px` : room ? `calc(${height} + ${room}px)` : String(height);
   }
 
@@ -786,7 +798,11 @@ class TempRangeCard extends HTMLElement {
     this._activityTo = now;
     this._activityIds = ids;
     for (const id of ids) {
-      if (!res[id]?.length) continue; // no history: no line
+      if (!res[id]?.length) { // no history: no line, unless the state is older than the window (the recorder has dropped it)
+        const s = this._hass.states[id];
+        if (from === start && Date.parse(s.last_updated) <= start) this._activity[id] = [[start, activityState(id, s.state, s.attributes)]];
+        continue;
+      }
       const old = from > start ? (this._activity[id] || []).filter(([t]) => t < from) : [];
       const log = [...old, ...res[id].map((x) => [Math.max(from, x.lu * 1000), activityState(id, x.s, x.a)])];
       // changes only, and none that ended before the window
@@ -794,6 +810,7 @@ class TempRangeCard extends HTMLElement {
     }
     this._liveActivity();
     this._showActivity();
+    this._sizeChart();
   }
 
   // state changes since the last history request; true when there was one
@@ -928,6 +945,7 @@ class TempRangeCard extends HTMLElement {
     } catch (e) {
       console.warn('temp-range-card: activity strip failed', e);
     }
+    this._noStrip = true;
     delete this._strips[mode]; // the chart does not take it: leave it alone, names open the sensor again
     this._sizeChart();
     this._render();
@@ -940,10 +958,9 @@ class TempRangeCard extends HTMLElement {
     const color = (c) => { const v = /^var\((--[\w-]+)\)$/.exec(c); return (v ? style.getPropertyValue(v[1]).trim() : c) || '#898781'; };
     const picked = this._pick;
     const rows = this._rows.map((r, i) => ({ r, i, color: color(cssColor(r.color)), runs: r.activity_entity ? this._runs(r) : [] }));
-    // a line for every activity Home Assistant has a history of, also when nothing happened in it
-    const lines = rows.filter(({ r }) => r.activity_entity && this._activity[r.activity_entity]?.some(([, state]) => !NO_STATE.includes(state)));
+    const lines = rows.filter(({ r }) => this._hasLine(r));
     strip.lines = lines.map((x) => x.i);
-    const room = strip.room = lines.length ? top + lines.length * (line + gap) : 0;
+    const room = strip.room = stripRoom(lines.length);
     const rect = (x, y, width, height, fill, opacity, r = 0) => ({ type: 'rect', shape: { x, y, width, height, r }, style: { fill, opacity } });
     // null when empty: ECharts keeps the old marks of a group that lost all its children
     const group = (children) => (children.length ? { type: 'group', children } : null);
@@ -960,6 +977,8 @@ class TempRangeCard extends HTMLElement {
       const box = params.coordSys, kids = [], left = Math.round(box.x), right = Math.round(box.x + box.width);
       strip.box = { x: box.x, y: box.y, width: box.width, height: box.height };
       lines.forEach(({ r, i, color: c, runs }, n) => {
+        const log = this._activity[r.activity_entity];
+        if (!log) return; // not here yet, its room is
         const y = Math.round(box.y + box.height) + top + n * (line + gap), o = picked != null && picked !== i ? 0.3 : 1;
         const pills = []; // [from, to, fillings]: border in the row's colour, filling = what it did
         for (const run of runs) {
@@ -974,7 +993,7 @@ class TempRangeCard extends HTMLElement {
           if (before[2] === fill[2] && fill[0] <= before[1]) before[1] = Math.max(before[1], fill[1]); else last[2].push(fill);
         }
         // resting line, from where the history starts
-        let from = Math.max(left, Math.round(api.coord([this._activity[r.activity_entity][0][0], 0])[0]));
+        let from = Math.max(left, Math.round(api.coord([log[0][0], 0])[0]));
         const resting = (to) => { if (to > from) kids.push(rect(from, y + (line - rest) / 2, to - from, rest, c, 0.5 * o)); };
         for (const [a, b, fills] of pills) {
           resting(a);

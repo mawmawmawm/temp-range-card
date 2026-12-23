@@ -148,12 +148,27 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   refuse = true; await tall('248, chart refuses the series', { chart: { height: 248 } }); c.remove(); refuse = false;
 
   // every activity with a history has its line, also a quiet one; none for an entity without history or never available
-  Object.assign(states, { 'climate.quiet': s('climate.quiet', 'off'), 'binary_sensor.nohistory': s('binary_sensor.nohistory', 'off'), 'binary_sensor.gone': s('binary_sensor.gone', 'unavailable') });
+  Object.assign(states, { 'climate.quiet': s('climate.quiet', 'off'), 'binary_sensor.nohistory': s('binary_sensor.nohistory', 'off', {}, NOW - 2 * H), 'binary_sensor.gone': s('binary_sensor.gone', 'unavailable') });
   Object.assign(history, { 'climate.quiet': [{ s: 'off', a: {}, lu: at(25) }], 'binary_sensor.gone': [{ s: 'unavailable', lu: at(25) }, { s: 'unknown', lu: at(5) }] });
   const quiet = (id) => ({ entity: 'sensor.bath', color: '#555555', activity_entity: id });
   await tall('248, quiet', { entities: [quiet('climate.quiet')], chart: { height: 248 } });
   console.log('quiet all day:', kids(bases.at(-1).chart, 'trc-strip').join(' ; '), '|', names(c)[0].getAttribute('aria-label')); names(c)[0].click(); console.log('  picked:', total(c)); c.remove();
   for (const id of ['binary_sensor.nohistory', 'binary_sensor.gone']) { await tall(`248, ${id}`, { entities: [quiet(id)], chart: { height: 248 } }); console.log('  marks', kids(bases.at(-1).chart, 'trc-strip').length); c.remove(); }
+
+  // no history, but unchanged since before the window: the recorder dropped it, the line is there
+  const long = { ...hass, states: { ...states, 'binary_sensor.nohistory': s('binary_sensor.nohistory', 'off', {}, NOW - 300 * H) } };
+  c = await make({ entities: [quiet('binary_sensor.nohistory')] }, long); console.log('unchanged since before the window:', kids(bases.at(-1).chart, 'trc-strip').join(' ; ')); c.remove();
+
+  // the room for the lines is there from the first moment: nothing jumps while the chart and the history load
+  const steps = async (label, version, ids) => {
+    const slow = { ...hass, config: { version }, callWS: async (m) => { if (!m.type.startsWith('history')) return { min: 18, max: 23 }; await sleep(30); return history; } };
+    c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.setConfig({ entities: ids.map(quiet), chart: { height: 248 } }); c.hass = slow;
+    const el = c.shadowRoot.querySelector('.chart'), seen = [el.style.height]; await sleep(15); seen.push(`${el.style.height} margin ${bases.at(-1).chart?.margin()} marks ${bases.at(-1).chart?.get('trc-strip')?.out.children.length}`); await sleep(40); seen.push(`${el.style.height} margin ${bases.at(-1).chart?.margin()}`);
+    console.log(`loading, ${label}: at once ${seen[0]} | chart ${seen[1]} | history ${seen[2]}`); c.remove(); };
+  await steps('2026.12', '2026.12.2', ['climate.quiet', 'climate.living', 'binary_sensor.unknown']);
+  await steps('one without history', '2027.1.0', ['climate.quiet', 'binary_sensor.nohistory']);
+  setup = false; await steps('2026.10, no strip', '2026.10.4', ['climate.quiet']); setup = true;
+  refuse = true; await steps('chart refuses', '2026.12.2', ['climate.quiet']); refuse = false;
 
   // the whole window once, then only what is new; what was there stays, repeats and states from before the window go
   const real = w.Date.now, later = async (min) => { w.eval(`Date.now = () => ${NOW + min * 60000}`); c._update(false); await sleep(10); };

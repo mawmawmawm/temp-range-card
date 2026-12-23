@@ -79,6 +79,11 @@ height, 248, binary_sensor.nohistory: "248px"
   marks 0
 height, 248, binary_sensor.gone: "248px"
   marks 0
+unchanged since before the window: rest 40+240@174 #555555/0.5
+loading, 2026.12: at once 276px | chart 276px margin 36 marks 0 | history 276px margin 36
+loading, one without history: at once 276px | chart 276px margin 36 marks 0 | history 265px margin 25
+loading, 2026.10, no strip: at once 248px | chart 248px margin undefined marks undefined | history 248px margin undefined
+loading, chart refuses: at once 265px | chart 248px margin null marks undefined | history 248px margin null
 first request: 1500 min | -1500:off -1490:heating -1450:off -30:heating
 second request: 7 min | -1500:off -1490:heating -1450:off -30:heating 2:off 3:heating
 empty answer keeps the log: 7 min | -1500:off -1490:heating -1450:off -30:heating 2:off 3:heating
