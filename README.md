@@ -540,7 +540,7 @@ A chart with a set `chart.height` grows by its lines (11 px each, plus 6 px), so
 
 | entity | counts as active |
 |---|---|
-| `climate` | heating and cooling, from its `hvac_action`; without one, while its mode is `heat` or `cool`. Drying and fan do not count |
+| `climate` | heating and cooling, from its `hvac_action`; without one it counts as on while its mode is `heat` or `cool`. Drying and fan do not count |
 | `cover`, `valve` | open, opening, closing |
 | `binary_sensor`, `switch`, `input_boolean`, `light`, `fan` | on (a window or door sensor: open) |
 | anything else | the row's `activity_state` |
@@ -553,7 +553,7 @@ The word and icon of the total are Home Assistant's own for that entity: a senso
 
 The strip needs the chart and Home Assistant 2026.11. Its times come from the recorder, which keeps 10 days by default, so on longer charts strip and total cover the last 10 days.
 
-Some thermostats have no `hvac_action`. They only report that they are switched on, and the strip can show no more than that. If the heater has a power sensor, a threshold helper on it is a better `activity_entity`; with `activity_color: '#c62f2f'` it is as red as the others.
+Some thermostats have no `hvac_action`. They only report that they are switched on, so the strip says `On` in the neutral colour. Up to v0.8.0-beta.3 it said `Heating`, and one floor heating got credit for 60 minutes when it had drawn power for 34. If the heater has a power sensor, a threshold helper on it is the better `activity_entity`; with `activity_color: '#c62f2f'` it is as red as the others. If your thermostat really heats whenever it is on, `activity_state: heat` takes its word for it.
 
 ### Other sensors
 

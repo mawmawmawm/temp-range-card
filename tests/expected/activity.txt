@@ -37,7 +37,7 @@ nothing changed: extra setOption 0
 temperature change: extra setOption 0
 window opened half an hour ago: full 270+8@184 #898781/1 | office: 20.0°, min 18.0, max 23.0, Open 1.0 h (3×) | requests 1
 new chart instance (theme change): strip true
-no hvac_action, mode counts: bath: 22.0°, min 18.0, max 23.0, Heating 2.0 h (2×)
+no hvac_action, mode counts as on: bath: 22.0°, min 18.0, max 23.0, On 2.0 h (2×)
 unknown entity, not an entity: 0 marks | margin 8 | pick=undefined "bath: 22.0°, min 18.0, max 23.0" ; pick=undefined "plain: 19.0°, min 18.0, max 23.0"
 history fails: rows 3 | marks 0
 activity_dot unset, 29 30 60 120 min: 78+8 117+12 159+12 200+20 | fillings 80+4 119+8 161+8 202+16
@@ -62,7 +62,9 @@ activity_state constructor: Constructor 0 min | 0 marks
 one entity, two rows: Washing 1.0 h (1×) / Rinsing 30 min (1×)
 total, activity_color: [own icon of sensor.washer when washing rgb(144, 133, 233)] Washing 1.0 h (1×) | back: full 180+10@15 #9085e9/0.24
 total, activity_color not a colour: [own icon of sensor.washer when washing var(--secondary-text-color)] Washing 1.0 h (1×) | back: full 180+10@15 #898781/0.24
-total, heating keeps its red: [mdi:fire rgb(198, 47, 47)] Heating 2.0 h (2×) | back: full 40+10@15 #c62f2f/0.24
+total, heating keeps its red: [mdi:fire rgb(198, 47, 47)] Heating 4.0 h (2×) + [mdi:snowflake rgb(26, 140, 255)] Cooling 1.0 h (2×) | back: full 40+20@15 #c62f2f/0.24
+total, mode only, neutral: [own icon of climate.old when on var(--primary-text-color)] On 2.0 h (2×) | back: full 40+10@15 #898781/0.24
+total, mode only, activity_state heat: [mdi:fire rgb(198, 47, 47)] Heating 2.0 h (2×) | back: full 40+10@15 #c62f2f/0.24
 total, climate drying: [mdi:water-percent var(--primary-text-color)] Drying 59 min (1×) | back: full 240+10@15 #898781/0.24
 theme's text colour: filling full 258+4@184 #e1e1e1/1 | back full 200+5@15 #e1e1e1/0.24
 height, 248, two lines: "276px"
@@ -84,10 +86,10 @@ loading, 2026.12: at once 276px | chart 276px margin 36 marks 0 | history 276px 
 loading, one without history: at once 276px | chart 276px margin 36 marks 0 | history 265px margin 25
 loading, 2026.10, no strip: at once 248px | chart 248px margin undefined marks undefined | history 248px margin undefined
 loading, chart refuses: at once 265px | chart 248px margin null marks undefined | history 248px margin null
-first request: 1500 min | -1500:off -1490:heating -1450:off -30:heating
-second request: 7 min | -1500:off -1490:heating -1450:off -30:heating 2:off 3:heating
-empty answer keeps the log: 7 min | -1500:off -1490:heating -1450:off -30:heating 2:off 3:heating
-a day later: 1429 min | -1450:off -30:heating 2:off 3:heating
+first request: 1500 min | -1500:off -1490:mode heat -1450:off -30:mode heat
+second request: 7 min | -1500:off -1490:mode heat -1450:off -30:mode heat 2:off 3:mode heat
+empty answer keeps the log: 7 min | -1500:off -1490:mode heat -1450:off -30:mode heat 2:off 3:mode heat
+a day later: 1429 min | -1450:off -30:mode heat 2:off 3:mode heat
 disposed chart: state change ok | tap ok | total "" | tap area none
   chart back: [own icon of binary_sensor.window when on var(--primary-text-color)] Open 30 min (2×) | tap area block
 tap area: display: block; left: 52px; top: 173px; width: 240px; height: 32px;

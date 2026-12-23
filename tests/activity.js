@@ -89,7 +89,7 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   console.log('new chart instance (theme change): strip', !!ec.get('trc-strip')); c.remove();
 
   c = await make({ entities: [{ entity: 'sensor.bath', activity_entity: 'climate.old' }] }); ec = bases.at(-1).chart;
-  console.log('no hvac_action, mode counts:', names(c)[0].getAttribute('aria-label')); c.remove();
+  console.log('no hvac_action, mode counts as on:', names(c)[0].getAttribute('aria-label')); c.remove();
   c = await make({ entities: [{ entity: 'sensor.bath', activity_entity: 'binary_sensor.never' }, { entity: 'sensor.plain', activity_entity: 7 }] }); ec = bases.at(-1).chart;
   console.log('unknown entity, not an entity:', kids(ec, 'trc-strip').length, 'marks | margin', ec.margin(), '|', names(c).map((x) => `pick=${x.dataset.pick} "${x.getAttribute('aria-label')}"`).join(' ; ')); c.remove();
   c = await make({ entities: rows }, { ...hass, callWS: async (m) => { if (m.type.startsWith('history')) throw new Error('no recorder'); return { min: 18, max: 23 }; } });
@@ -131,7 +131,9 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
     console.log(`total, ${label}:`, total(c), '| back:', kids(bases.at(-1).chart, 'trc-back')[0]); c.remove(); };
   await picked('activity_color', { activity_entity: 'sensor.washer', activity_state: 'washing', activity_color: '#9085e9' });
   await picked('activity_color not a colour', { activity_entity: 'sensor.washer', activity_state: 'washing', activity_color: 'red;x' });
-  await picked('heating keeps its red', { activity_entity: 'climate.old', activity_color: '#9085e9' });
+  await picked('heating keeps its red', { activity_entity: 'climate.living', activity_color: '#9085e9' });
+  await picked('mode only, neutral', { activity_entity: 'climate.old' });
+  await picked('mode only, activity_state heat', { activity_entity: 'climate.old', activity_state: 'heat' });
   await picked('climate drying', { activity_entity: 'climate.living', activity_state: 'drying' });
   c = await make({ entities: rows }); c.style.setProperty('--primary-text-color', '#e1e1e1'); names(c)[1].click();
   console.log("theme's text colour: filling", kids(bases.at(-1).chart, 'trc-strip').filter((k) => k.startsWith('full')).at(-1), '| back', kids(bases.at(-1).chart, 'trc-back')[0]); c.remove();

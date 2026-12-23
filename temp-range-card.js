@@ -21,7 +21,7 @@ const CHART_DEFAULTS = { chart_type: 'line', period: '5minute', stat_types: ['me
 const ACTIVITY_COLORS = { heat: '#c62f2f', cool: '#1a8cff', on: 'var(--primary-text-color)' }; // heat = the scale's warm end; on = the row's activity_color, else the theme's text colour: readable on dark and light
 // icons of the total; anything else: the entity's own icon in that state
 const ACTIVITY_ICONS = { heat: 'mdi:fire', cool: 'mdi:snowflake', drying: 'mdi:water-percent', fan: 'mdi:fan', defrosting: 'mdi:snowflake-melt' };
-const ACTIVE = { heating: 'heat', preheating: 'heat', cooling: 'cool', on: 'on', open: 'on', opening: 'on', closing: 'on' };
+const ACTIVE = { heating: 'heat', preheating: 'heat', cooling: 'cool', on: 'on', open: 'on', opening: 'on', closing: 'on', 'mode heat': 'on', 'mode cool': 'on' };
 const ACTIVITY_HOURS = 240; // the recorder keeps states for 10 days by default
 const ACTIVITY_OVERLAP = 60000; // later history requests start this long before the last one: the recorder writes with a delay
 const NO_STATE = [null, 'unavailable', 'unknown'];
@@ -29,11 +29,14 @@ const NO_STATE = [null, 'unavailable', 'unknown'];
 const drawsStrip = (hass) => { const [y, m] = String(hass?.config?.version || '').split('.').map(Number); return y > 2026 || (y === 2026 && m >= 11); };
 const STRIP = { top: 6, line: 8, gap: 3, rest: 2, pill: 12, inset: 2 }; // px; line = height of a pill and size of a dot, rest = the line between them, inset = border + air around the filling
 const stripRoom = (lines) => (lines ? STRIP.top + lines * (STRIP.line + STRIP.gap) : 0);
-// climate: what it does (hvac_action), else its mode, as in Home Assistant's history graph; anything else: its state
+// climate: what it does (hvac_action); a thermostat without one only says that it is switched on ('mode heat'); anything else: its state
 const MODES = { heat: 'heating', cool: 'cooling' };
-const activityState = (id, state, attrs) => (id.startsWith('climate.') ? attrs?.hvac_action ?? MODES[state] ?? state : state);
+const activityState = (id, state, attrs) => (id.startsWith('climate.') ? attrs?.hvac_action ?? (Object.hasOwn(MODES, state) ? `mode ${state}` : state) : state);
 // heat | cool | on, or null while not active; states = the row's activity_state, else the usual ones
-const activityKind = (v, states) => (states && !states.includes(String(v).toLowerCase()) ? null : Object.hasOwn(ACTIVE, v) ? ACTIVE[v] : states ? 'on' : null);
+const activityKind = (state, states) => {
+  const v = states && String(state).startsWith('mode ') ? MODES[state.slice(5)] : state; // activity_state: heat takes the mode's word for it
+  return states && !states.includes(String(v).toLowerCase()) ? null : Object.hasOwn(ACTIVE, v) ? ACTIVE[v] : states ? 'on' : null;
+};
 // activity_state: one state, "a, b" or a list; unquoted on/off arrive as booleans in YAML dashboards
 const activityStates = (r) => {
   const list = [r.activity_state ?? []].flat().flatMap((x) => (x === true ? 'on' : x === false ? 'off' : String(x ?? '').split(',')))
@@ -857,7 +860,7 @@ class TempRangeCard extends HTMLElement {
       const usual = { heat: 'heating', cool: 'cooling', on: ['cover', 'valve'].includes(domain) ? 'open' : 'on' }[kind];
       const own = kind === 'on' && r.activeStates?.filter((x) => activityKind(x, r.activeStates) === 'on'); // activity_state: its own word, "Active" for several
       const raw = own ? own[0] : usual;
-      const word = String((own?.length > 1 ? tx(h.language, 'text', 'active') : s && (climate ? h.formatEntityAttributeValue?.(s, 'hvac_action', raw) : h.formatEntityState?.(s, raw))) || (own ? raw : tx(h.language, 'text', kind)));
+      const word = String((own?.length > 1 ? tx(h.language, 'text', 'active') : s && !(climate && raw === 'on') && (climate ? h.formatEntityAttributeValue?.(s, 'hvac_action', raw) : h.formatEntityState?.(s, raw))) || (own ? raw : tx(h.language, 'text', kind)));
       const time = min >= 59.5 ? `${formatNum(min / 60, h.locale || { language: h.language }, 1)} h` : min > 0 && min < 1 ? '<1 min' : `${Math.round(min)} min`;
       const label = `${word[0].toUpperCase()}${word.slice(1)}`, amount = `${time}${mine.length ? ` (${mine.length}×)` : ''}`;
       return { kind, raw, label, amount, text: `${label} ${amount}` };
