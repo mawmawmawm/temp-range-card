@@ -23,6 +23,8 @@ const ACTIVITY_COLORS = { heat: '#c62f2f', cool: '#1a8cff', on: 'var(--primary-t
 const ACTIVITY_ICONS = { heat: 'mdi:fire', cool: 'mdi:snowflake', drying: 'mdi:water-percent', fan: 'mdi:fan', defrosting: 'mdi:snowflake-melt' };
 const ACTIVE = { heating: 'heat', preheating: 'heat', cooling: 'cool', on: 'on', open: 'on', opening: 'on', closing: 'on' };
 const ACTIVITY_HOURS = 240; // the recorder keeps states for 10 days by default
+const ACTIVITY_OVERLAP = 60000; // later history requests start this long before the last one: the recorder writes with a delay
+const NO_STATE = [null, 'unavailable', 'unknown'];
 const STRIP = { top: 6, line: 8, gap: 3, rest: 2, pill: 12, inset: 2 }; // px; line = height of a pill and size of a dot, rest = the line between them, inset = border + air around the filling
 // climate: what it does (hvac_action), else its mode, as in Home Assistant's history graph; anything else: its state
 const MODES = { heat: 'heating', cool: 'cooling' };
@@ -585,6 +587,8 @@ class TempRangeCard extends HTMLElement {
     this._strips = {};
     this._activity = {};
     this._activityAt = 0;
+    this._activityTo = 0;
+    this._activityIds = [];
     this._pick = null;
     this._chartEl.replaceChildren();
     this._mode = this._wantMode === 'hum' && this._rows.some((r) => r.hum) ? 'hum' : 'temp';
@@ -766,18 +770,28 @@ class TempRangeCard extends HTMLElement {
     }
   }
 
+  // The whole window only once, then just what is new: some thermostats write thousands of states a day.
   async _fetchActivity() {
     this._activityAt = Date.now();
     const ids = [...new Set(this._rows.map((r) => r.activity_entity).filter((id) => id && this._hass.states[id]))];
     if (!ids.length) return;
-    const token = this._token, now = Date.now(), hours = Math.min(ACTIVITY_HOURS, this._hours() + 1); // the chart starts an hour early
+    const token = this._token, now = Date.now(), start = now - Math.min(ACTIVITY_HOURS, this._hours() + 1) * 3600000; // the chart starts an hour early
+    const from = ids.every((id) => this._activityIds.includes(id)) ? Math.max(start, this._activityTo - ACTIVITY_OVERLAP) : start;
     const res = await this._hass.callWS({
       type: 'history/history_during_period', entity_ids: ids, minimal_response: true, no_attributes: !ids.some((id) => id.startsWith('climate.')),
-      start_time: new Date(now - hours * 3600000).toISOString(), end_time: new Date(now).toISOString(),
+      start_time: new Date(from).toISOString(), end_time: new Date(now).toISOString(),
     }).catch(() => null);
     if (token !== this._token) return;
     if (!res) { this._activityAt = now - REFRESH_MS + RETRY_MS; return; }
-    this._activity = Object.fromEntries(ids.map((id) => [id, (res[id] || []).map((x) => [x.lu * 1000, activityState(id, x.s, x.a)])]));
+    this._activityTo = now;
+    this._activityIds = ids;
+    for (const id of ids) {
+      if (!res[id]?.length) continue; // no history: no line
+      const old = from > start ? (this._activity[id] || []).filter(([t]) => t < from) : [];
+      const log = [...old, ...res[id].map((x) => [Math.max(from, x.lu * 1000), activityState(id, x.s, x.a)])];
+      // changes only, and none that ended before the window
+      this._activity[id] = log.filter(([, state], i) => !i || state !== log[i - 1][1]).filter((x, i, all) => !(all[i + 1]?.[0] <= start));
+    }
     this._liveActivity();
     this._showActivity();
   }
@@ -926,7 +940,8 @@ class TempRangeCard extends HTMLElement {
     const color = (c) => { const v = /^var\((--[\w-]+)\)$/.exec(c); return (v ? style.getPropertyValue(v[1]).trim() : c) || '#898781'; };
     const picked = this._pick;
     const rows = this._rows.map((r, i) => ({ r, i, color: color(cssColor(r.color)), runs: r.activity_entity ? this._runs(r) : [] }));
-    const lines = rows.filter((x) => x.runs.length); // never on: no line
+    // a line for every activity Home Assistant has a history of, also when nothing happened in it
+    const lines = rows.filter(({ r }) => r.activity_entity && this._activity[r.activity_entity]?.some(([, state]) => !NO_STATE.includes(state)));
     strip.lines = lines.map((x) => x.i);
     const room = strip.room = lines.length ? top + lines.length * (line + gap) : 0;
     const rect = (x, y, width, height, fill, opacity, r = 0) => ({ type: 'rect', shape: { x, y, width, height, r }, style: { fill, opacity } });

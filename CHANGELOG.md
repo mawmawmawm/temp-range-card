@@ -5,7 +5,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 ## Unreleased
 
 ### New
-- **Activity strip:** `activity_entity` on a row (thermostat, window, door, switch, …) adds a line under the chart that shows when it was heating (red), cooling (blue), open or on. Short times are dots, longer ones pills. Tap the line or the row's name to see those times behind its curve, with an icon and the total ([#5](https://github.com/mawmawmawm/temp-range-card/issues/5)). Needs Home Assistant 2026.11 or newer. Rows without it look and work as before.
+- **Activity strip:** `activity_entity` on a row (thermostat, window, door, switch, …) adds a line under the chart that shows when it was heating (red), cooling (blue), open or on. Short times are dots, longer ones pills. Tap the line or the row's name to see those times behind its curve, with an icon and the total. A line without marks means nothing happened ([#5](https://github.com/mawmawmawm/temp-range-card/issues/5)). Needs Home Assistant 2026.11 or newer. Rows without it look and work as before.
 - **`activity_state`** says which state counts as active for entities that are not simply on or open, e.g. `running` for a washing machine.
 - **`activity_color`** colours an activity that is neither heating nor cooling. Default: the theme's text colour.
 - **`activity_dot`** sets how many minutes make a pill instead of a dot. Default 30 on a 24 h window, more on longer ones.

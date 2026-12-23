@@ -168,7 +168,7 @@ A card of humidity sensors (first sensor with `device_class: humidity`, or `sens
 
 ### Activity strip
 
-A row with an `activity_entity` gets a line in its colour between the chart and the hours, with a mark for every time the entity was active. The mark's border is the row's colour, its filling says what happened: red heating, blue cooling, anything else the theme's text colour (light on dark, dark on light) or the row's `activity_color`. Rows without one stay as they are. The labelled picture at the top shows a strip with thermostats (living room, dining room, kitchen), windows (bedroom, kids' room) and a tumble dryer with its own state and colour (hall).
+A row with an `activity_entity` gets a line in its colour between the chart and the hours, with a mark for every time the entity was active. A line without marks: nothing happened in the card's window. The mark's border is the row's colour, its filling says what happened: red heating, blue cooling, anything else the theme's text colour (light on dark, dark on light) or the row's `activity_color`. Rows without one stay as they are. The labelled picture at the top shows a strip with thermostats (living room, dining room, kitchen), windows (bedroom, kids' room) and a tumble dryer with its own state and colour (hall).
 
 | mark | meaning |
 |---|---|
@@ -194,6 +194,8 @@ Tap a line on the strip or the row's name (or Enter on the name): the other rows
 The total is how long and how often over the window, not the current state. Its word and icon are the entity's own for the active state: a sensor shown as window says `Open`, one without a type says `On`. To change them, change "Show as" or the icon in the entity's settings. Several `activity_state` values say `Active`.
 
 Needs Home Assistant 2026.11 or newer and the chart; otherwise the option has no effect. The times come from Home Assistant's history, which keeps 10 days by default, so on longer charts the strip covers the last 10 days.
+
+The card loads that history once and then only what is new. Some thermostats write a state every few seconds, because their temperature reading jumps; if the first load is slow, use an entity that only changes when the heating does, e.g. a threshold helper on the heater's power sensor (with `activity_color: '#c62f2f'` it is red like a thermostat's heating).
 
 ### Other sensors
 
@@ -374,7 +376,7 @@ stops: [[60, '#1c5cab'], [66, '#898781'], [72, '#898781'], [80, '#c62f2f']]
 - **"Custom element doesn't exist: temp-range-card".** The browser still has the old resource list: reload, or reset the frontend cache in the Companion app.
 - **Values differ by 0.1 from a Statistics helper.** The card reads 5-minute statistics and rounds to `decimals`; helpers round when they store.
 - **No humidity bar.** The humidity sensor is not on the temperature sensor's device: set `humidity_entity`. It also needs `state_class: measurement`.
-- **No activity strip.** It needs Home Assistant 2026.11 or newer. An entity that was never active in the window gets no line (one with its own states, like `running`, needs `activity_state`), and one excluded from the recorder has no history.
+- **No activity strip.** It needs Home Assistant 2026.11 or newer. A single missing line: Home Assistant has no history for that entity (wrong id, excluded from the recorder, or unavailable the whole time). A line without marks: the entity was never active in the window, or it has its own states, like `running`, and needs `activity_state`.
 - **A humidity bar where none belongs** (e.g. a floor-heating thermostat that reports humidity): `humidity: false` on that row.
 - **A row shows a thermometer instead of the room icon.** The sensor (or its device) has no area, or the area has no icon: set `icon` on the row.
 - **The chart always starts on °C / %.** The last switch is remembered per browser and card; a private window or cleared site data starts on `chart_mode` again.

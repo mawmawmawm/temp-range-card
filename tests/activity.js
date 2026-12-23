@@ -147,6 +147,27 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   setup = false; await tall('248, HA without chart-setup', { chart: { height: 248 } }); c.remove(); setup = true;
   refuse = true; await tall('248, chart refuses the series', { chart: { height: 248 } }); c.remove(); refuse = false;
 
+  // every activity with a history has its line, also a quiet one; none for an entity without history or never available
+  Object.assign(states, { 'climate.quiet': s('climate.quiet', 'off'), 'binary_sensor.nohistory': s('binary_sensor.nohistory', 'off'), 'binary_sensor.gone': s('binary_sensor.gone', 'unavailable') });
+  Object.assign(history, { 'climate.quiet': [{ s: 'off', a: {}, lu: at(25) }], 'binary_sensor.gone': [{ s: 'unavailable', lu: at(25) }, { s: 'unknown', lu: at(5) }] });
+  const quiet = (id) => ({ entity: 'sensor.bath', color: '#555555', activity_entity: id });
+  await tall('248, quiet', { entities: [quiet('climate.quiet')], chart: { height: 248 } });
+  console.log('quiet all day:', kids(bases.at(-1).chart, 'trc-strip').join(' ; '), '|', names(c)[0].getAttribute('aria-label')); names(c)[0].click(); console.log('  picked:', total(c)); c.remove();
+  for (const id of ['binary_sensor.nohistory', 'binary_sensor.gone']) { await tall(`248, ${id}`, { entities: [quiet(id)], chart: { height: 248 } }); console.log('  marks', kids(bases.at(-1).chart, 'trc-strip').length); c.remove(); }
+
+  // the whole window once, then only what is new; what was there stays, repeats and states from before the window go
+  const real = w.Date.now, later = async (min) => { w.eval(`Date.now = () => ${NOW + min * 60000}`); c._update(false); await sleep(10); };
+  const span = () => { const { start_time, end_time } = asked.at(-1); return `${(Date.parse(end_time) - Date.parse(start_time)) / 60000} min`; };
+  const log = () => c._activity['climate.busy'].map(([t, state]) => `${Math.round((t - NOW) / 60000)}:${state}`).join(' ');
+  const busy = (min, state) => ({ s: state, a: {}, lu: (NOW + min * 60000) / 1000 });
+  states['climate.busy'] = s('climate.busy', 'heat');
+  let reply = [busy(-1500, 'off'), busy(-1490, 'heat'), busy(-1450, 'off'), ...[...Array(500).keys()].map((i) => busy(-1400 + i, 'off')), busy(-30, 'heat')];
+  asked = []; c = await make({ entities: [quiet('climate.busy')] }, { ...hass, callWS: async (m) => (m.type.startsWith('history') ? (asked.push(m), { 'climate.busy': reply }) : { min: 18, max: 23 }) });
+  console.log('first request:', span(), '|', log());
+  reply = [busy(-1, 'heat'), busy(2, 'off'), busy(3, 'heat')]; await later(6); console.log('second request:', span(), '|', log());
+  reply = []; await later(12); console.log('empty answer keeps the log:', span(), '|', log());
+  reply = [busy(11, 'heat')]; await later(1440); console.log('a day later:', span(), '|', log()); c.remove(); w.Date.now = real;
+
   // HA disposed the chart (out of view), then the thermostat changes: an error in set hass would replace the card with HA's error card
   c = await make({ entities: rows }); names(c)[0].click(); bases.at(-1).chart.dispose();
   const change = { ...hass, states: { ...states, 'climate.living': s('climate.living', 'auto', { hvac_action: 'heating' }, NOW - H / 2) } };
