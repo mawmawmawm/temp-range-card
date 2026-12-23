@@ -787,7 +787,7 @@ Some thermostats have no `hvac_action`. They only report that they are switched 
 
 ### Other sensors
 
-Any sensor with `state_class: measurement` works. Its `device_class` decides what the colours mean. One type and one unit per card: a row in another unit shows its numbers, but no bar.
+Any sensor with `state_class: measurement` works. Its `device_class` decides what the colours mean. One type and one unit per card: a row in another unit shows its numbers, but no bar. If its type differs too (% next to °C), it has no curve either.
 
 | `device_class` | bar colours | scale | window |
 |---|---|---|---|

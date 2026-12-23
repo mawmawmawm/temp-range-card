@@ -612,9 +612,10 @@ class TempRangeCard extends HTMLElement {
       const axis = mode === 'hum' || this._kind === 'humidity'
         ? { ...opts, min_y_axis: band[0] - 10, max_y_axis: band[1] + 10, fit_y_data: true, ...humOpts }
         : { min_y_axis: P.min, max_y_axis: P.max, ...opts };
+      const { foreign } = this._misfits(), charted = mode === 'hum' ? this._rows : this._rows.filter((r) => !foreign.includes(r));
       const cfg = {
         ...CHART_DEFAULTS, period: chartPeriod(hours), days_to_show: hours / 24, ...axis, type: 'statistics-graph',
-        entities: this._rows.map((r) => ({ entity: mode === 'hum' ? r.hum : r.entity, color: r.color, ...(r.name ? { name: r.name } : {}) })).filter((x) => x.entity),
+        entities: charted.map((r) => ({ entity: mode === 'hum' ? r.hum : r.entity, color: r.color, ...(r.name ? { name: r.name } : {}) })).filter((x) => x.entity),
       };
       if (!cfg.entities.length) return;
       // statistics-graph fills its container only when grid_options.rows is a number
@@ -694,14 +695,15 @@ class TempRangeCard extends HTMLElement {
   async _fetchActivity() {
     this._activityAt = Date.now();
     const ids = [...new Set(this._rows.map((r) => r.activity_entity).filter((id) => id && this._hass.states[id]))];
-    if (!ids.length) return;
-    const token = this._token, now = Date.now(), start = now - Math.min(ACTIVITY_HOURS, this._hours() + 1) * 3600000; // the chart starts an hour early
+    if (!ids.length || this._asking === this._token) return; // one at a time
+    const token = this._asking = this._token, now = Date.now(), start = now - Math.min(ACTIVITY_HOURS, this._hours() + 1) * 3600000; // the chart starts an hour early
     const from = ids.every((id) => this._activityIds.includes(id)) ? Math.max(start, this._activityTo - ACTIVITY_OVERLAP) : start;
     const res = await this._hass.callWS({
       type: 'history/history_during_period', entity_ids: ids, minimal_response: true, no_attributes: !ids.some(isClimate),
       start_time: new Date(from).toISOString(), end_time: new Date(now).toISOString(),
     }).catch(() => null);
     if (token !== this._token) return;
+    this._asking = null;
     if (!res) { this._activityAt = now - REFRESH_MS + RETRY_MS; return; }
     this._activityTo = now;
     this._activityIds = ids;
@@ -928,6 +930,16 @@ class TempRangeCard extends HTMLElement {
     return { xAxis: [{ axisLabel: { margin: 8 + strip.room } }], series };
   }
 
+  // One type and one unit per card. other = rows of another type (sensors without a device_class are fine), odd = in another unit:
+  // no bar, they are not on the scale; foreign = both: no curve either (within a type Home Assistant's chart converts, °F to °C)
+  _misfits() {
+    const rows = this._rows.map((r) => { const a = this._hass.states[r.entity]?.attributes || {}; return { r, unit: a.unit_of_measurement, type: a.device_class }; });
+    const other = rows.filter((x) => ![undefined, '', this._kind].includes(x.type)), unit = (rows.find((x) => x.unit && !other.includes(x)) || rows.find((x) => x.unit))?.unit;
+    const norm = (u) => String(u).normalize('NFKC'); // two characters look like µ
+    const odd = rows.filter((x) => x.unit && norm(x.unit) !== norm(unit)), only = (xs) => xs.map((x) => x.r);
+    return { unit, other: only(other), odd: only(odd), foreign: only(odd.filter((x) => x.type !== this._kind)) };
+  }
+
   // live value plus the statistics' min/max, widened by the live value
   _range(id) {
     const now = num(this._hass.states[id]), { min, max } = this._stats[id] || {};
@@ -939,12 +951,9 @@ class TempRangeCard extends HTMLElement {
     const c = this._config, states = this._hass.states, ents = this._hass.entities || {};
     const rows = this._rows.map((r) => {
       const s = states[r.entity], own = r.min_entity && r.max_entity ? { mn: num(states[r.min_entity]), mx: num(states[r.max_entity]) } : {};
-      return { r, s, ...this._range(r.entity), ...own, h: r.hum ? this._range(r.hum) : null, name: r.name || s?.attributes.friendly_name || r.entity, unit: s?.attributes.unit_of_measurement, type: s?.attributes.device_class };
+      return { r, s, ...this._range(r.entity), ...own, h: r.hum ? this._range(r.hum) : null, name: r.name || s?.attributes.friendly_name || r.entity, unit: s?.attributes.unit_of_measurement };
     });
-    // one type and one unit per card. Other types get a hint (sensors without a device_class are fine); other units also no bar: they are not on the scale
-    const other = rows.filter((x) => ![undefined, '', this._kind].includes(x.type)), unit = (rows.find((x) => x.unit && !other.includes(x)) || rows.find((x) => x.unit))?.unit;
-    const norm = (u) => String(u).normalize('NFKC'); // two characters look like µ
-    const odd = rows.filter((x) => x.unit && norm(x.unit) !== norm(unit)), scaled = rows.filter((x) => !odd.includes(x));
+    const { unit, other, odd } = this._misfits(), scaled = rows.filter((x) => !odd.includes(x.r));
     const isHum = this._kind === 'humidity', isTemp = this._kind === 'temperature', P = profile(this._kind);
     const band = c.humidity_comfort || HUM_COMFORT, loc = this._hass.locale || { language: this._hass.language };
     // decimals: the card's option, else the sensor's display precision (entity settings), else 1 (0 on humidity and presets)
@@ -955,14 +964,14 @@ class TempRangeCard extends HTMLElement {
     if (isHum) {
       T = this._humScale(values(scaled), band, c.humidity_scale_min ?? c.scale_min, c.humidity_scale_max ?? c.scale_max);
       stops = c.stops || T.stops;
-      suffix = ' %';
+      suffix = ` ${unit || '%'}`; // another one when sensor_type says humidity and the sensor does not
     } else {
       const ends = (k) => scaled.flatMap((x) => [x[k], x.now]).filter((v) => v !== null), lows = ends('mn');
       const lo = c.scale_min ?? P?.min ?? (lows.length ? Math.floor(Math.min(...lows)) : 0);
       const hi = c.scale_max ?? P?.max ?? Math.max(Math.ceil(Math.max(...ends('mx'))), lo + 2);
       T = this._scale(lo, hi, tickStep(hi - lo || 1, hi >= 100 ? 3 : 6));
       stops = c.stops || (!isTemp ? P?.stops : unit === '°F' ? STOPS_C.map(([t, col]) => [t * 9 / 5 + 32, col]) : STOPS_C);
-      suffix = !isTemp ? (unit ? ` ${unit}` : '') : unit === 'K' ? ' K' : '°'; // raw: esc() where it meets HTML
+      suffix = isTemp && ['°C', '°F', undefined].includes(unit) ? '°' : unit ? ` ${unit}` : ''; // raw: esc() where it meets HTML
     }
     const hums = rows.map((x) => x.h).filter(Boolean), H = hums.length ? this._humScale(values(hums), band, c.humidity_scale_min, c.humidity_scale_max) : null;
     const inBar = (S, col, x, color) => (S.band ? `<div class="band" style="left:${S.pos(band[0])}%;width:${S.pos(band[1]) - S.pos(band[0])}%"></div>` : '')
@@ -973,7 +982,7 @@ class TempRangeCard extends HTMLElement {
 
     const start = c.reading_position === 'start', strip = !!this._strips[this._mode]; // names pick their row only while the chart shows a strip
     let html = rows.map((x, i) => {
-      const { r, now, h, name } = x, id = r.entity, off = odd.includes(x), active = strip && !!states[r.activity_entity] && this._hasHistory(r);
+      const { r, now, h, name } = x, id = r.entity, off = odd.includes(r), active = strip && !!states[r.activity_entity] && this._hasHistory(r);
       const mn = fmt(x.mn, id), mx = fmt(x.mx, id), reading = now === null ? '–' : fmt(now, id) + (off ? ` ${x.unit}` : suffix), say = this._text('row', { name, now: reading, min: mn, max: mx });
       let bars = off ? '<div class="bar none"></div>' : `<div class="bar">${T.ticks}${inBar(T, stops, x, r.color)}</div>`, nowCell = esc(reading);
       // the name picks the row, so the reading is what opens the sensor from the keyboard
@@ -992,13 +1001,13 @@ class TempRangeCard extends HTMLElement {
         + this._label(r, name, active ? [say, ...this._totals(r).map((t) => t.text)].join(', ') : say, active ? i : null) + (start ? nowDiv : '')
         + `<div class="mn">${mn}</div>${bars}<div class="mx">${mx}</div>${start ? '' : nowDiv}</div>`;
     }).join('');
-    const warn = (key, xs, vars) => { if (xs.length) html += `<div class="warn">${esc(this._text(key, { names: xs.map((x) => x.name).join(', '), ...vars }))}</div>`; };
+    const warn = (key, xs, vars) => { if (xs.length) html += `<div class="warn">${esc(this._text(key, { names: rows.filter((x) => xs.includes(x.r)).map((x) => x.name).join(', '), ...vars }))}</div>`; };
     warn('warn', other, { type: tx(this._hass.language, 'types', this._kind) ?? this._kind });
     warn('units', odd.filter((x) => !other.includes(x)), { unit });
     if (!rows.length) html = `<div class="warn">${esc(this._text('none'))}</div>`;
     else if (c.show_scale) {
       const tick = (t) => formatNum(t, loc);
-      html += `<div class="axis">${T.labels(isHum || (!isTemp && unit === '%') ? ' %' : '', tick)}</div>${H ? `<div class="axis haxis">${H.labels(' %', tick)}</div>` : ''}`;
+      html += `<div class="axis">${T.labels(suffix === ' %' ? suffix : '', tick)}</div>${H ? `<div class="axis haxis">${H.labels(' %', tick)}</div>` : ''}`;
     }
     this._rowsEl.classList.toggle('hum', !!H);
     this._rowsEl.classList.toggle('start', start);

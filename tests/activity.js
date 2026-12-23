@@ -202,6 +202,16 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   reply = []; await later(12); console.log('empty answer keeps the log:', span(), '|', log());
   reply = [busy(11, 'heat')]; await later(1440); console.log('a day later:', span(), '|', log()); c.remove(); w.Date.now = real;
 
+  // an answer that takes longer than the 5 min between two requests: no second one, but one for new rows
+  let clock = NOW, open = 0; const wait = []; w.Date.now = () => clock;
+  const stuck = { ...hass, config: { version: '2026.12.1' }, callWS: (m) => (m.type.startsWith('history') ? (open++, new Promise((r) => wait.push(r))) : Promise.resolve({ min: 18, max: 23 })) };
+  c = await make({ entities: rows }, stuck);
+  const tick = async () => { clock += 6 * 60000; c.hass = { ...stuck }; await sleep(5); };
+  await tick(); await tick(); const pending = open;
+  c.setConfig({ entities: rows, title: 'Rooms' }); await sleep(5); const reset = open;
+  wait[0]({}); await tick(); const stale = open; wait[1](history); await sleep(5); await tick();
+  console.log('slow history: open after 12 min', pending, '| new config', reset, '| old answer arrives', stale, '| after the answer', open); c.remove(); w.Date.now = real;
+
   // HA disposed the chart (out of view), then the thermostat changes: an error in set hass would replace the card with HA's error card
   c = await make({ entities: rows }); names(c)[0].click(); bases.at(-1).chart.dispose();
   const change = { ...hass, states: { ...states, 'climate.living': s('climate.living', 'auto', { hvac_action: 'heating' }, NOW - H / 2) } };

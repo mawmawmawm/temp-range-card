@@ -97,6 +97,7 @@ first request: 1500 min | -1500:off -1490:mode heat -1450:off -30:mode heat
 second request: 7 min | -1500:off -1490:mode heat -1450:off -30:mode heat 2:off 3:mode heat
 empty answer keeps the log: 7 min | -1500:off -1490:mode heat -1450:off -30:mode heat 2:off 3:mode heat
 a day later: 1429 min | -1450:off -30:mode heat 2:off 3:mode heat
+slow history: open after 12 min 1 | new config 2 | old answer arrives 2 | after the answer 3
 disposed chart: state change ok | tap ok | total "" | tap area none
   chart back: [own icon of binary_sensor.window when on var(--primary-text-color)] Open 30 min (2×) | tap area block
 tap area: display: block; left: 52px; top: 173px; width: 240px; height: 32px;

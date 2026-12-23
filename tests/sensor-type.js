@@ -32,7 +32,7 @@ const show = (card) => {
   console.log('  chart:', JSON.stringify({ min: c.min_y_axis, max: c.max_y_axis, fit: c.fit_y_data, entities: c.entities.map((e) => e.entity) }));
 
   card = await mk({ entities: [{ entity: 'sensor.mqtt_rh' }] });
-  console.log('no device_class, no sensor_type:', card.shadowRoot.querySelector('.now').textContent, '(expect temperature look: 47.0°)');
+  console.log('no device_class, no sensor_type:', card.shadowRoot.querySelector('.now').textContent, '(expect temperature look, its own unit: 47.0 %)');
   card = await mk({ sensor_type: 'humidity', entities: [{ entity: 'sensor.mqtt_rh' }], decimals: 1, humidity_scale_min: 0, humidity_scale_max: 100, humidity_comfort: [45, 55] });
   console.log('sensor_type humidity, own scale/decimals/band:\n  ' + show(card));
   console.log('  band:', card.shadowRoot.querySelector('.bar .band').getAttribute('style'));
@@ -50,10 +50,16 @@ const show = (card) => {
   card = await mk({ entities: [{ entity: 'sensor.bad_humidity' }, { entity: 'sensor.wohn_temperature', name: 'Wohn' }] });
   console.log('mixed (humidity first):\n  ' + show(card));
 
+  const drawn = () => charts.at(-1).entities.map((e) => e.entity).join(' ');
+  console.log('  chart:', drawn());
+  card = await mk({ sensor_type: 'humidity', entities: [{ entity: 'sensor.wohn_temperature' }] });
+  console.log('sensor_type humidity on a °C sensor:', card.shadowRoot.querySelector('.now').textContent);
+
   const f = { ...states['sensor.wohn_temperature'], entity_id: 'sensor.garage', state: '50', attributes: { ...states['sensor.wohn_temperature'].attributes, friendly_name: 'Garage', unit_of_measurement: '°F' } };
   states['sensor.garage'] = f;
   card = await mk({ entities: [{ entity: 'sensor.wohn_temperature' }, { entity: 'sensor.garage' }] });
   console.log('°C and °F:', [...card.shadowRoot.querySelectorAll('.warn')].map((x) => x.textContent).join(' / '), '\n  ' + show(card));
+  console.log('  chart (Home Assistant converts °F to °C there):', drawn());
   const none = { ...f, entity_id: 'sensor.away', state: 'unavailable', attributes: { device_class: 'temperature', friendly_name: 'Away' } };
   states['sensor.away'] = none;
   card = await mk({ entities: [{ entity: 'sensor.away' }, { entity: 'sensor.wohn_temperature' }] });
