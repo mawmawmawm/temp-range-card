@@ -3,7 +3,6 @@ const VERSION = '0.8.0-beta.3';
 const PALETTE = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#c2255c', '#e87ba4', '#6250d6',
   '#70adfb', '#b45004', '#0f8b8d', '#9b59b6', '#898781'];
 const STOPS_C = [[14, '#1c5cab'], [17, '#3987e5'], [19, '#898781'], [21, '#898781'], [23, '#e66767'], [26, '#c62f2f']];
-const TEMP_UNITS = ['°C', '°F', 'K'];
 const HUM_COMFORT = [40, 60];
 const humStops = ([a, b]) => [[a - 10, '#d08a2e'], [a, '#898781'], [b, '#898781'], [b + 10, '#3987e5'], [b + 25, '#1c5cab']];
 // Other device classes: bar colours, fixed scale ends, default window, icon. Any device class without a profile
@@ -31,7 +30,8 @@ const STRIP = { top: 6, line: 8, gap: 3, rest: 2, pill: 12, inset: 2 }; // px; l
 const stripRoom = (lines) => (lines ? STRIP.top + lines * (STRIP.line + STRIP.gap) : 0);
 // climate: what it does (hvac_action); a thermostat without one only says that it is switched on ('mode heat'); anything else: its state
 const MODES = { heat: 'heating', cool: 'cooling' };
-const activityState = (id, state, attrs) => (id.startsWith('climate.') ? attrs?.hvac_action ?? (Object.hasOwn(MODES, state) ? `mode ${state}` : state) : state);
+const isClimate = (id) => !!id?.startsWith('climate.');
+const activityState = (id, state, attrs) => (isClimate(id) ? attrs?.hvac_action ?? (Object.hasOwn(MODES, state) ? `mode ${state}` : state) : state);
 // heat | cool | on, or null while not active; states = the row's activity_state, else the usual ones
 const activityKind = (state, states) => {
   const v = states && String(state).startsWith('mode ') ? MODES[state.slice(5)] : state; // activity_state: heat takes the mode's word for it
@@ -40,17 +40,15 @@ const activityKind = (state, states) => {
 // activity_state: one state, "a, b" or a list; unquoted on/off arrive as booleans in YAML dashboards
 const activityStates = (r) => {
   const list = [r.activity_state ?? []].flat().flatMap((x) => (x === true ? 'on' : x === false ? 'off' : String(x ?? '').split(',')))
-    .map((x) => x.trim().toLowerCase()).filter(Boolean).map((x) => (r.activity_entity?.startsWith('climate.') && MODES[x]) || x);
+    .map((x) => x.trim().toLowerCase()).filter(Boolean).map((x) => (isClimate(r.activity_entity) && MODES[x]) || x);
   return list.length ? list : null;
 };
 
 const num = (s) => { const x = s ? parseFloat(s.state) : NaN; return Number.isFinite(x) ? x : null; };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const hexRgb = (h) => {
-  let x = String(h).replace('#', '');
-  if (x.length === 3) x = x.split('').map((c) => c + c).join('');
-  return [0, 2, 4].map((i) => parseInt(x.substr(i, 2), 16));
-};
+// attributes of anything that works like a button; focus finds it again after a redraw
+const button = (focus, say) => `role="button" tabindex="0" data-focus="${esc(focus)}" aria-label="${esc(say)}"`;
+const hexRgb = (h) => String(h).slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3').match(/../g).slice(0, 3).map((x) => parseInt(x, 16));
 const rgb = (h) => `rgb(${hexRgb(h).join(',')})`;
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 // colours written into inline CSS: hex, names, rgb()/hsl() with numbers, var(--x); anything else (url(), ;, …) is dropped
@@ -59,15 +57,10 @@ const cssColor = (c) => (typeof c === 'string' && (HEX.test(c) || /^[a-z]{3,30}$
 const validStops = (s) => Array.isArray(s) && s.length > 0 && s.every((p) => Array.isArray(p)
   && ['number', 'string'].includes(typeof p[0]) && String(p[0]).trim() !== '' && Number.isFinite(Number(p[0])) && HEX.test(p[1]));
 const colorAt = (stops, v) => {
-  if (v <= stops[0][0]) return rgb(stops[0][1]);
-  for (let i = 1; i < stops.length; i++) {
-    if (v <= stops[i][0]) {
-      const f = (v - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]);
-      const a = hexRgb(stops[i - 1][1]), b = hexRgb(stops[i][1]);
-      return `rgb(${a.map((c, j) => Math.round(c + (b[j] - c) * f)).join(',')})`;
-    }
-  }
-  return rgb(stops[stops.length - 1][1]);
+  const i = stops.findIndex(([at]) => v <= at);
+  if (i < 1) return rgb(stops.at(i)[1]); // below the first stop (0) or above the last (-1)
+  const [a, from] = stops[i - 1], [b, to] = stops[i], end = hexRgb(to);
+  return `rgb(${hexRgb(from).map((c, j) => Math.round(c + ((end[j] - c) * (v - a)) / (b - a))).join(',')})`;
 };
 // at most n ticks; 3- and 4-digit labels (battery, CO2) get 3 so they fit a narrow column
 const MAX_TICKS = 50; // per scale, whatever the config says
@@ -81,10 +74,9 @@ const profile = (kind) => (Object.hasOwn(PROFILES, kind) ? PROFILES[kind] : unde
 const NUMBER_LOCALES = { comma_decimal: ['en-US', 'en'], decimal_comma: ['de', 'es', 'it'], space_comma: ['fr', 'sv', 'cs'], quote_decimal: ['de-CH'], system: undefined };
 const numberFormats = new Map();
 const formatNum = (v, locale, digits) => {
-  const none = locale?.number_format === 'none';
-  const lang = none ? 'en-US' : Object.hasOwn(NUMBER_LOCALES, locale?.number_format) ? NUMBER_LOCALES[locale.number_format] : locale?.language;
-  const opts = digits == null ? { maximumFractionDigits: 2 } : { minimumFractionDigits: digits, maximumFractionDigits: digits };
-  if (none) opts.useGrouping = false;
+  const style = locale?.number_format, none = style === 'none';
+  const lang = none ? 'en-US' : Object.hasOwn(NUMBER_LOCALES, style) ? NUMBER_LOCALES[style] : locale?.language;
+  const opts = { minimumFractionDigits: digits ?? 0, maximumFractionDigits: digits ?? 2, useGrouping: none ? false : undefined };
   const key = JSON.stringify([lang, opts]);
   if (!numberFormats.has(key)) {
     let f;
@@ -94,6 +86,11 @@ const formatNum = (v, locale, digits) => {
   return numberFormats.get(key).format(v);
 };
 const list = (v) => (v == null ? [] : (Array.isArray(v) ? v : [v]).map(String));
+// the entity's own area, else its device's
+const areaOf = (hass, id) => {
+  const e = hass.entities?.[id];
+  return hass.areas?.[e?.area_id || hass.devices?.[e?.device_id]?.area_id];
+};
 // What an action target reaches: entity_id directly; floor_id, area_id, device_id, label_id indirectly (labels on
 // entities, devices and areas; an entity's own area wins over its device's). Like HA, indirect matches skip hidden
 // and diagnostic/config entities.
@@ -109,114 +106,52 @@ const targetEntities = (hass, t) => {
   return { direct: list(t.entity_id), indirect };
 };
 
-const num_box = (extra = {}) => ({ number: { mode: 'box', ...extra } });
-const SENSOR_FILTER = { domain: 'sensor' };
-// Editor: sensors first, then header, rows, window; Scale, Chart and Humidity fold out.
-const FORM_SCHEMA = [
-  { name: 'entities', selector: { object: {
-    multiple: true, reorder: true, label_field: 'entity', description_field: 'name',
-    fields: {
-      entity: { label: 'Sensor', required: true, selector: { entity: { filter: SENSOR_FILTER } } },
-      name: { label: 'Name', description: 'Empty: the sensor name.', selector: { text: {} } },
-      icon: { label: 'Icon', description: "Used when rows show icons. Empty: the room's icon.", selector: { icon: {} } },
-      color: { label: 'Colour', description: 'Chart line and swatch, hex, e.g. #2a78d6. Empty: built-in palette.', selector: { text: {} } },
-      humidity_entity: { label: 'Humidity sensor', description: 'Empty: the humidity sensor of the same device.', selector: { entity: { filter: { domain: 'sensor', device_class: 'humidity' } } } },
-      humidity: { label: 'Show humidity', default: true, selector: { boolean: {} } },
-      min_entity: { label: 'Min sensor', description: 'Optional: min from this sensor instead of the statistics.', selector: { entity: { filter: { domain: 'sensor' } } } },
-      max_entity: { label: 'Max sensor', description: 'Optional: max from this sensor instead of the statistics.', selector: { entity: { filter: { domain: 'sensor' } } } },
-      activity_entity: { label: 'Activity', description: 'Optional: a thermostat, window, door or switch. The chart shows when it was heating, cooling, open or on.', selector: { entity: {} } },
-      activity_state: { label: 'Active state', description: 'Only for entities with other states, e.g. running. Several: separated by commas.', selector: { text: {} } },
-      activity_color: { label: 'Activity colour', description: 'Hex, e.g. #9085e9. Empty: the text colour. Heating stays red, cooling blue.', selector: { text: {} } },
-    },
-  } } },
-  { name: 'include', selector: { target: { entity: SENSOR_FILTER } } },
-  { name: 'sensor_type', selector: { select: { mode: 'dropdown', options: [
-    { value: 'temperature', label: 'Temperature' }, { value: 'humidity', label: 'Humidity' }, { value: 'battery', label: 'Battery' },
-    { value: 'carbon_dioxide', label: 'CO2' }, { value: 'pm25', label: 'PM2.5' }] } } },
-  { type: 'grid', name: '', schema: [{ name: 'title', selector: { text: {} } }, { name: 'icon', selector: { icon: {} } }] },
-  { type: 'grid', name: '', schema: [
-    { name: 'row_label', default: 'name', selector: { select: { mode: 'dropdown', options: [
-      { value: 'name', label: 'Name' }, { value: 'icon', label: 'Icon' }, { value: 'both', label: 'Icon and name' }] } } },
-    { name: 'name_width', selector: num_box({ min: 16, max: 300, unit_of_measurement: 'px' }) },
-  ] },
-  { name: 'reading_position', default: 'end', selector: { select: { mode: 'dropdown', options: [
-    { value: 'end', label: 'At the end' }, { value: 'start', label: 'Next to the name' }] } } },
-  { type: 'grid', name: '', schema: [
-    { name: 'hours', selector: num_box({ min: 1, max: 8760, unit_of_measurement: 'h' }) },
-    { name: 'decimals', selector: num_box({ min: 0, max: 2 }) },
-  ] },
-  { name: 'frame', default: true, selector: { boolean: {} } },
-  { type: 'expandable', name: '', title: 'Scale', schema: [
-    { name: 'show_scale', default: true, selector: { boolean: {} } },
-    { type: 'grid', name: '', schema: [
-      { name: 'scale_min', selector: num_box({ step: 1 }) },
-      { name: 'scale_max', selector: num_box({ step: 1 }) },
-    ] },
-  ] },
-  { type: 'expandable', name: '', title: 'Chart', schema: [
-    { name: 'show_chart', default: true, selector: { boolean: {} } },
-    { type: 'grid', name: 'chart', schema: [
-      { name: 'min_y_axis', selector: num_box({ step: 'any' }) },
-      { name: 'max_y_axis', selector: num_box({ step: 'any' }) },
-      { name: 'fit_y_data', default: false, selector: { boolean: {} } },
-      { name: 'height', selector: num_box({ min: 80, max: 1000, unit_of_measurement: 'px' }) },
-      { name: 'period', selector: { select: { mode: 'dropdown', options: [
-        { value: '5minute', label: '5 minutes' }, { value: 'hour', label: 'Hour' }, { value: 'day', label: 'Day' },
-        { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }] } } },
-    ] },
-    { name: 'activity_dot', selector: num_box({ min: 0, max: 1440, unit_of_measurement: 'min' }) },
-  ] },
-  { type: 'expandable', name: '', title: 'Humidity', schema: [
-    { type: 'grid', name: '', schema: [
-      { name: 'humidity', default: true, selector: { boolean: {} } },
-      { name: 'chart_mode', default: 'temperature', selector: { select: { mode: 'dropdown', options: [
-        { value: 'temperature', label: 'Temperature' }, { value: 'humidity', label: 'Humidity' }] } } },
-    ] },
-    { type: 'grid', name: '', schema: [
-      { name: 'humidity_scale_min', selector: num_box({ min: 0, max: 100, unit_of_measurement: '%' }) },
-      { name: 'humidity_scale_max', selector: num_box({ min: 0, max: 100, unit_of_measurement: '%' }) },
-    ] },
-    { type: 'grid', name: 'humidity_chart', schema: [
-      { name: 'min_y_axis', default: 30, selector: num_box({ step: 'any', unit_of_measurement: '%' }) },
-      { name: 'max_y_axis', default: 70, selector: num_box({ step: 'any', unit_of_measurement: '%' }) },
-      { name: 'fit_y_data', default: true, selector: { boolean: {} } },
-    ] },
-  ] },
-];
-const FORM_LABELS = {
-  entities: 'Sensors', include: 'Also include', sensor_type: 'Sensor type', title: 'Title', icon: 'Title icon', row_label: 'Rows show', name_width: 'Name column',
-  reading_position: 'Current reading',
-  hours: 'Window', decimals: 'Decimals', frame: 'Card frame',
-  show_scale: 'Scale row', scale_min: 'Scale min', scale_max: 'Scale max',
-  show_chart: 'Chart', min_y_axis: 'Chart min', max_y_axis: 'Chart max', fit_y_data: 'Extend to fit data', height: 'Chart height', period: 'Chart points', activity_dot: 'Activity dot up to',
-  humidity: 'Humidity', chart_mode: 'Chart starts on', humidity_scale_min: 'Humidity scale min', humidity_scale_max: 'Humidity scale max',
-};
-const FORM_HELPERS = {
-  entities: 'Drag to reorder. Per sensor: name, icon, colour, humidity, optional min/max sensors and activity.',
-  include: 'Areas, floors, labels or devices: their sensors of the card\'s type are added after the list. Hidden and diagnostic sensors are left out.',
-  sensor_type: 'Empty: from the first sensor. One type per card.',
-  hours: 'Empty: 24 h, on battery cards 30 days.',
-  decimals: "Empty: the sensor's display precision, else 1 (0 on humidity, battery, CO2 and PM2.5 cards).",
-  row_label: 'Icons leave the bars more room on a phone.',
-  name_width: 'Empty: 100 px, 24 px with icons only.',
-  reading_position: 'Next to the name: name and current reading first, then min, bar, max.',
-  frame: 'Turn off inside a section that has its own background.',
-  scale_min: 'Empty: from the data.',
-  show_chart: 'Off: rows only, without the colour swatches.',
-  height: 'Empty: the chart picks its own. 4 section rows = 248 px. Activity lines are added on top.',
-  period: 'Empty: smoothed by the window (5 minutes, past 10 days daily, past 90 days weekly means). Hour: no smoothing on long windows.',
-  activity_dot: 'Only for sensors with an activity: shorter times show as a dot, longer ones as a pill. Empty: 30 minutes on a 24 h window, more on longer ones.',
-  humidity: 'Temperature cards: humidity bar under each temperature bar, and a °C / % switch on the chart.',
-  chart_mode: 'Empty: °C. Each device then remembers the last switch.',
-  humidity_scale_min: 'Empty: 30–70 %, widened to the data. Also the scale of humidity cards.',
-};
-
 // Texts in Home Assistant's language (the card: hass.language; editor and config errors: <html lang>, which HA sets).
-// English is the source: FORM_SCHEMA, FORM_LABELS, FORM_HELPERS and en below; other languages overlay it, missing keys fall back.
+// English is the source, other languages overlay it: missing keys fall back.
 const I18N = {
   en: {
-    labels: FORM_LABELS,
-    helpers: FORM_HELPERS,
+    labels: {
+      entities: 'Sensors', include: 'Also include', sensor_type: 'Sensor type', title: 'Title', icon: 'Title icon', row_label: 'Rows show', name_width: 'Name column',
+      reading_position: 'Current reading',
+      hours: 'Window', decimals: 'Decimals', frame: 'Card frame',
+      show_scale: 'Scale row', scale_min: 'Scale min', scale_max: 'Scale max',
+      show_chart: 'Chart', min_y_axis: 'Chart min', max_y_axis: 'Chart max', fit_y_data: 'Extend to fit data', height: 'Chart height', period: 'Chart points', activity_dot: 'Activity dot up to',
+      humidity: 'Humidity', chart_mode: 'Chart starts on', humidity_scale_min: 'Humidity scale min', humidity_scale_max: 'Humidity scale max',
+    },
+    helpers: {
+      entities: 'Drag to reorder. Per sensor: name, icon, colour, humidity, optional min/max sensors and activity.',
+      include: 'Areas, floors, labels or devices: their sensors of the card\'s type are added after the list. Hidden and diagnostic sensors are left out.',
+      sensor_type: 'Empty: from the first sensor. One type per card.',
+      hours: 'Empty: 24 h, on battery cards 30 days.',
+      decimals: "Empty: the sensor's display precision, else 1 (0 on humidity, battery, CO2 and PM2.5 cards).",
+      row_label: 'Icons leave the bars more room on a phone.',
+      name_width: 'Empty: 100 px, 24 px with icons only.',
+      reading_position: 'Next to the name: name and current reading first, then min, bar, max.',
+      frame: 'Turn off inside a section that has its own background.',
+      scale_min: 'Empty: from the data.',
+      show_chart: 'Off: rows only, without the colour swatches.',
+      height: 'Empty: the chart picks its own. 4 section rows = 248 px. Activity lines are added on top.',
+      period: 'Empty: smoothed by the window (5 minutes, past 10 days daily, past 90 days weekly means). Hour: no smoothing on long windows.',
+      activity_dot: 'Only for sensors with an activity: shorter times show as a dot, longer ones as a pill. Empty: 30 minutes on a 24 h window, more on longer ones.',
+      humidity: 'Temperature cards: humidity bar under each temperature bar, and a °C / % switch on the chart.',
+      chart_mode: 'Empty: °C. Each device then remembers the last switch.',
+      humidity_scale_min: 'Empty: 30–70 %, widened to the data. Also the scale of humidity cards.',
+    },
+    fields: {
+      entity: ['Sensor'], name: ['Name', 'Empty: the sensor name.'], icon: ['Icon', "Used when rows show icons. Empty: the room's icon."],
+      color: ['Colour', 'Chart line and swatch, hex, e.g. #2a78d6. Empty: built-in palette.'],
+      humidity_entity: ['Humidity sensor', 'Empty: the humidity sensor of the same device.'], humidity: ['Show humidity'],
+      min_entity: ['Min sensor', 'Optional: min from this sensor instead of the statistics.'],
+      max_entity: ['Max sensor', 'Optional: max from this sensor instead of the statistics.'],
+      activity_entity: ['Activity', 'Optional: a thermostat, window, door or switch. The chart shows when it was heating, cooling, open or on.'],
+      activity_state: ['Active state', 'Only for entities with other states, e.g. running. Several: separated by commas.'],
+      activity_color: ['Activity colour', 'Hex, e.g. #9085e9. Empty: the text colour. Heating stays red, cooling blue.'],
+    },
+    options: {
+      temperature: 'Temperature', humidity: 'Humidity', battery: 'Battery', carbon_dioxide: 'CO2', pm25: 'PM2.5', name: 'Name', icon: 'Icon', both: 'Icon and name',
+      end: 'At the end', start: 'Next to the name', '5minute': '5 minutes', hour: 'Hour', day: 'Day', week: 'Week', month: 'Month',
+    },
+    titles: { scale: 'Scale', chart: 'Chart', humidity: 'Humidity' },
     types: { temperature: 'temperature', humidity: 'humidity', battery: 'battery', carbon_dioxide: 'CO2', pm25: 'PM2.5' },
     text: {
       warn: '{names}: not a {type} sensor. One sensor type per card (sensor_type).',
@@ -281,7 +216,7 @@ const I18N = {
       temperature: 'Temperatur', humidity: 'Luftfeuchtigkeit', battery: 'Batterie', name: 'Name', icon: 'Symbol', both: 'Symbol und Name', end: 'Am Ende', start: 'Neben dem Namen',
       '5minute': '5 Minuten', hour: 'Stunde', day: 'Tag', week: 'Woche', month: 'Monat',
     },
-    titles: { Scale: 'Skala', Chart: 'Diagramm', Humidity: 'Luftfeuchtigkeit' },
+    titles: { scale: 'Skala', chart: 'Diagramm', humidity: 'Luftfeuchtigkeit' },
     types: { temperature: 'Temperatur', humidity: 'Luftfeuchtigkeit', battery: 'Batterie' },
     text: {
       warn: '{names}: kein Sensor vom Typ {type}. Ein Sensortyp pro Karte (sensor_type).',
@@ -315,21 +250,44 @@ const tx = (l, sec, k, vars) => {
   const v = own(I18N[langOf(l)][sec], k) ?? own(I18N.en[sec], k);
   return typeof v === 'string' && vars ? v.replace(/\{(\w+)\}/g, (_, n) => vars[n]) : v;
 };
-// the editor schema in language l: object field labels, select options and fold-out titles (FORM_SCHEMA holds the English)
-const localSchema = (schema, l) => schema.map((x) => {
-  const y = { ...x };
-  if (y.title) y.title = tx(l, 'titles', y.title) ?? y.title;
-  if (y.schema) y.schema = localSchema(y.schema, l);
-  const sel = y.selector;
-  if (sel?.select) y.selector = { select: { ...sel.select, options: sel.select.options.map((o) => ({ ...o, label: tx(l, 'options', o.value) ?? o.label })) } };
-  if (sel?.object) {
-    y.selector = { object: { ...sel.object, fields: Object.fromEntries(Object.entries(sel.object.fields).map(([k, f]) => {
-      const [label, description] = tx(l, 'fields', k) || [];
-      return [k, { ...f, ...(label ? { label } : {}), ...(description ? { description } : {}) }];
-    })) } };
-  }
-  return y;
-});
+// The editor in language l: sensors first, then header, rows, window; Scale, Chart and Humidity fold out.
+const formSchema = (l) => {
+  const field = (name, selector, dflt) => ({ name, selector, ...(dflt === undefined ? {} : { default: dflt }) });
+  const text = { text: {} }, bool = { boolean: {} }, sensor = { entity: { filter: { domain: 'sensor' } } };
+  const box = (extra) => ({ number: { mode: 'box', ...extra } });
+  const px = (min, max) => box({ min, max, unit_of_measurement: 'px' }), percent = box({ min: 0, max: 100, unit_of_measurement: '%' });
+  const choice = (...values) => ({ select: { mode: 'dropdown', options: values.map((value) => ({ value, label: tx(l, 'options', value) })) } });
+  const grid = (name, ...schema) => ({ type: 'grid', name, schema });
+  const fold = (title, ...schema) => ({ type: 'expandable', name: '', title: tx(l, 'titles', title), schema });
+  const rowFields = {
+    entity: { required: true, selector: sensor }, name: text, icon: { icon: {} }, color: text,
+    humidity_entity: { entity: { filter: { domain: 'sensor', device_class: 'humidity' } } }, humidity: { default: true, selector: bool },
+    min_entity: sensor, max_entity: sensor, activity_entity: { entity: {} }, activity_state: text, activity_color: text,
+  };
+  const fields = Object.fromEntries(Object.entries(rowFields).map(([k, f]) => {
+    const [label, description] = tx(l, 'fields', k);
+    return [k, { label, ...(description ? { description } : {}), ...(f.selector ? f : { selector: f }) }];
+  }));
+  return [
+    field('entities', { object: { multiple: true, reorder: true, label_field: 'entity', description_field: 'name', fields } }),
+    field('include', { target: { entity: { domain: 'sensor' } } }),
+    field('sensor_type', choice(...SENSOR_TYPES)),
+    grid('', field('title', text), field('icon', { icon: {} })),
+    grid('', field('row_label', choice('name', 'icon', 'both'), 'name'), field('name_width', px(16, 300))),
+    field('reading_position', choice('end', 'start'), 'end'),
+    grid('', field('hours', box({ min: 1, max: 8760, unit_of_measurement: 'h' })), field('decimals', box({ min: 0, max: 2 }))),
+    field('frame', bool, true),
+    fold('scale', field('show_scale', bool, true), grid('', field('scale_min', box({ step: 1 })), field('scale_max', box({ step: 1 })))),
+    fold('chart', field('show_chart', bool, true),
+      grid('chart', field('min_y_axis', box({ step: 'any' })), field('max_y_axis', box({ step: 'any' })), field('fit_y_data', bool, false),
+        field('height', px(80, 1000)), field('period', choice('5minute', 'hour', 'day', 'week', 'month'))),
+      field('activity_dot', box({ min: 0, max: 1440, unit_of_measurement: 'min' }))),
+    fold('humidity', grid('', field('humidity', bool, true), field('chart_mode', choice('temperature', 'humidity'), 'temperature')),
+      grid('', field('humidity_scale_min', percent), field('humidity_scale_max', percent)),
+      grid('humidity_chart', field('min_y_axis', box({ step: 'any', unit_of_measurement: '%' }), 30),
+        field('max_y_axis', box({ step: 'any', unit_of_measurement: '%' }), 70), field('fit_y_data', bool, true))),
+  ];
+};
 
 // Theme variables (README → Theme): --trc-dry-color, --trc-wet-color, --trc-dot-color, --trc-dot-ring-color; everything else
 // uses Home Assistant's own (--primary-color, --divider-color, …). Bar colours are computed from stops, so `stops` sets those.
@@ -358,15 +316,14 @@ const STYLE = `
     column-gap: 6px; row-gap: 14px; align-items: center; padding: 12px 12px 0; font-size: 13px; }
   .rows.loading { visibility: hidden; }
   .row { display: contents; cursor: pointer; }
-  .name { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; color: var(--primary-text-color); }
+  .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; color: var(--primary-text-color); }
   .name.ic { display: flex; align-items: center; gap: 6px; }
   .name.ic ha-icon { --mdc-icon-size: 18px; flex: none; }
   .name.ic span { overflow: hidden; text-overflow: ellipsis; }
   .sw { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
-  .mn, .mx, .now { white-space: nowrap; }
-  .mn, .mx { font-size: 13px; color: var(--secondary-text-color); font-variant-numeric: tabular-nums; }
-  .mn { text-align: right; }
-  .now { font-size: 15px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; color: var(--primary-text-color); }
+  .mn, .mx, .now { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
+  .mn, .now { text-align: right; }
+  .now { font-size: 15px; font-weight: 600; color: var(--primary-text-color); }
   .bar { position: relative; height: 8px; border-radius: 4px; background: var(--secondary-background-color); }
   .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--divider-color); }
   .seg { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
@@ -398,18 +355,22 @@ const STYLE = `
 `;
 
 class TempRangeCard extends HTMLElement {
+  _token = 0; // changes with the rows: answers to older requests are dropped
+
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
-    this._stats = {};
-    this._fetchedAt = 0;
-    this._token = 0;
+  }
+
+  // a card text in Home Assistant's language
+  _text(key, vars) {
+    return tx(this._hass?.language || this._hass?.locale?.language, 'text', key, vars);
   }
 
   static getConfigForm() {
     const l = langOf();
     return {
-      schema: localSchema(FORM_SCHEMA, l),
+      schema: formSchema(l),
       assertConfig: (config) => {
         if ((config.entities || []).some((e) => typeof e === 'string')) throw new Error(tx(l, 'text', 'err_bare'));
         if (config.chart === false) throw new Error(tx(l, 'text', 'err_chart'));
@@ -421,48 +382,39 @@ class TempRangeCard extends HTMLElement {
 
   // one temperature sensor per area, named after it (as the Overview does); else the first three
   static getStubConfig(hass) {
-    const st = hass?.states || {}, ents = hass?.entities || {}, devs = hass?.devices || {}, areas = hass?.areas || {};
-    const ids = Object.keys(st).filter((id) => {
-      const a = st[id].attributes;
-      return id.startsWith('sensor.') && a.device_class === 'temperature' && a.state_class === 'measurement'
-        && !ents[id]?.hidden && !ents[id]?.entity_category;
+    const h = hass || {}, states = h.states || {};
+    const ids = Object.keys(states).filter((id) => {
+      const a = states[id].attributes, e = h.entities?.[id];
+      return id.startsWith('sensor.') && a.device_class === 'temperature' && a.state_class === 'measurement' && !e?.hidden && !e?.entity_category;
     });
     const byArea = new Map();
     for (const id of ids) {
-      const e = ents[id];
-      const area = e?.area_id || (e?.device_id && devs[e.device_id]?.area_id);
-      if (area && areas[area] && !byArea.has(area)) byArea.set(area, id);
+      const area = areaOf(h, id);
+      if (area && !byArea.has(area)) byArea.set(area, id);
     }
-    let rows = [...byArea].sort(([a], [b]) => String(areas[a].name).localeCompare(String(areas[b].name)))
-      .slice(0, 8).map(([area, entity]) => ({ entity, name: areas[area].name }));
-    if (!rows.length) rows = ids.slice(0, 3).map((entity) => ({ entity }));
-    return { entities: rows.length ? rows : [{ entity: 'sensor.temperature' }] };
+    const entities = byArea.size
+      ? [...byArea].sort(([a], [b]) => String(a.name).localeCompare(String(b.name))).slice(0, 8).map(([{ name }, entity]) => ({ entity, name }))
+      : ids.slice(0, 3).map((entity) => ({ entity }));
+    return { entities: entities.length ? entities : [{ entity: 'sensor.temperature' }] };
   }
 
   setConfig(config) {
+    const fail = (key, vars) => { throw new Error(this._text(key, vars)); };
     const inc = config?.include;
-    if (inc != null && (typeof inc !== 'object' || Array.isArray(inc))) {
-      throw new Error(tx(this._hass?.language, 'text', 'err_include'));
-    }
-    if (!config || !Array.isArray(config.entities ?? []) || (!(config.entities || []).length && inc == null)) {
-      throw new Error(tx(this._hass?.language, 'text', 'err_entities'));
-    }
-    if (config.sensor_type != null && !SENSOR_TYPES.includes(config.sensor_type)) {
-      throw new Error(tx(this._hass?.language, 'text', 'err_sensor_type', { list: SENSOR_TYPES.join(', ') }));
-    }
-    if (config.stops != null && !validStops(config.stops)) {
-      throw new Error(tx(this._hass?.language, 'text', 'err_stops'));
-    }
+    if (inc != null && (typeof inc !== 'object' || Array.isArray(inc))) fail('err_include');
+    if (!config || !Array.isArray(config.entities ?? []) || (!config.entities?.length && inc == null)) fail('err_entities');
+    if (config.sensor_type != null && !SENSOR_TYPES.includes(config.sensor_type)) fail('err_sensor_type', { list: SENSOR_TYPES.join(', ') });
+    if (config.stops != null && !validStops(config.stops)) fail('err_stops');
     this._explicit = (config.entities || []).map((e, i) => {
       const o = typeof e === 'string' ? { entity: e } : { ...e };
-      if (!o.entity) throw new Error(tx(this._hass?.language, 'text', 'err_entity', { i }));
-      o.color = o.color || PALETTE[i % PALETTE.length];
+      if (!o.entity) fail('err_entity', { i });
+      o.color ||= PALETTE[i % PALETTE.length];
       o.hum = null;
       o.activity_entity = String(o.activity_entity ?? '').includes('.') ? String(o.activity_entity) : undefined;
       o.activeStates = activityStates(o);
       return o;
     });
-    this._rows = this._explicit.map((r) => ({ ...r }));
+    this._rows = this._explicit;
     this._kind = config.sensor_type || 'temperature';
     this._config = { chart: true, show_scale: true, humidity: true, row_label: 'name', ...config };
     this._config.name_width = Number(config.name_width) || (this._config.row_label === 'icon' ? 24 : 100);
@@ -475,19 +427,14 @@ class TempRangeCard extends HTMLElement {
     }
     if (this._config.decimals != null) this._config.decimals = Math.min(20, Math.max(0, Math.trunc(this._config.decimals)));
     this._config.chartOn = config.chart !== false && config.show_chart !== false;
-    this._token += 1;
     this._stats = {};
-    this._fails = 0;
-    this._fetchedAt = 0;
+    this._fails = 0; // statistics requests in a row
     this._resolvedFor = null;
-    this._modeKey = 'temp-range-card:mode:' + (config.title || '') + ':' + this._explicit.map((r) => r.entity).join(',')
-      + (inc != null ? ':' + JSON.stringify(inc) : '');
-    let saved = null;
+    this._modeKey = `temp-range-card:mode:${config.title || ''}:${this._explicit.map((r) => r.entity).join(',')}${inc != null ? `:${JSON.stringify(inc)}` : ''}`;
+    let saved;
     try { saved = window.localStorage.getItem(this._modeKey); } catch (e) { /* no storage */ }
     this._wantMode = saved === 'hum' || saved === 'temp' ? saved : config.chart_mode === 'humidity' ? 'hum' : 'temp';
-    this._mode = 'temp';
     this._html = null;
-    this._ids = [];
     this._build();
     this._resetData();
     if (this._hass) this.hass = this._hass;
@@ -500,12 +447,12 @@ class TempRangeCard extends HTMLElement {
     const chart = this._charts[this._mode];
     if (chart) chart.hass = hass;
     else if (this._config.chartOn && !this._chartPending[this._mode]) this._makeChart(this._mode);
-    this._update(false);
+    this._update();
     if (this._liveActivity()) this._showActivity();
   }
 
   connectedCallback() {
-    this._timer = setInterval(() => this._update(false), 60000);
+    this._timer = setInterval(() => this._update(), 60000);
     if (this._resize && this._rowsEl) this._resize.observe(this._rowsEl);
   }
 
@@ -524,30 +471,23 @@ class TempRangeCard extends HTMLElement {
   }
 
   _build() {
-    const c = this._config;
-    const mode = `<div class="mode" role="group" aria-label="${esc(tx(this._hass?.language, 'text', 'chart'))}"><button data-mode="temp" aria-pressed="true">°C</button><button data-mode="hum" aria-pressed="false">%</button></div>`;
-    const header = c.title
-      ? `<div class="header">${c.icon ? `<ha-icon icon="${esc(c.icon)}"></ha-icon>` : ''}${esc(c.title)}${mode}</div>` : '';
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><ha-card class="${c.frame === false ? 'frameless' : ''}">${header}`
+    const c = this._config, root = this.shadowRoot;
+    const mode = `<div class="mode" role="group" aria-label="${esc(this._text('chart'))}"><button data-mode="temp" aria-pressed="true">°C</button><button data-mode="hum" aria-pressed="false">%</button></div>`;
+    const header = c.title ? `<div class="header">${c.icon ? `<ha-icon icon="${esc(c.icon)}"></ha-icon>` : ''}${esc(c.title)}${mode}</div>` : '';
+    root.innerHTML = `<style>${STYLE}</style><ha-card class="${c.frame === false ? 'frameless' : ''}">${header}`
       + `<div class="chartbox"><div class="chart"></div>${header ? '' : mode}<div class="hit" aria-hidden="true"></div><div class="total" aria-hidden="true"></div></div>`
       + `<div class="rows" style="--trc-name-width:${c.name_width}px"></div></ha-card>`;
-    this._chartEl = this.shadowRoot.querySelector('.chart');
-    this._rowsEl = this.shadowRoot.querySelector('.rows');
-    this._modeEl = this.shadowRoot.querySelector('.mode');
-    this._totalEl = this.shadowRoot.querySelector('.total'); // the picked row's; screen readers get it with the row's name
-    this._hitEl = this.shadowRoot.querySelector('.hit'); // over the activity lines; the row's name does the same from the keyboard
+    // hit = over the activity lines (the row's name does the same from the keyboard); total = the picked row's (screen readers get it with the name)
+    for (const k of ['chart', 'rows', 'mode', 'total', 'hit']) this[`_${k}El`] = root.querySelector(`.${k}`);
     this._hitEl.addEventListener('click', (ev) => this._tapStrip(ev.clientY - this._hitEl.getBoundingClientRect().top));
     this._resize?.disconnect();
     if (window.ResizeObserver) (this._resize = new ResizeObserver(() => this._thinAxis())).observe(this._rowsEl);
-    this._modeEl.addEventListener('click', (ev) => {
-      const m = ev.composedPath().find((n) => n.dataset?.mode)?.dataset.mode;
-      if (m) this._setMode(m);
-    });
+    const hit = (ev, key) => ev.composedPath().find((n) => n.dataset?.[key])?.dataset[key];
+    this._modeEl.addEventListener('click', (ev) => { const m = hit(ev, 'mode'); if (m) this._setMode(m); });
     const open = (ev) => {
-      const pick = ev.composedPath().find((n) => n.dataset?.pick)?.dataset.pick;
-      if (pick != null) { this._pickRow(+pick); return; }
-      const el = ev.composedPath().find((n) => n.dataset?.entity);
-      if (el) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId: el.dataset.entity }, bubbles: true, composed: true }));
+      const pick = hit(ev, 'pick'), entityId = hit(ev, 'entity');
+      if (pick) this._pickRow(+pick);
+      else if (entityId) this.dispatchEvent(new CustomEvent('hass-more-info', { detail: { entityId }, bubbles: true, composed: true }));
     };
     this._rowsEl.addEventListener('click', open);
     this._rowsEl.addEventListener('keydown', (ev) => {
@@ -555,6 +495,7 @@ class TempRangeCard extends HTMLElement {
     });
   }
 
+  // the picked row's activity shows behind its curve; picked again: off
   _pickRow(i) {
     this._pick = this._pick === i ? null : i;
     this._showActivity();
@@ -563,8 +504,7 @@ class TempRangeCard extends HTMLElement {
   // a tap on the activity lines picks the nearest one's row
   _tapStrip(y) {
     const lines = this._strips[this._mode]?.lines || [], { top, line, gap } = STRIP;
-    const n = Math.max(0, Math.min(lines.length - 1, Math.floor((y - top + gap / 2) / (line + gap))));
-    if (lines.length) this._pickRow(lines[n]);
+    if (lines.length) this._pickRow(lines[Math.max(0, Math.min(lines.length - 1, Math.floor((y - top + gap / 2) / (line + gap))))]);
   }
 
   // narrow cards: a scale label that would touch the one before it is hidden; checked after each redraw and resize
@@ -587,15 +527,14 @@ class TempRangeCard extends HTMLElement {
     this._ids = this._rows.flatMap((r) => [r.entity, r.min_entity, r.max_entity, r.hum]).filter(Boolean);
     this._needsStats = this._rows.some((r) => !(r.min_entity && r.max_entity) || r.hum);
     this._fetchedAt = 0;
-    this._loaded = !this._needsStats;
-    this._rowsEl.classList.toggle('loading', !this._loaded);
+    this._rowsEl.classList.toggle('loading', this._needsStats);
     this._seen = null;
-    this._charts = {};
+    this._charts = {}; // these four per mode (temp, hum) …
     this._chartPending = {};
     this._strips = {};
-    this._activity = {};
-    this._activityAt = 0;
-    this._activityTo = 0;
+    this._activity = {}; // … this one per entity: [[time, state], …]
+    this._activityAt = 0; // last asked
+    this._activityTo = 0; // known up to
     this._activityIds = [];
     this._noStrip = false;
     this._pick = null;
@@ -613,47 +552,26 @@ class TempRangeCard extends HTMLElement {
     if (this._resolvedFor && key.every((k, i) => k === this._resolvedFor[i])) return;
     this._resolvedFor = key;
     const kind = c.sensor_type || key[3] || 'temperature';
-    const ents = hass.entities || {}, devs = hass.devices || {}, areas = hass.areas || {};
-    const rows = this._explicit.map((r) => ({ ...r, hum: null }));
+    const ents = hass.entities || {}, attrs = (id) => hass.states[id]?.attributes || {};
+    const rows = this._explicit.map((r) => ({ ...r }));
     if (c.include != null && hass.entities) {
-      const seen = new Set(rows.map((r) => r.entity));
-      const ex = c.include.exclude ? targetEntities(hass, c.include.exclude) : { direct: [], indirect: [] };
-      const out = new Set([...ex.direct, ...ex.indirect]);
-      const { direct, indirect } = targetEntities(hass, c.include);
-      const fits = (id) => {
-        const a = hass.states[id]?.attributes;
-        return id.startsWith('sensor.') && a?.device_class === kind && a.state_class === 'measurement';
-      };
-      const area = (id) => areas[ents[id]?.area_id || devs[ents[id]?.device_id]?.area_id];
-      const name = (id) => String(hass.states[id]?.attributes.friendly_name || id);
-      const found = [...new Set([...direct, ...indirect.filter(fits)])].filter((id) => !seen.has(id) && !out.has(id))
+      const reach = (t) => targetEntities(hass, t || {}), { direct, indirect } = reach(c.include), ex = reach(c.include.exclude);
+      const skip = new Set([...rows.map((r) => r.entity), ...ex.direct, ...ex.indirect]);
+      const fits = (id) => id.startsWith('sensor.') && attrs(id).device_class === kind && attrs(id).state_class === 'measurement';
+      const area = (id) => areaOf(hass, id), name = (id) => String(attrs(id).friendly_name || id);
+      const found = [...new Set([...direct, ...indirect.filter(fits)])].filter((id) => !skip.has(id))
         .sort((a, b) => String(area(a)?.name ?? '\uffff').localeCompare(String(area(b)?.name ?? '\uffff')) || name(a).localeCompare(name(b)));
-      const perArea = {};
-      found.forEach((id) => { const a = area(id)?.area_id; if (a) perArea[a] = (perArea[a] || 0) + 1; });
-      found.forEach((id) => {
-        const a = area(id);
-        rows.push({ entity: id, ...(a && perArea[a.area_id] === 1 ? { name: a.name } : {}), color: PALETTE[rows.length % PALETTE.length], hum: null });
-      });
+      for (const id of found) { // named after its area when it is the only one there
+        const a = area(id), alone = a && found.every((x) => x === id || area(x) !== a);
+        rows.push({ entity: id, ...(alone ? { name: a.name } : {}), color: PALETTE[rows.length % PALETTE.length], hum: null });
+      }
     }
     if (kind === 'temperature' && c.humidity !== false) {
-      let byDevice = null;
-      rows.forEach((r) => {
-        if (r.humidity === false) return;
-        if (r.humidity_entity) { r.hum = r.humidity_entity; return; }
-        const dev = ents[r.entity]?.device_id;
-        if (!dev) return;
-        if (!byDevice) {
-          byDevice = {};
-          for (const e of Object.values(ents)) {
-            if (e.device_id && e.entity_id.startsWith('sensor.') && hass.states[e.entity_id]?.attributes.device_class === 'humidity') {
-              (byDevice[e.device_id] = byDevice[e.device_id] || []).push(e);
-            }
-          }
-        }
-        const found = byDevice[dev] || [];
-        const twin = r.entity.replace('temperature', 'humidity');
-        r.hum = (found.find((e) => e.entity_id === twin) || found.find((e) => !e.hidden && !e.entity_category) || found[0])?.entity_id || null;
-      });
+      const sensors = Object.values(ents).filter((e) => e.entity_id.startsWith('sensor.') && attrs(e.entity_id).device_class === 'humidity');
+      for (const r of rows.filter((x) => x.humidity !== false)) {
+        const dev = ents[r.entity]?.device_id, found = dev ? sensors.filter((e) => e.device_id === dev) : [], twin = r.entity.replace('temperature', 'humidity');
+        r.hum = r.humidity_entity || (found.find((e) => e.entity_id === twin) || found.find((e) => !e.hidden && !e.entity_category) || found[0])?.entity_id || null;
+      }
     }
     const sig = (k, rs) => k + JSON.stringify(rs.map((r) => [r.entity, r.hum, r.name, r.color]));
     if (sig(kind, rows) === sig(this._kind, this._rows)) return;
@@ -668,11 +586,10 @@ class TempRangeCard extends HTMLElement {
 
   _setMode(mode) {
     if (mode === this._mode) return;
-    this._mode = mode;
-    this._wantMode = mode;
+    this._mode = this._wantMode = mode;
     try { window.localStorage.setItem(this._modeKey, mode); } catch (e) { /* no storage */ }
-    if (this._hass && !this._charts[mode] && !this._chartPending[mode]) this._makeChart(mode);
-    else if (this._charts[mode]) this._charts[mode].hass = this._hass;
+    if (this._charts[mode]) this._charts[mode].hass = this._hass;
+    else if (this._hass && !this._chartPending[mode]) this._makeChart(mode);
     this._syncMode();
   }
 
@@ -687,32 +604,19 @@ class TempRangeCard extends HTMLElement {
     const token = this._token;
     this._chartPending[mode] = true;
     try {
-      const c = this._config;
+      const c = this._config, hours = this._hours(), P = profile(this._kind) || {}, band = c.humidity_comfort || HUM_COMFORT;
       const { height, ...opts } = typeof c.chart === 'object' ? c.chart : {};
       if (!opts.period) delete opts.period; // cleared in the editor: back to the window's own period
-      const hours = this._hours(), P = profile(this._kind) || {};
-      const base0 = { ...CHART_DEFAULTS, period: chartPeriod(hours), days_to_show: hours / 24 };
-      let cfg;
+      const { height: _h, ...humOpts } = typeof c.humidity_chart === 'object' ? c.humidity_chart : {};
       // the % chart of a temperature card (its rows' humidity twins), or the only chart of a humidity card
-      if (mode === 'hum' || this._kind === 'humidity') {
-        const { min_y_axis, max_y_axis, fit_y_data, ...base } = opts;
-        const band = c.humidity_comfort || HUM_COMFORT;
-        const { height: _h, ...hopts } = typeof c.humidity_chart === 'object' ? c.humidity_chart : {};
-        const src = mode === 'hum' ? this._rows.filter((r) => r.hum).map((r) => ({ ...r, entity: r.hum })) : this._rows;
-        if (!src.length) return;
-        cfg = {
-          ...base0, ...base, min_y_axis: band[0] - 10, max_y_axis: band[1] + 10, fit_y_data: true, ...hopts,
-          type: 'statistics-graph',
-          entities: src.map((r) => ({ entity: r.entity, color: r.color, ...(r.name ? { name: r.name } : {}) })),
-        };
-      } else {
-        if (!this._rows.length) return;
-        cfg = {
-          ...base0, min_y_axis: P.min, max_y_axis: P.max, ...opts,
-          type: 'statistics-graph',
-          entities: this._rows.map((r) => ({ entity: r.entity, color: r.color, ...(r.name ? { name: r.name } : {}) })),
-        };
-      }
+      const axis = mode === 'hum' || this._kind === 'humidity'
+        ? { ...opts, min_y_axis: band[0] - 10, max_y_axis: band[1] + 10, fit_y_data: true, ...humOpts }
+        : { min_y_axis: P.min, max_y_axis: P.max, ...opts };
+      const cfg = {
+        ...CHART_DEFAULTS, period: chartPeriod(hours), days_to_show: hours / 24, ...axis, type: 'statistics-graph',
+        entities: this._rows.map((r) => ({ entity: mode === 'hum' ? r.hum : r.entity, color: r.color, ...(r.name ? { name: r.name } : {}) })).filter((x) => x.entity),
+      };
+      if (!cfg.entities.length) return;
       // statistics-graph fills its container only when grid_options.rows is a number
       if (height != null) cfg.grid_options = { ...cfg.grid_options, rows: 1 };
       this._sizeChart(); // before anything is loaded: the rows below keep their place
@@ -747,14 +651,13 @@ class TempRangeCard extends HTMLElement {
     this._chartEl.style.height = height == null ? '' : typeof height === 'number' ? `${height + room}px` : room ? `calc(${height} + ${room}px)` : String(height);
   }
 
-  _update(force) {
+  _update() {
     if (!this._hass || !this._config) return;
     if (this._needsStats && Date.now() - this._fetchedAt > REFRESH_MS) this._fetch();
     if (this._config.chartOn && Date.now() - this._activityAt > REFRESH_MS) this._fetchActivity();
-    const seen = this._ids.map((id) => this._hass.states[id]);
-    const changed = !this._seen || seen.some((s, i) => s !== this._seen[i]);
+    const seen = this._ids.map((id) => this._hass.states[id]), old = this._seen;
     this._seen = seen;
-    if (force || changed) this._render();
+    if (!old || seen.some((s, i) => s !== old[i])) this._render();
   }
 
   async _fetch() {
@@ -762,28 +665,24 @@ class TempRangeCard extends HTMLElement {
     this._fetching = true;
     this._fetchedAt = Date.now();
     const token = this._token;
-    const hours = this._hours();
     try {
-      const ids = [...new Set([
-        ...this._rows.filter((r) => !(r.min_entity && r.max_entity)).map((r) => r.entity),
-        ...this._rows.map((r) => r.hum).filter(Boolean),
-      ])].filter((id) => this._hass.states[id]);
+      const ids = [...new Set([...this._rows.filter((r) => !(r.min_entity && r.max_entity)).map((r) => r.entity), ...this._rows.map((r) => r.hum)])].filter((id) => this._hass.states[id]);
       const res = await Promise.all(ids.map((id) => {
         const unit = this._hass.states[id].attributes.unit_of_measurement;
-        const msg = { type: 'recorder/statistic_during_period', statistic_id: id, types: ['min', 'max'], rolling_window: { duration: { hours } } };
-        if (TEMP_UNITS.includes(unit)) msg.units = { temperature: unit };
-        return this._hass.callWS(msg).catch(() => null);
+        return this._hass.callWS({
+          type: 'recorder/statistic_during_period', statistic_id: id, types: ['min', 'max'], rolling_window: { duration: { hours: this._hours() } },
+          ...(['°C', '°F', 'K'].includes(unit) ? { units: { temperature: unit } } : {}),
+        }).catch(() => null);
       }));
       if (token !== this._token) return;
       ids.forEach((id, i) => { if (res[i] || !(id in this._stats)) this._stats[id] = res[i]; });
-      this._fails = res.some((x) => !x) ? (this._fails || 0) + 1 : 0;
+      this._fails = res.some((x) => !x) ? this._fails + 1 : 0;
       if (this._fails) this._fetchedAt = Date.now() - REFRESH_MS + Math.min(REFRESH_MS, RETRY_MS * 2 ** (this._fails - 1));
-      this._loaded = true;
       this._rowsEl.classList.remove('loading');
       this._render();
     } finally {
       this._fetching = false;
-      if (token !== this._token) this._update(true);
+      if (token !== this._token) this._update();
     }
   }
 
@@ -795,7 +694,7 @@ class TempRangeCard extends HTMLElement {
     const token = this._token, now = Date.now(), start = now - Math.min(ACTIVITY_HOURS, this._hours() + 1) * 3600000; // the chart starts an hour early
     const from = ids.every((id) => this._activityIds.includes(id)) ? Math.max(start, this._activityTo - ACTIVITY_OVERLAP) : start;
     const res = await this._hass.callWS({
-      type: 'history/history_during_period', entity_ids: ids, minimal_response: true, no_attributes: !ids.some((id) => id.startsWith('climate.')),
+      type: 'history/history_during_period', entity_ids: ids, minimal_response: true, no_attributes: !ids.some(isClimate),
       start_time: new Date(from).toISOString(), end_time: new Date(now).toISOString(),
     }).catch(() => null);
     if (token !== this._token) return;
@@ -821,10 +720,10 @@ class TempRangeCard extends HTMLElement {
   // state changes since the last history request; true when there was one
   _liveActivity() {
     let changed = false;
-    for (const [id, log] of Object.entries(this._activity || {})) {
+    for (const [id, log] of Object.entries(this._activity)) {
       const s = this._hass.states[id];
       const state = s ? activityState(id, s.state, s.attributes) : null;
-      if (state === (log[log.length - 1]?.[1] ?? null)) continue;
+      if (state === (log.at(-1)?.[1] ?? null)) continue;
       log.push([Date.parse(s?.last_updated) || Date.now(), state]);
       changed = true;
     }
@@ -836,7 +735,7 @@ class TempRangeCard extends HTMLElement {
     const now = Date.now(), start = now - hours * 3600000, runs = [];
     (this._activity[r.activity_entity] || []).forEach(([t, state], i, log) => {
       const kind = activityKind(state, r.activeStates);
-      const a = Math.max(t, start), b = Math.min(log[i + 1]?.[0] ?? now, now), last = runs[runs.length - 1];
+      const a = Math.max(t, start), b = Math.min(log[i + 1]?.[0] ?? now, now), last = runs.at(-1);
       if (!kind || b <= a) return;
       if (last && last[2] === kind && last[1] >= a) last[1] = b;
       else runs.push([a, b, kind]);
@@ -844,25 +743,21 @@ class TempRangeCard extends HTMLElement {
     return runs;
   }
 
-  // active times shorter than this are a dot, in ms: activity_dot in minutes, else 1/48 of the window (30 min of 24 h)
-  _dotLimit() {
-    const min = this._config.activity_dot;
-    return (min >= 0 ? min : this._hours() * 1.25) * 60000;
-  }
-
   // totals within the card's window, e.g. [{ kind: 'heat', raw: 'heating', label: 'Heating', amount: '4.3 h (5×)', text: both }]; words in Home Assistant's language
   _totals(r) {
-    const h = this._hass, id = r.activity_entity, s = h.states[id], domain = id.split('.')[0], climate = domain === 'climate';
+    const h = this._hass, s = h.states[r.activity_entity], domain = r.activity_entity.split('.')[0], climate = domain === 'climate', states = r.activeStates;
     const runs = this._runs(r, Math.min(ACTIVITY_HOURS, this._hours()));
     const kinds = ['heat', 'cool', 'on'].filter((k) => runs.some((x) => x[2] === k));
-    return (kinds.length ? kinds : [r.activeStates ? activityKind(r.activeStates[0], r.activeStates) : climate ? 'heat' : 'on']).map((kind) => {
+    if (!kinds.length) kinds.push(states ? activityKind(states[0], states) : climate ? 'heat' : 'on'); // nothing happened: 0 min
+    return kinds.map((kind) => {
       const mine = runs.filter((x) => x[2] === kind), min = mine.reduce((sum, [a, b]) => sum + b - a, 0) / 60000;
-      const usual = { heat: 'heating', cool: 'cooling', on: ['cover', 'valve'].includes(domain) ? 'open' : 'on' }[kind];
-      const own = kind === 'on' && r.activeStates?.filter((x) => activityKind(x, r.activeStates) === 'on'); // activity_state: its own word, "Active" for several
-      const raw = own ? own[0] : usual;
-      const word = String((own?.length > 1 ? tx(h.language, 'text', 'active') : s && !(climate && raw === 'on') && (climate ? h.formatEntityAttributeValue?.(s, 'hvac_action', raw) : h.formatEntityState?.(s, raw))) || (own ? raw : tx(h.language, 'text', kind)));
+      const own = kind === 'on' && states?.filter((x) => activityKind(x, states) === 'on'); // activity_state: its own word, "Active" for several
+      const raw = own ? own[0] : { heat: 'heating', cool: 'cooling', on: ['cover', 'valve'].includes(domain) ? 'open' : 'on' }[kind];
+      const said = own?.length > 1 ? this._text('active') : !s || (climate && raw === 'on') ? ''
+        : climate ? h.formatEntityAttributeValue?.(s, 'hvac_action', raw) : h.formatEntityState?.(s, raw);
+      const word = String(said || (own ? raw : this._text(kind)));
       const time = min >= 59.5 ? `${formatNum(min / 60, h.locale || { language: h.language }, 1)} h` : min > 0 && min < 1 ? '<1 min' : `${Math.round(min)} min`;
-      const label = `${word[0].toUpperCase()}${word.slice(1)}`, amount = `${time}${mine.length ? ` (${mine.length}×)` : ''}`;
+      const label = word[0].toUpperCase() + word.slice(1), amount = time + (mine.length ? ` (${mine.length}×)` : '');
       return { kind, raw, label, amount, text: `${label} ${amount}` };
     });
   }
@@ -882,44 +777,42 @@ class TempRangeCard extends HTMLElement {
 
   // the picked row's total above the plot's right edge: icon in the colour of its background, then the text
   _showTotal() {
-    this._placeHit();
     const strip = this._liveStrip(), r = this._rows[this._pick], s = r && this._hass.states[r.activity_entity];
-    if (!strip?.box || !s) { this._totalEl.replaceChildren(); return; }
-    this._totalEl.replaceChildren(...this._totals(r).map(({ kind, raw, label, amount }) => {
-      const el = document.createElement('span'), known = ACTIVITY_ICONS[kind] || (s.entity_id.startsWith('climate.') && ACTIVITY_ICONS[raw]);
-      const icon = document.createElement(known ? 'ha-icon' : 'ha-state-icon');
+    this._totalEl.replaceChildren(...(strip?.box && s ? this._totals(r) : []).map(({ kind, raw, label, amount }) => {
+      const el = document.createElement('span'), word = document.createElement('span');
+      const known = ACTIVITY_ICONS[kind] || (isClimate(s.entity_id) && ACTIVITY_ICONS[raw]), icon = document.createElement(known ? 'ha-icon' : 'ha-state-icon');
       if (known) icon.setAttribute('icon', known); else Object.assign(icon, { hass: this._hass, stateObj: s, stateValue: raw });
-      icon.style.color = cssColor((kind === 'on' && r.activity_color) || ACTIVITY_COLORS[kind]);
-      const word = document.createElement('span');
+      icon.style.color = this._meaning(kind, r);
       word.className = 'word';
       word.textContent = label;
       el.append(icon, word, amount);
       return el;
     }));
-    this._placeTotal(strip);
+    this._place();
   }
 
-  // An element of the card over the lines, not a click handler in the chart: Home Assistant zooms the chart on a double tap,
-  // and a row switched on and off is one.
-  _placeHit() {
-    const { ec, box, lines, room } = this._liveStrip() || {}, el = this._hitEl;
-    if (!box || !lines?.length) { el.style.display = 'none'; return; }
-    const dom = ec.getDom().getBoundingClientRect(), outer = el.parentNode.getBoundingClientRect();
+  // Puts the tap area over the lines and the total above the plot. The tap area is an element of the card, not a click handler in
+  // the chart: Home Assistant zooms the chart on a double tap, and a row switched on and off is one.
+  _place() {
+    const { ec, box, lines, room } = this._liveStrip() || {}, hit = this._hitEl, total = this._totalEl;
+    if (!box || !lines.length) hit.style.display = 'none';
+    if (!box) return;
+    const dom = ec.getDom().getBoundingClientRect(), outer = hit.parentNode.getBoundingClientRect(), left = dom.left + box.x, top = dom.top + box.y;
     if (!dom.width) return; // not on screen: placed with the next draw
-    el.style.cssText = `display: block; left: ${dom.left - outer.left + box.x}px; top: ${dom.top - outer.top + box.y + box.height}px; width: ${box.width}px; height: ${room + 4}px`;
+    if (lines.length) hit.style.cssText = `display: block; left: ${left - outer.left}px; top: ${top - outer.top + box.height}px; width: ${box.width}px; height: ${room + 4}px`;
+    if (!total.firstChild) return;
+    const mode = hit.parentNode.contains(this._modeEl) && this._modeEl.offsetWidth ? this._modeEl.getBoundingClientRect() : null; // no header: the °C / % switch sits here
+    const taken = mode ? this._modeEl.offsetWidth + 16 : 0;
+    total.style.fontFamily = ec.getOption().textStyle?.fontFamily || ''; // part of the chart: its font, not the theme's
+    total.style.right = `${outer.right - left - box.width + taken}px`;
+    total.style.bottom = `${mode ? outer.bottom - (mode.top + mode.bottom) / 2 - 8 : outer.bottom - top + 2}px`; // level with the switch, else with the unit above the axis
+    total.classList.remove('short');
+    total.classList.toggle('short', total.offsetWidth > box.width - taken); // too long: the icons say it
   }
 
-  _placeTotal({ ec, box }) {
-    const dom = ec.getDom().getBoundingClientRect(), outer = this._totalEl.parentNode.getBoundingClientRect();
-    if (!dom.width) return; // not on screen: placed with the next draw
-    const toggle = this._totalEl.parentNode.contains(this._modeEl) ? this._modeEl.offsetWidth : 0; // no header: the °C / % switch sits there
-    const taken = toggle ? toggle + 16 : 0;
-    this._totalEl.style.fontFamily = ec.getOption().textStyle?.fontFamily || ''; // part of the chart: its font, not the theme's
-    this._totalEl.style.right = `${outer.right - dom.left - box.x - box.width + taken}px`;
-    this._totalEl.classList.remove('short');
-    this._totalEl.classList.toggle('short', this._totalEl.offsetWidth > box.width - taken); // too long: the icons say it
-    const mode = toggle && this._modeEl.getBoundingClientRect(); // level with the switch, else with the unit above the axis
-    this._totalEl.style.bottom = `${mode ? outer.bottom - (mode.top + mode.bottom) / 2 - 8 : outer.bottom - dom.top - box.y + 2}px`;
+  // the colour of an activity: heating and cooling have theirs, anything else the row's own or the text colour
+  _meaning(kind, r) {
+    return cssColor((kind === 'on' && r.activity_color) || ACTIVITY_COLORS[kind]);
   }
 
   // ha-chart-base sends chart-setup (Home Assistant 2026.11+) for every new ECharts instance: first draw, theme change, back on
@@ -932,13 +825,10 @@ class TempRangeCard extends HTMLElement {
     // new data replaces all series, ours included: put them back with the first frame drawn without them (rendered), not when the
     // curves' animation ends (finished), or the lines flicker. ECharts may still be inside its setOption and would drop a
     // nested one, so right after it; that is still before the browser paints.
-    const missing = () => this._strips[mode] === strip && strip.box && !ec.isDisposed?.() && !this._stripShown(strip);
+    const missing = () => this._strips[mode] === strip && strip.box && !ec.isDisposed?.()
+      && !ec.containPixel({ seriesId: 'trc-strip' }, [strip.box.x + strip.box.width / 2, strip.box.y + strip.box.height / 2]);
     ec.on('rendered', () => { if (missing()) queueMicrotask(() => { if (missing()) this._drawStrip(mode); }); });
     this._showActivity();
-  }
-
-  _stripShown({ ec, box }) {
-    return ec.containPixel({ seriesId: 'trc-strip' }, [box.x + box.width / 2, box.y + box.height / 2]);
   }
 
   _drawStrip(mode) {
@@ -959,14 +849,15 @@ class TempRangeCard extends HTMLElement {
 
   // Two custom series in Home Assistant's own chart: the lines below the plot, and the picked row's background.
   _stripOption(strip, mode) {
-    const style = getComputedStyle(this), { top, line, gap, rest, pill, inset } = STRIP, limit = this._dotLimit();
-    const color = (c) => { const v = /^var\((--[\w-]+)\)$/.exec(c); return (v ? style.getPropertyValue(v[1]).trim() : c) || '#898781'; };
-    const picked = this._pick;
+    const css = getComputedStyle(this), { top, line, gap, rest, pill, inset } = STRIP, picked = this._pick;
+    const min = this._config.activity_dot, limit = (min >= 0 ? min : this._hours() * 1.25) * 60000; // shorter times are a dot: activity_dot in minutes, else 1/48 of the window (30 min of 24 h)
+    const color = (c) => { const v = /^var\((--[\w-]+)\)$/.exec(c); return (v ? css.getPropertyValue(v[1]).trim() : c) || '#898781'; }; // ECharts knows no var()
+    const fade = (i) => (picked != null && picked !== i ? 0.3 : 1), meaning = (kind, r) => color(this._meaning(kind, r));
     const rows = this._rows.map((r, i) => ({ r, i, color: color(cssColor(r.color)), runs: r.activity_entity ? this._runs(r) : [] }));
     const lines = rows.filter(({ r }) => this._hasLine(r));
     strip.lines = lines.map((x) => x.i);
-    const room = strip.room = stripRoom(lines.length);
-    const rect = (x, y, width, height, fill, opacity, r = 0) => ({ type: 'rect', shape: { x, y, width, height, r }, style: { fill, opacity } });
+    strip.room = stripRoom(lines.length);
+    const rect = (x, y, width, height, r, style) => ({ type: 'rect', shape: { x, y, width, height, r }, style });
     // null when empty: ECharts keeps the old marks of a group that lost all its children
     const group = (children) => (children.length ? { type: 'group', children } : null);
     // from-to in px, at least min wide, inside the plot; null when outside
@@ -976,49 +867,43 @@ class TempRangeCard extends HTMLElement {
       const w = Math.max(min, x1 - x0);
       return [Math.min(x0, right - w), w];
     };
-    const meaning = (kind, r) => color(kind === 'on' && r.activity_color ? cssColor(r.activity_color) : ACTIVITY_COLORS[kind]);
     // whole pixels, so that borders stay sharp on every display
     const drawLines = (params, api) => {
-      const box = params.coordSys, kids = [], left = Math.round(box.x), right = Math.round(box.x + box.width);
-      strip.box = { x: box.x, y: box.y, width: box.width, height: box.height };
+      const { x: x0, y: y0, width, height } = params.coordSys, box = { x: x0, y: y0, width, height }, kids = [], left = Math.round(x0), right = Math.round(x0 + width);
+      strip.box = box;
       lines.forEach(({ r, i, color: c, runs }, n) => {
         const log = this._activity[r.activity_entity];
         if (!log) return; // not here yet, its room is
-        const y = Math.round(box.y + box.height) + top + n * (line + gap), o = picked != null && picked !== i ? 0.3 : 1;
+        const y = Math.round(y0 + height) + top + n * (line + gap), opacity = fade(i);
         const pills = []; // [from, to, fillings]: border in the row's colour, filling = what it did
         for (const run of runs) {
           const at = span(api, box, run, 0);
           if (!at) continue;
           const w = run[1] - run[0] < limit - 1000 ? line : Math.max(pill, Math.round(at[1]));
           const x = Math.max(left, Math.min(right - w, Math.round(at[0] + (at[1] - w) / 2)));
-          const fill = [x + inset, x + w - inset, run[2]], last = pills[pills.length - 1];
+          const fill = [x + inset, x + w - inset, run[2]], last = pills.at(-1), before = last?.[2].at(-1);
           if (!last || x > last[1]) { pills.push([x, x + w, [fill]]); continue; }
           last[1] = Math.max(last[1], x + w); // too close for two borders: one around both
-          const before = last[2][last[2].length - 1];
           if (before[2] === fill[2] && fill[0] <= before[1]) before[1] = Math.max(before[1], fill[1]); else last[2].push(fill);
         }
-        // resting line, from where the history starts
-        let from = Math.max(left, Math.round(api.coord([log[0][0], 0])[0]));
-        const resting = (to) => { if (to > from) kids.push(rect(from, y + (line - rest) / 2, to - from, rest, c, 0.5 * o)); };
+        let from = Math.max(left, Math.round(api.coord([log[0][0], 0])[0])); // the resting line, from where the history starts
+        const resting = (to) => { if (to > from) kids.push(rect(from, y + (line - rest) / 2, to - from, rest, 0, { fill: c, opacity: 0.5 * opacity })); };
         for (const [a, b, fills] of pills) {
           resting(a);
           from = b;
-          kids.push({ type: 'rect', shape: { x: a + 0.5, y: y + 0.5, width: b - a - 1, height: line - 1, r: (line - 1) / 2 }, style: { fill: 'none', stroke: c, lineWidth: 1, opacity: o } });
-          for (const [f, t, kind] of fills) kids.push(rect(f, y + inset, t - f, line - 2 * inset, meaning(kind, r), o, line / 2 - inset));
+          kids.push(rect(a + 0.5, y + 0.5, b - a - 1, line - 1, (line - 1) / 2, { fill: 'none', stroke: c, lineWidth: 1, opacity }));
+          for (const [f, t, kind] of fills) kids.push(rect(f, y + inset, t - f, line - 2 * inset, line / 2 - inset, { fill: meaning(kind, r), opacity }));
         }
         resting(right);
       });
-      if (mode === this._mode) { // the chart was resized
-        this._placeHit();
-        if (picked != null) this._placeTotal(strip);
-      }
+      if (mode === this._mode) this._place(); // the chart was resized
       return group(kids);
     };
     const drawBack = (params, api) => {
       const box = params.coordSys;
       return group((picked == null ? [] : rows[picked].runs).flatMap((run) => {
         const at = span(api, box, run, 3);
-        return at ? [rect(at[0], box.y, at[1], box.height, meaning(run[2], rows[picked].r), 0.24)] : [];
+        return at ? [rect(at[0], box.y, at[1], box.height, 0, { fill: meaning(run[2], rows[picked].r), opacity: 0.24 })] : [];
       }));
     };
     // no x/y encoding: zooming must not filter them out, and the scale must not count them; no tooltip: they are not readings
@@ -1027,121 +912,90 @@ class TempRangeCard extends HTMLElement {
     if (picked != null || strip.styled) { // the picked row's curve stands out (HA's own lines are 1.5 px)
       const ids = (strip.ec.getOption().series || []).map((x) => String(x.id));
       rows.forEach(({ r, i }) => ids.filter((id) => id.startsWith(`${mode === 'hum' ? r.hum : r.entity}-`)).forEach((id) => {
-        const opacity = picked != null && picked !== i ? 0.3 : 1;
-        series.push({ id, z: picked === i ? 4 : 2, lineStyle: { opacity, width: picked === i ? 2.2 : 1.5 }, itemStyle: { opacity } });
+        series.push({ id, z: picked === i ? 4 : 2, lineStyle: { opacity: fade(i), width: picked === i ? 2.2 : 1.5 }, itemStyle: { opacity: fade(i) } });
       }));
       strip.styled = picked != null;
     }
-    return { xAxis: [{ axisLabel: { margin: 8 + room } }], series };
+    return { xAxis: [{ axisLabel: { margin: 8 + strip.room } }], series };
   }
 
-  // live value plus the stats min/max, widened by the live value
+  // live value plus the statistics' min/max, widened by the live value
   _range(id) {
-    const now = num(this._hass.states[id]);
-    const v = this._stats[id];
-    let mn = Number.isFinite(v?.min) ? v.min : null;
-    let mx = Number.isFinite(v?.max) ? v.max : null;
-    if (now !== null) {
-      if (mn !== null) mn = Math.min(mn, now);
-      if (mx !== null) mx = Math.max(mx, now);
-    }
-    return { now, mn, mx };
-  }
-
-  _values() {
-    const st = this._hass.states;
-    return this._rows.map((r) => {
-      const s = st[r.entity];
-      let { now, mn, mx } = this._range(r.entity);
-      if (r.min_entity && r.max_entity) {
-        mn = num(st[r.min_entity]);
-        mx = num(st[r.max_entity]);
-      }
-      const h = r.hum ? this._range(r.hum) : null;
-      return { r, s, now, mn, mx, h, name: r.name || s?.attributes.friendly_name || r.entity };
-    });
+    const now = num(this._hass.states[id]), { min, max } = this._stats[id] || {};
+    const widen = (f, v) => (!Number.isFinite(v) ? null : now === null ? v : f(v, now));
+    return { now, mn: widen(Math.min, min), mx: widen(Math.max, max) };
   }
 
   _render() {
-    const c = this._config;
-    const rows = this._values();
+    const c = this._config, states = this._hass.states, ents = this._hass.entities || {};
+    const rows = this._rows.map((r) => {
+      const s = states[r.entity], own = r.min_entity && r.max_entity ? { mn: num(states[r.min_entity]), mx: num(states[r.max_entity]) } : {};
+      return { r, s, ...this._range(r.entity), ...own, h: r.hum ? this._range(r.hum) : null, name: r.name || s?.attributes.friendly_name || r.entity };
+    });
     const unit = rows.find((x) => x.s)?.s.attributes.unit_of_measurement;
     const isHum = this._kind === 'humidity', isTemp = this._kind === 'temperature', P = profile(this._kind);
-    const band = c.humidity_comfort || HUM_COMFORT;
+    const band = c.humidity_comfort || HUM_COMFORT, loc = this._hass.locale || { language: this._hass.language };
     // decimals: the card's option, else the sensor's display precision (entity settings), else 1 (0 on humidity and presets)
-    const loc = this._hass.locale || { language: this._hass.language };
-    const lang = this._hass.language || loc.language, T_ = (k, vars) => tx(lang, 'text', k, vars);
-    const ents = this._hass.entities || {};
-    const digits = (id, dflt) => c.decimals ?? ents[id]?.display_precision ?? dflt;
-    const fmt = (v, id) => (v === null ? '–' : formatNum(v, loc, digits(id, isHum || P ? 0 : 1)));
+    const fmt = (v, id) => (v === null ? '–' : formatNum(v, loc, c.decimals ?? ents[id]?.display_precision ?? (isHum || P ? 0 : 1)));
     const fmtH = (v, id) => (v === null ? '–' : formatNum(v, loc, ents[id]?.display_precision ?? 0));
-    const tickFmt = (t) => formatNum(t, loc);
-    let T, stops, suffix;
+    const values = (xs) => xs.flatMap((x) => (x ? [x.mn, x.mx, x.now] : [])).filter((v) => v !== null);
+    let T, stops, suffix; // T = the main scale, H = the humidity bars' under it
     if (isHum) {
-      T = this._humScale(rows.flatMap((x) => [x.mn, x.mx, x.now]), band, c.humidity_scale_min ?? c.scale_min, c.humidity_scale_max ?? c.scale_max);
+      T = this._humScale(values(rows), band, c.humidity_scale_min ?? c.scale_min, c.humidity_scale_max ?? c.scale_max);
       stops = c.stops || T.stops;
       suffix = ' %';
     } else {
-      const lows = rows.flatMap((x) => [x.mn, x.now]).filter((x) => x !== null);
-      const highs = rows.flatMap((x) => [x.mx, x.now]).filter((x) => x !== null);
+      const ends = (k) => rows.flatMap((x) => [x[k], x.now]).filter((v) => v !== null), lows = ends('mn');
       const lo = c.scale_min ?? P?.min ?? (lows.length ? Math.floor(Math.min(...lows)) : 0);
-      const hi = c.scale_max ?? P?.max ?? Math.max(highs.length ? Math.ceil(Math.max(...highs)) : lo + 2, lo + 2);
+      const hi = c.scale_max ?? P?.max ?? Math.max(Math.ceil(Math.max(...ends('mx'))), lo + 2);
       T = this._scale(lo, hi, tickStep(hi - lo || 1, hi >= 100 ? 3 : 6));
       stops = c.stops || (!isTemp ? P?.stops : unit === '°F' ? STOPS_C.map(([t, col]) => [t * 9 / 5 + 32, col]) : STOPS_C);
       suffix = !isTemp ? (unit ? ` ${unit}` : '') : unit === 'K' ? ' K' : '°'; // raw: esc() where it meets HTML
     }
-    const bandDiv = (S) => `<div class="band" style="left:${S.pos(S.band[0])}%;width:${S.pos(S.band[1]) - S.pos(S.band[0])}%"></div>`;
-    const wetness = (v, S) => (v === null ? '' : v < S.band[0] ? ' dry' : v > S.band[1] ? ' wet' : '');
+    const hums = rows.map((x) => x.h).filter(Boolean), H = hums.length ? this._humScale(values(hums), band, c.humidity_scale_min, c.humidity_scale_max) : null;
+    const inBar = (S, col, x, color) => (S.band ? `<div class="band" style="left:${S.pos(band[0])}%;width:${S.pos(band[1]) - S.pos(band[0])}%"></div>` : '')
+      + this._seg(S, col, x.mn, x.mx, color) + (x.now !== null ? `<div class="dot" style="left:${S.pos(x.now)}%"></div>` : '');
+    const wetness = (v) => (v === null ? '' : v < band[0] ? ' dry' : v > band[1] ? ' wet' : '');
     // presets: the reading takes the bar colour once it leaves neutral grey (a battery's range can be a sliver)
     const tint = (v) => { const t = P && v !== null ? colorAt(stops, v) : null; return t && t !== rgb('#898781') ? ` style="color:${t}"` : ''; };
 
-    const H = rows.some((x) => x.h)
-      ? this._humScale(rows.flatMap((x) => (x.h ? [x.h.mn, x.h.mx, x.h.now] : [])), band, c.humidity_scale_min, c.humidity_scale_max) : null;
-
-    const start = c.reading_position === 'start';
-    const strip = !!this._strips[this._mode]; // names pick their row only while the chart shows a strip
-    let html = rows.map(({ r, now, mn, mx, h, name }, i) => {
-      const active = strip && !!this._hass.states[r.activity_entity];
-      const say = T_('row', { name, now: now === null ? '–' : fmt(now, r.entity) + suffix, min: fmt(mn, r.entity), max: fmt(mx, r.entity) });
-      const bar = `<div class="bar">${T.ticks}${isHum ? bandDiv(T) : ''}${this._seg(T, stops, mn, mx, r.color)}${now !== null ? `<div class="dot" style="left:${T.pos(now)}%"></div>` : ''}</div>`;
-      let bars = bar, nowCell = now === null ? '–' : fmt(now, r.entity) + esc(suffix);
+    const start = c.reading_position === 'start', strip = !!this._strips[this._mode]; // names pick their row only while the chart shows a strip
+    let html = rows.map((x, i) => {
+      const { r, now, h, name } = x, id = r.entity, active = strip && !!states[r.activity_entity];
+      const mn = fmt(x.mn, id), mx = fmt(x.mx, id), reading = now === null ? '–' : fmt(now, id) + suffix, say = this._text('row', { name, now: reading, min: mn, max: mx });
+      let bars = `<div class="bar">${T.ticks}${inBar(T, stops, x, r.color)}</div>`, nowCell = esc(reading);
       // the name picks the row, so the reading is what opens the sensor from the keyboard
-      if (active) nowCell = `<span class="val" role="button" tabindex="0" data-focus="n:${esc(r.entity)}" aria-label="${esc(say)}">${nowCell}</span>`;
+      if (active) nowCell = `<span class="val" ${button(`n:${id}`, say)}>${nowCell}</span>`;
       if (H) {
         let hbar = '<div class="hbar none"></div>';
         if (h) {
-          const tip = `${T_('humidity')} ${fmtH(h.mn, r.hum)}–${fmtH(h.mx, r.hum)} %`;
-          hbar = `<div class="hbar" data-entity="${esc(r.hum)}" title="${tip}">`
-            + bandDiv(H)
-            + `${this._seg(H, H.stops, h.mn, h.mx)}${h.now !== null ? `<div class="dot" style="left:${H.pos(h.now)}%"></div>` : ''}</div>`;
-          nowCell = `<span>${nowCell}</span><span class="hnow${wetness(h.now, H)}" data-entity="${esc(r.hum)}" role="button" tabindex="0" data-focus="h:${esc(r.hum)}" aria-label="${T_('humidity')} ${fmtH(h.now, r.hum)} %">${h.now === null ? '–' : fmtH(h.now, r.hum) + ' %'}</span>`;
+          const word = this._text('humidity'), hnow = h.now === null ? '–' : `${fmtH(h.now, r.hum)} %`;
+          hbar = `<div class="hbar" data-entity="${esc(r.hum)}" title="${word} ${fmtH(h.mn, r.hum)}–${fmtH(h.mx, r.hum)} %">${inBar(H, H.stops, h)}</div>`;
+          nowCell = `<span>${nowCell}</span><span class="hnow${wetness(h.now)}" data-entity="${esc(r.hum)}" ${button(`h:${r.hum}`, `${word} ${fmtH(h.now, r.hum)} %`)}>${hnow}</span>`;
         }
-        bars = `<div class="bars">${bar}${hbar}</div>`;
+        bars = `<div class="bars">${bars}${hbar}</div>`;
       }
-      const nowDiv = `<div class="now${isHum ? wetness(now, T) : ''}"${tint(now)}>${nowCell}</div>`;
-      return `<div class="row${active && this._pick === i ? ' me' : ''}" data-entity="${esc(r.entity)}">`
+      const nowDiv = `<div class="now${isHum ? wetness(now) : ''}"${tint(now)}>${nowCell}</div>`;
+      return `<div class="row${active && this._pick === i ? ' me' : ''}" data-entity="${esc(id)}">`
         + this._label(r, name, active ? [say, ...this._totals(r).map((t) => t.text)].join(', ') : say, active ? i : null) + (start ? nowDiv : '')
-        + `<div class="mn">${fmt(mn, r.entity)}</div>${bars}`
-        + `<div class="mx">${fmt(mx, r.entity)}</div>${start ? '' : nowDiv}</div>`;
+        + `<div class="mn">${mn}</div>${bars}<div class="mx">${mx}</div>${start ? '' : nowDiv}</div>`;
     }).join('');
-    // one type per card: other-type sensors still render, with a hint (sensors without a device_class are fine)
-    const other = rows.filter((x) => x.s?.attributes.device_class && x.s.attributes.device_class !== this._kind);
-    if (other.length) {
-      html += `<div class="warn">${esc(T_('warn', { names: other.map((x) => x.name).join(', '), type: tx(lang, 'types', this._kind) ?? this._kind }))}</div>`;
-    }
-    const odd = rows.filter((x) => x.s?.attributes.unit_of_measurement && x.s.attributes.unit_of_measurement !== unit && !other.includes(x));
-    if (odd.length) html += `<div class="warn">${esc(T_('units', { names: odd.map((x) => x.name).join(', '), unit }))}</div>`;
-    if (!rows.length) html = `<div class="warn">${esc(T_('none'))}</div>`;
-    if (c.show_scale && rows.length) {
-      html += `<div class="axis">${T.labels(isHum || (!isTemp && unit === '%') ? ' %' : '', tickFmt)}</div>`;
-      if (H) html += `<div class="axis haxis">${H.labels(' %', tickFmt)}</div>`;
+    // one type and one unit per card: other sensors still render, with a hint (sensors without a device_class are fine)
+    const warn = (key, xs, vars) => { if (xs.length) html += `<div class="warn">${esc(this._text(key, { names: xs.map((x) => x.name).join(', '), ...vars }))}</div>`; };
+    const other = rows.filter((x) => ![undefined, '', this._kind].includes(x.s?.attributes.device_class));
+    warn('warn', other, { type: tx(this._hass.language, 'types', this._kind) ?? this._kind });
+    warn('units', rows.filter((x) => ![undefined, '', unit].includes(x.s?.attributes.unit_of_measurement) && !other.includes(x)), { unit });
+    if (!rows.length) html = `<div class="warn">${esc(this._text('none'))}</div>`;
+    else if (c.show_scale) {
+      const tick = (t) => formatNum(t, loc);
+      html += `<div class="axis">${T.labels(isHum || (!isTemp && unit === '%') ? ' %' : '', tick)}</div>${H ? `<div class="axis haxis">${H.labels(' %', tick)}</div>` : ''}`;
     }
     this._rowsEl.classList.toggle('hum', !!H);
     this._rowsEl.classList.toggle('start', start);
     this._rowsEl.classList.toggle('picked', strip && this._pick != null);
     this._modeEl.classList.toggle('on', !!(c.chartOn && H));
     this._modeEl.querySelector('[data-mode="temp"]').textContent = unit && unit !== '%' ? unit : '°C';
-    this._modeEl.setAttribute('aria-label', T_('chart'));
+    this._modeEl.setAttribute('aria-label', this._text('chart'));
     if (html !== this._html) {
       this._html = html;
       const focus = this.shadowRoot.activeElement?.dataset?.focus;
@@ -1154,33 +1008,24 @@ class TempRangeCard extends HTMLElement {
   // the label cell is the row's keyboard target: Tab reaches it, Enter or Space opens the sensor (aria-label = the whole row)
   // pick = the row's number when its name picks it for the activity strip
   _label(r, name, say, pick) {
-    const c = this._config;
-    const a11y = `role="button" tabindex="0" data-focus="r:${esc(r.entity)}" aria-label="${esc(say)}"${pick == null ? '' : ` data-pick="${pick}" aria-pressed="${this._pick === pick}"`}`;
-    if (c.row_label !== 'icon' && c.row_label !== 'both') {
-      return `<div class="name" ${a11y} title="${esc(name)}">${c.chartOn ? `<span class="sw" style="background:${esc(cssColor(r.color))}"></span>` : ''}${esc(name)}</div>`;
-    }
-    return `<div class="name ic" ${a11y} title="${esc(name)}"><ha-icon icon="${esc(this._icon(r))}" style="color:${esc(cssColor(r.color))}"></ha-icon>`
-      + `${c.row_label === 'both' ? `<span>${esc(name)}</span>` : ''}</div>`;
+    const { row_label: show, chartOn } = this._config, color = esc(cssColor(r.color)), icon = show === 'icon' || show === 'both';
+    const inside = icon ? `<ha-icon icon="${esc(this._icon(r))}" style="color:${color}"></ha-icon>${show === 'both' ? `<span>${esc(name)}</span>` : ''}`
+      : `${chartOn ? `<span class="sw" style="background:${color}"></span>` : ''}${esc(name)}`;
+    return `<div class="name${icon ? ' ic' : ''}" ${button(`r:${r.entity}`, say)}${pick == null ? '' : ` data-pick="${pick}" aria-pressed="${this._pick === pick}"`} title="${esc(name)}">${inside}</div>`;
   }
 
   // row icon, else the room's icon, else the sensor's, else one for the card's type
   _icon(r) {
-    if (r.icon) return r.icon;
-    const h = this._hass;
-    const e = h.entities?.[r.entity];
-    const area = e?.area_id || (e?.device_id && h.devices?.[e.device_id]?.area_id);
-    return (area && h.areas?.[area]?.icon) || e?.icon || h.states[r.entity]?.attributes.icon
-      || (this._kind === 'humidity' ? 'mdi:water-percent' : profile(this._kind)?.icon || (this._kind === 'temperature' ? 'mdi:thermometer' : 'mdi:gauge'));
+    return r.icon || areaOf(this._hass, r.entity)?.icon || this._hass.entities?.[r.entity]?.icon || this._hass.states[r.entity]?.attributes.icon
+      || profile(this._kind)?.icon || own({ humidity: 'mdi:water-percent', temperature: 'mdi:thermometer' }, this._kind) || 'mdi:gauge';
   }
 
   // humidity scale: 30–70 % (comfort band ± 10), widened to the data in steps of 10 (20 when wide)
   _humScale(vals, band, smin, smax) {
-    const hv = vals.filter((x) => x !== null);
-    const hlo = smin ?? Math.max(0, Math.min(band[0] - 10, Math.floor(Math.min(...hv, 100) / 10) * 10));
-    const hhi = smax ?? Math.min(100, Math.max(band[1] + 10, Math.ceil(Math.max(...hv, 0) / 10) * 10));
-    const hstep = hhi - hlo > 40 ? 20 : 10;
-    const hlo2 = smin ?? Math.floor(hlo / hstep) * hstep;
-    return { ...this._scale(hlo2, Math.max(hhi, hlo2 + 10), hstep), band, stops: humStops(band) };
+    const lo = smin ?? Math.max(0, Math.min(band[0] - 10, Math.floor(Math.min(...vals, 100) / 10) * 10));
+    const hi = smax ?? Math.min(100, Math.max(band[1] + 10, Math.ceil(Math.max(...vals, 0) / 10) * 10));
+    const step = hi - lo > 40 ? 20 : 10, from = smin ?? Math.floor(lo / step) * step;
+    return { ...this._scale(from, Math.max(hi, from + 10), step), band, stops: humStops(band) };
   }
 
   _scale(lo, hi, step) {
