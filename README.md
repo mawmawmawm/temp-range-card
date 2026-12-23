@@ -12,8 +12,10 @@ Every room's last 24 hours on one scale: a temperature chart, and per room a min
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="screenshot-dark.png">
-  <img alt="Temperature Range Card: °C / % chart switch, and per room swatch, name, 24 h min, temperature range bar, humidity range bar, 24 h max, current temperature and humidity" src="screenshot-light.png" width="580">
+  <img alt="Temperature Range Card with every part labelled: °C / % chart switch; under the chart the activity strip, a line per room with marks for heating, cooling, open or on and an own state, dots for times under 30 minutes; per room swatch, name, 24 h min, temperature range bar, humidity range bar, 24 h max, current temperature and humidity" src="screenshot-light.png" width="580">
 </picture>
+
+Demo data, invented. The [activity strip](#activity-strip) under the chart is optional and needs Home Assistant 2026.11 or newer.
 
 ## Features
 
@@ -166,11 +168,7 @@ A card of humidity sensors (first sensor with `device_class: humidity`, or `sens
 
 ### Activity strip
 
-A row with an `activity_entity` gets a line in its colour between the chart and the hours, with a mark for every time the entity was active. The mark's border is the row's colour, its filling says what happened: red heating, blue cooling, anything else the theme's text colour (light on dark, dark on light) or the row's `activity_color`. Rows without one stay as they are.
-
-<img alt="Card with every part labelled. Under the chart, the activity strip: a line per room with marks for heating (red), cooling (blue), open or on (white) and an own state (purple); dots are times under 30 minutes" src="screenshot-activity.png" width="580">
-
-Demo data, invented. Thermostats in the living room, dining room and kitchen, windows in the bedroom and kids' room, a tumble dryer with its own state and colour in the hall; the office has no activity, so no line.
+A row with an `activity_entity` gets a line in its colour between the chart and the hours, with a mark for every time the entity was active. The mark's border is the row's colour, its filling says what happened: red heating, blue cooling, anything else the theme's text colour (light on dark, dark on light) or the row's `activity_color`. Rows without one stay as they are. The labelled picture at the top shows a strip with thermostats (living room, dining room, kitchen), windows (bedroom, kids' room) and a tumble dryer with its own state and colour (hall).
 
 | mark | meaning |
 |---|---|
