@@ -6,7 +6,7 @@ There are three places to change the look, from simple to fiddly:
 
 1. **[The card's options](#options)**: bar colours (`stops`), row colours, icons, what is shown at all.
 2. **[A theme](#themes)**: background, border, shadow, font, for all cards of a view at once. No add-on needed.
-3. **[card-mod](#card-mod)**: CSS for this one card, for everything that has neither an option nor a theme variable.
+3. **[card-mod](#card-mod)**: CSS for this one card, for everything that has neither an option nor a theme variable. The [showcase](SHOWCASE.md) has 20 more of these that rebuild the whole card.
 
 ## Options
 
@@ -346,7 +346,7 @@ pastel:
 | selector | part |
 |---|---|
 | `ha-card` | the whole card; all theme variables above can be set here for this card only |
-| `.header` | title and icon |
+| `.header`, `.header ha-icon` | title, its icon |
 | `.mode` | the °C / % switch: in the header, or in the chart without a title |
 | `.chart` | around the chart |
 | `.rows` | the grid of rows: `font-size`, `row-gap` |

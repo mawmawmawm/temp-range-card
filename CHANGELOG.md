@@ -23,6 +23,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 
 ### Docs
 - README rewritten. Every example has its code and a picture taken from that code (`demo/readme.js`).
+- New: [SHOWCASE.md](SHOWCASE.md) with 20 looks that rebuild the card with card-mod: aquarium, cockpit, skyline, mixing desk, synthwave and more. They use only the parts listed in STYLES.md, a test checks that.
 - New: [STYLES.md](STYLES.md) with 20 looks (colours, themes, card-mod) and the class names for card-mod. They are not renamed from now on.
 
 ### Editor

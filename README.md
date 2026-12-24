@@ -80,6 +80,35 @@ The sensors need `state_class: measurement`; without it Home Assistant keeps no 
 
 You don't have to write YAML. The card picker creates a card with one temperature sensor per room, and the visual editor covers everything below that isn't marked *YAML only*. It wants sensors as `- entity: sensor.x`; the short form `- sensor.x` works in YAML only.
 
+---
+
+> [!CAUTION]
+> 🚨 **Style police. This README has been pulled over.** 👮
+>
+> So far everything here is tasteful: thin lines, calm colours, fits any dashboard. That is what we would like to talk to you about. The following items were seized in this repository: 🐠 one aquarium, 📻 one radio from 1974, 🕯️ four candles left unattended, and 🟡 a yellow individual eating dots in a residential area.
+
+<p align="center">
+<a href="SHOWCASE.md#aquarium"><img src="images/show-aquarium.png" width="10.6%" alt="Aquarium"></a>
+<a href="SHOWCASE.md#cockpit"><img src="images/show-dials.png" width="25.1%" alt="Cockpit"></a>
+<a href="SHOWCASE.md#synthwave"><img src="images/show-synthwave.png" width="9.8%" alt="Synthwave"></a>
+<a href="SHOWCASE.md#mixing-desk"><img src="images/show-mixing-desk.png" width="15.5%" alt="Mixing desk"></a>
+<a href="SHOWCASE.md#nixie-tubes"><img src="images/show-nixie.png" width="23.2%" alt="Nixie tubes"></a>
+<a href="SHOWCASE.md#comic"><img src="images/show-comic.png" width="9.8%" alt="Comic"></a>
+<br>
+<a href="SHOWCASE.md#skyline"><img src="images/show-skyline.png" width="16.3%" alt="Skyline"></a>
+<a href="SHOWCASE.md#toy-bricks"><img src="images/show-toy-bricks.png" width="13.8%" alt="Toy bricks"></a>
+<a href="SHOWCASE.md#tuner"><img src="images/show-tuner.png" width="18.9%" alt="Tuner"></a>
+<a href="SHOWCASE.md#arcade"><img src="images/show-arcade.png" width="15.5%" alt="Arcade"></a>
+<a href="SHOWCASE.md#candles"><img src="images/show-candles.png" width="16.3%" alt="Candles"></a>
+<a href="SHOWCASE.md#receipt"><img src="images/show-receipt.png" width="13.1%" alt="Receipt"></a>
+</p>
+
+All of them are the same card, dressed up with [card-mod](https://github.com/thomasloven/lovelace-card-mod). Click one for its code, or see all 20 in [SHOWCASE.md](SHOWCASE.md). [STYLES.md](STYLES.md) has 20 more for people with neighbours: some need only options or a theme, the others card-mod, Windows XP included.
+
+🚓 You are free to go. The tasteful part continues below.
+
+---
+
 ## Examples
 
 ### Heating and open windows
@@ -676,17 +705,6 @@ chart:
   max_y_axis: 24
   height: 248
 ```
-
-### Other looks
-
-<p align="center">
-<a href="STYLES.md#glass"><img src="images/style-glass.png" width="196" alt="Glass: half transparent card on a coloured background"></a>
-<a href="STYLES.md#terrarium"><img src="images/style-terrarium.png" width="196" alt="Terrarium: three zones and the heat lamp"></a>
-<a href="STYLES.md#glow"><img src="images/style-glow.png" width="196" alt="Glow: bars and curves that glow on dark blue"></a>
-<a href="STYLES.md#windows-xp"><img src="images/style-xp.png" width="196" alt="Windows XP: blue title bar and bars made of coloured blocks"></a>
-</p>
-
-[STYLES.md](STYLES.md) has 20 of them with their code: other colours, themes, freezers and a hot water tank, and [card-mod](STYLES.md#card-mod) recipes for everything the options do not cover, up to Windows XP.
 
 ## Options
 

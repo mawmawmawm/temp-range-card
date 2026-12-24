@@ -5,7 +5,7 @@ w.loadCardHelpers = async () => ({ createCardElement: () => w.document.createEle
 w.eval(fs.readFileSync(process.argv[2], 'utf8'));
 const s = (id, state, device_class, unit_of_measurement) => [id, { entity_id: id, state, attributes: { device_class, unit_of_measurement, state_class: 'measurement' } }];
 const states = Object.fromEntries([s('sensor.a', '21', 'temperature', '°C'), s('sensor.h', '50', 'humidity', '%')]);
-const config = { title: 'T', entities: [{ entity: 'sensor.a', humidity_entity: 'sensor.h' }] };
+const config = { title: 'T', icon: 'mdi:sofa', entities: [{ entity: 'sensor.a', humidity_entity: 'sensor.h' }] };
 (async () => {
   const card = w.document.createElement('temp-range-card'), root = card.shadowRoot; w.document.body.appendChild(card);
   card.setConfig(config); card.hass = { states, callWS: async () => ({ min: 19, max: 23 }) };
