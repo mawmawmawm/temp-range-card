@@ -722,7 +722,7 @@ Only `entities` or `include` is required. The visual editor has the same groups.
 | `color` | built-in palette | chart line, swatch and icon colour |
 | `humidity_entity` | humidity sensor on the same device | pick another one, e.g. a better sensor in the room |
 | `humidity` | `true` | `false`: no humidity for this row |
-| `min_entity`, `max_entity` | – | take min and max from these sensors instead of the statistics |
+| `min_entity`, `max_entity` | – | take min and max from these sensors instead of the statistics; one of the two is enough |
 | `activity_entity` | – | thermostat, window, door, switch, …: shows in the chart when it was active, see [Activity strip](#activity-strip) |
 | `activity_state` | heating, cooling, open, on | the state that counts as active, for entities with other states, e.g. `running` |
 | `activity_color` | text colour | colour of the activity; heating stays red, cooling blue |
@@ -877,7 +877,7 @@ my-theme:
 
 ## Troubleshooting
 
-- **Min and max show `–`.** The sensor has no statistics. If its `state_class` is missing, the card says so under the rows: give it `state_class: measurement`, or set `min_entity`/`max_entity`. New sensors need a few minutes for their first 5-minute statistics.
+- **Min and max show `–`.** The sensor has no statistics. If its `state_class` is missing, the card says so under the rows: give it `state_class: measurement`, or set `min_entity`/`max_entity`. New sensors need a few minutes for their first 5-minute statistics. When the recorder takes longer than 10 seconds to answer, the row starts with `–` and fills in as soon as the answer is there.
 - **"Custom element doesn't exist: temp-range-card".** The browser still has the old resource list: reload, or reset the frontend cache in the Companion app.
 - **Values differ by 0.1 from a Statistics helper.** The card reads 5-minute statistics and rounds to `decimals`; helpers round when they store.
 - **No humidity bar.** The humidity sensor is not on the temperature sensor's device: set `humidity_entity`. It also needs `state_class: measurement`.

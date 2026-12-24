@@ -19,6 +19,9 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - `scale_max` below all readings (e.g. 25 on a day that never got below 26) turned the scale around and left it without labels. The scale now ends at `scale_max` and the bars sit at its edge. `scale_min` above `scale_max` is ignored, like other unusable numbers.
 - Bar colours sit exactly at their `stops`. Until now the bar was coloured from five samples, so a colour between two samples was missing and hard edges were washed out.
 - [card-mod](https://github.com/thomasloven/lovelace-card-mod) styles no longer disappear when the card gets a new config, e.g. with every change in the visual editor.
+- Rows no longer wait for every min and max. A sensor whose statistics take longer than 10 seconds shows `–` until they arrive; until now one missing answer kept all rows hidden and stopped every later refresh. A missing history answer no longer stops the activity lines for good either.
+- A short peak stays in min and max. The statistics have it only minutes later, and until then max fell back with the next reading: 25.0, then 24.0.
+- `min_entity` without `max_entity` (or the other way round) works; the other value comes from the statistics. Until now a single one was ignored.
 - A negative `name_width` broke the rows' layout; it now counts as not set.
 
 ### Docs

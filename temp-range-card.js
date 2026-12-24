@@ -14,6 +14,9 @@ const PROFILES = {
 };
 const REFRESH_MS = 300000;
 const RETRY_MS = 30000; // after a failed statistics request
+const ANSWER_MS = 10000; // the card goes on without an answer that takes longer; it is still used when it comes
+const LOST_MS = 900000; // … and until then the same question is not asked again
+const PERIOD_MS = 300000; // Home Assistant's short-term statistics: a reading is in them once its five minutes are over
 const CHART_DEFAULTS = { chart_type: 'line', period: '5minute', stat_types: ['mean'], hide_legend: true };
 
 // Activity strip: an optional on/off entity per row (activity_entity), drawn as a line between the chart and its hours.
@@ -445,6 +448,7 @@ class TempRangeCard extends HTMLElement {
     if (this._config.decimals != null) this._config.decimals = Math.min(20, Math.max(0, Math.trunc(this._config.decimals)));
     this._config.chartOn = config.chart !== false && config.show_chart !== false;
     this._stats = {};
+    this._live = {}; // per sensor: lowest and highest reading of the last few periods
     this._fails = 0; // statistics requests in a row
     this._resolvedFor = null;
     this._modeKey = `temp-range-card:mode:${config.title || ''}:${this._explicit.map((r) => r.entity).join(',')}${inc != null ? `:${JSON.stringify(inc)}` : ''}`;
@@ -547,6 +551,7 @@ class TempRangeCard extends HTMLElement {
   // Rows changed which sensors they read (config or humidity lookup): start data and charts afresh.
   _resetData() {
     this._token += 1;
+    this._open = {}; // requests without an answer yet: when they were sent
     this._ids = this._rows.flatMap((r) => [r.entity, r.min_entity, r.max_entity, r.hum]).filter(Boolean);
     this._needsStats = this._rows.some((r) => !(r.min_entity && r.max_entity) || r.hum);
     this._fetchedAt = 0;
@@ -685,7 +690,24 @@ class TempRangeCard extends HTMLElement {
     if (this._config.chartOn && drawsStrip(this._hass) && Date.now() - this._activityAt > REFRESH_MS) this._fetchActivity();
     const seen = this._ids.map((id) => this._hass.states[id]), old = this._seen;
     this._seen = seen;
+    seen.forEach((s, i) => { if (s !== old?.[i]) this._note(this._ids[i], num(s)); });
     if (!old || seen.some((s, i) => s !== old[i])) this._render();
+  }
+
+  // One request per key at a time. use gets the answer, also a late one; the promise gives null for a failed request and
+  // undefined when there is no answer yet, so that one slow sensor does not hold up the rest.
+  _ask(key, msg, use) {
+    const open = this._open, token = this._token, at = Date.now();
+    if (at - open[key] < LOST_MS) return undefined;
+    open[key] = at;
+    let timer;
+    const answer = this._hass.callWS(msg).catch(() => null).then((res) => {
+      clearTimeout(timer);
+      if (open[key] === at) delete open[key];
+      if (res && token === this._token) use(res, at);
+      return res || null;
+    });
+    return Promise.race([answer, new Promise((go) => { timer = setTimeout(go, ANSWER_MS); })]);
   }
 
   async _fetch() {
@@ -697,14 +719,17 @@ class TempRangeCard extends HTMLElement {
       const ids = [...new Set([...this._rows.filter((r) => !(r.min_entity && r.max_entity)).map((r) => r.entity), ...this._rows.map((r) => r.hum)])].filter((id) => this._hass.states[id]);
       const res = await Promise.all(ids.map((id) => {
         const unit = this._hass.states[id].attributes.unit_of_measurement;
-        return this._hass.callWS({
+        return this._ask(id, {
           type: 'recorder/statistic_during_period', statistic_id: id, types: ['min', 'max'], rolling_window: { duration: { hours: this._hours() } },
           ...(['°C', '°F', 'K'].includes(unit) ? { units: { temperature: unit } } : {}),
-        }).catch(() => null);
+        }, (stats, asked) => {
+          this._stats[id] = stats;
+          this._live[id] = this._live[id]?.filter((x) => (x.period + 1) * PERIOD_MS + 60000 > asked); // the rest is in the statistics now
+          if (!this._fetching) this._render(); // a late one
+        });
       }));
       if (token !== this._token) return;
-      ids.forEach((id, i) => { if (res[i] || !(id in this._stats)) this._stats[id] = res[i]; });
-      this._fails = res.some((x) => !x) ? this._fails + 1 : 0;
+      this._fails = res.includes(null) ? this._fails + 1 : 0;
       if (this._fails) this._fetchedAt = Date.now() - REFRESH_MS + Math.min(REFRESH_MS, RETRY_MS * 2 ** (this._fails - 1));
       this._rowsEl.classList.remove('loading');
       this._render();
@@ -718,16 +743,19 @@ class TempRangeCard extends HTMLElement {
   async _fetchActivity() {
     this._activityAt = Date.now();
     const ids = [...new Set(this._rows.map((r) => r.activity_entity).filter((id) => id && this._hass.states[id]))];
-    if (!ids.length || this._asking === this._token) return; // one at a time
-    const token = this._asking = this._token, now = Date.now(), start = now - Math.min(ACTIVITY_HOURS, this._hours() + 1) * 3600000; // the chart starts an hour early
+    if (!ids.length) return;
+    const token = this._token, now = Date.now(), start = now - Math.min(ACTIVITY_HOURS, this._hours() + 1) * 3600000; // the chart starts an hour early
     const from = ids.every((id) => this._activityIds.includes(id)) ? Math.max(start, this._activityTo - ACTIVITY_OVERLAP) : start;
-    const res = await this._hass.callWS({
+    const res = await this._ask('history', {
       type: 'history/history_during_period', entity_ids: ids, minimal_response: true, no_attributes: !ids.some(isClimate),
       start_time: new Date(from).toISOString(), end_time: new Date(now).toISOString(),
-    }).catch(() => null);
-    if (token !== this._token) return;
-    this._asking = null;
-    if (!res) { this._activityAt = now - REFRESH_MS + RETRY_MS; return; }
+    }, (log) => this._keepActivity(log, ids, from, start, now));
+    if (res === null && token === this._token) this._activityAt = now - REFRESH_MS + RETRY_MS;
+  }
+
+  // the answer to a request at `now` for everything since `from`; start = where the window begins
+  _keepActivity(res, ids, from, start, now) {
+    this._activityAt = now; // after a late answer the next request is due sooner: it brings what happened since
     this._activityTo = now;
     this._activityIds = ids;
     for (const id of ids) {
@@ -970,17 +998,28 @@ class TempRangeCard extends HTMLElement {
     return { unit, other: only(other), odd: only(odd), foreign: only(odd.filter((x) => x.type !== this._kind)) };
   }
 
-  // live value plus the statistics' min/max, widened by the live value
+  // The statistics get a reading only minutes later. Until then it counts from here, or a peak would be gone with the next reading.
+  _note(id, v) {
+    if (v === null) return;
+    const period = Math.floor(Date.now() / PERIOD_MS), log = (this._live[id] ||= []);
+    if (log.at(-1)?.period !== period) log.push({ period, min: v, max: v });
+    const last = log.at(-1);
+    last.min = Math.min(last.min, v);
+    last.max = Math.max(last.max, v);
+    if (log.length > 12) log.shift(); // no statistics for an hour
+  }
+
+  // live value plus the statistics' min/max, widened by the live value and the readings the statistics do not have yet
   _range(id) {
-    const now = num(this._hass.states[id]), { min, max } = this._stats[id] || {};
-    const widen = (f, v) => (!Number.isFinite(v) ? null : now === null ? v : f(v, now));
-    return { now, mn: widen(Math.min, min), mx: widen(Math.max, max) };
+    const now = num(this._hass.states[id]), { min, max } = this._stats[id] || {}, live = this._live[id] || [];
+    const widen = (f, v, k) => (Number.isFinite(v) ? f(v, now ?? v, ...live.map((x) => x[k])) : null);
+    return { now, mn: widen(Math.min, min, 'min'), mx: widen(Math.max, max, 'max') };
   }
 
   _render() {
     const c = this._config, states = this._hass.states, ents = this._hass.entities || {};
     const rows = this._rows.map((r) => {
-      const s = states[r.entity], own = r.min_entity && r.max_entity ? { mn: num(states[r.min_entity]), mx: num(states[r.max_entity]) } : {};
+      const s = states[r.entity], own = { ...(r.min_entity ? { mn: num(states[r.min_entity]) } : {}), ...(r.max_entity ? { mx: num(states[r.max_entity]) } : {}) };
       return { r, s, ...this._range(r.entity), ...own, h: r.hum ? this._range(r.hum) : null, name: r.name || s?.attributes.friendly_name || r.entity, unit: s?.attributes.unit_of_measurement };
     });
     const { unit, other, odd } = this._misfits(), scaled = rows.filter((x) => !odd.includes(x.r));

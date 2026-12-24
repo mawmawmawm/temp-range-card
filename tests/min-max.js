@@ -1,0 +1,91 @@
+// Min and max (and the activity) when things go wrong or lag behind: a request without an answer, an answer that comes late, a peak the
+// statistics do not have yet, and a row with only one of min_entity and max_entity.
+const { JSDOM } = require('jsdom');
+const src = require('fs').readFileSync(process.argv[2], 'utf8');
+const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
+w.loadCardHelpers = async () => ({ createCardElement: () => w.document.createElement('div') });
+const timeout = w.setTimeout.bind(w); // the card's 10 s are 40 ms here
+w.setTimeout = (f, ms) => timeout(f, ms === 10000 ? 40 : ms);
+let clock = Date.UTC(2026, 0, 1, 12, 1);
+w.Date.now = () => clock;
+w.eval(src);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const MIN = 60000;
+const s = (id, v, more) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], device_class: 'temperature', state_class: 'measurement', unit_of_measurement: '°C', ...more } });
+let asked = [], answers = {};
+const hass = (a, b = 21) => ({
+  states: { 'sensor.a': s('sensor.a', a), 'sensor.b': s('sensor.b', b), 'sensor.low': s('sensor.low', 11), 'sensor.high': s('sensor.high', 29), 'sensor.bare': s('sensor.bare', 20, { state_class: undefined }) },
+  callWS: (m) => { asked.push(m.statistic_id); return (answers[m.statistic_id] || (async () => ({ min: 18, max: 22 })))(); },
+});
+const mount = async (config, h) => {
+  asked = [];
+  const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
+  card.setConfig({ show_chart: false, ...config }); card.hass = h; await sleep(10);
+  return card;
+};
+const text = (c, k) => [...c.shadowRoot.querySelectorAll(`.${k}`)].map((x) => x.textContent).join(' ');
+const shown = (c) => (c.shadowRoot.querySelector('.rows.loading') ? 'rows hidden' : `min ${text(c, 'mn')} | max ${text(c, 'mx')}`);
+const set = async (c, h) => { c.hass = h; await sleep(10); };
+
+(async () => {
+  // one of two sensors gets no answer
+  const waiting = [];
+  answers = { 'sensor.b': () => new Promise((yes, no) => waiting.push({ yes, no })) };
+  let c = await mount({ entities: ['sensor.a', 'sensor.b'] }, hass(20));
+  console.log('at once                 |', shown(c));
+  await sleep(60);
+  console.log('after 10 s              |', shown(c), '| now', text(c, 'now'));
+  asked = []; clock += 6 * MIN; await set(c, hass(20));
+  console.log('6 min later, asked      |', asked.join(', '));
+  waiting[0].yes({ min: 15, max: 25 }); await sleep(10);
+  console.log('the late answer         |', shown(c));
+  await sleep(40); asked = []; clock += 6 * MIN; await set(c, hass(20));
+  console.log('6 min later, asked      |', asked.join(', '));
+  await sleep(60); asked = []; clock += 16 * MIN; await set(c, hass(20));
+  console.log('lost for 16 min, asked  |', asked.join(', '), '|', shown(c));
+  await sleep(60); c.remove();
+
+  // the answer to a config that is gone
+  waiting.length = 0;
+  c = await mount({ entities: ['sensor.b'] }, hass(20));
+  answers = {}; c.setConfig({ show_chart: false, entities: ['sensor.b', 'sensor.a'] }); await sleep(60);
+  waiting[0].yes({ min: 1, max: 99 }); await sleep(10);
+  console.log('answer to an old config |', shown(c)); c.remove();
+
+  // a peak between two statistics
+  clock = Date.UTC(2026, 0, 1, 12, 1);
+  c = await mount({ entities: ['sensor.a'] }, hass(20)); const at = [];
+  const step = async (label, minutes, v) => { clock += minutes * MIN; await set(c, hass(v)); at.push(`${label} ${text(c, 'mn')}-${text(c, 'mx')}`); };
+  await step('start', 0, 20); await step('25.0', 1, 25); await step('then 24.0', 1, 24); await step('16.0', 0, 16); await step('then 20.0', 0, 20);
+  await step('12:05, not in the statistics yet', 2, 20.1);
+  answers = { 'sensor.a': async () => ({ min: 16, max: 25 }) }; await step('12:11, in them', 6, 20.2);
+  answers = { 'sensor.a': async () => ({ min: 17, max: 23 }) }; await step('12:17, out of the window', 6, 20.3);
+  console.log(`peak                    | ${at.join(' | ')}`);
+  answers = { 'sensor.a': async () => { throw new Error('down'); } };
+  for (let i = 0; i < 100; i += 1) { clock += 6 * MIN; await set(c, hass(20 + (i % 2) / 10)); c._fetching = false; }
+  console.log('10 h without statistics | periods kept', c._live['sensor.a'].length); c.remove(); answers = {};
+
+  // the activity's history, answered after 7 min: used, and the time since then is asked for right away
+  const log = [], since = (m) => (clock - Date.parse(m.start_time)) / MIN; let late;
+  const door = (state) => ({ ...hass(20), config: { version: '2026.12.0' }, states: { ...hass(20).states, 'binary_sensor.door': { entity_id: 'binary_sensor.door', state, last_updated: new Date(clock).toISOString(), attributes: {} } },
+    callWS: (m) => (m.type.startsWith('history') ? (log.push(Math.round(since(m))), new Promise((r) => { late = r; })) : Promise.resolve({ min: 18, max: 22 })) });
+  const start = clock / 1000 - 3600;
+  c = await mount({ show_chart: true, hours: 24, entities: [{ entity: 'sensor.a', activity_entity: 'binary_sensor.door' }] }, door('off'));
+  await sleep(60); clock += 7 * MIN; await set(c, door('off')); const open = log.length;
+  late({ 'binary_sensor.door': [{ s: 'on', lu: start }, { s: 'off', lu: start + 600 }] }); await sleep(10);
+  const known = c._activity['binary_sensor.door'].map(([, state]) => state).join(' '); clock += 1000; await set(c, door('off'));
+  console.log('late history            | open', open, '| then known:', known, '| asked again, minutes back:', log.slice(1).join(' ')); c.remove();
+
+  // one sensor of its own is enough
+  for (const [label, row] of [['only min_entity', { min_entity: 'sensor.low' }], ['only max_entity', { max_entity: 'sensor.high' }], ['both', { min_entity: 'sensor.low', max_entity: 'sensor.high' }]]) {
+    c = await mount({ entities: [{ entity: 'sensor.a', ...row }] }, hass(20));
+    console.log(label.padEnd(23), '|', shown(c), '| asked', asked.length); c.remove();
+  }
+  answers = { 'sensor.bare': async () => ({ min: null, max: null }) };
+  c = await mount({ entities: [{ entity: 'sensor.bare', min_entity: 'sensor.low' }] }, hass(20));
+  await set(c, hass(20)); console.log('min_entity, no statistics |', shown(c), '| hint', text(c, 'warn') || 'none'); c.remove();
+
+  console.log('expect: rows after 10 s with – for sensor.b; an open request is not repeated, a late answer still shown, lost after 15 min;'
+    + ' old config ignored; 25 and 16 stay until the statistics have them, then the statistics decide; at most 12 periods; late history used and continued from 1 min before it was asked; own sensor plus statistics');
+  process.exit(0);
+})();
