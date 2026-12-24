@@ -677,6 +677,17 @@ chart:
   height: 248
 ```
 
+### Other looks
+
+<p align="center">
+<a href="STYLES.md#glass"><img src="images/style-glass.png" width="196" alt="Glass: half transparent card on a coloured background"></a>
+<a href="STYLES.md#terrarium"><img src="images/style-terrarium.png" width="196" alt="Terrarium: three zones and the heat lamp"></a>
+<a href="STYLES.md#glow"><img src="images/style-glow.png" width="196" alt="Glow: bars and curves that glow on dark blue"></a>
+<a href="STYLES.md#windows-xp"><img src="images/style-xp.png" width="196" alt="Windows XP: blue title bar and bars made of coloured blocks"></a>
+</p>
+
+[STYLES.md](STYLES.md) has 20 of them with their code: other colours, themes, freezers and a hot water tank, and [card-mod](STYLES.md#card-mod) recipes for everything the options do not cover, up to Windows XP.
+
 ## Options
 
 Only `entities` or `include` is required. The visual editor has the same groups. Options are never renamed or removed; `tests/compat.js` runs configs from every earlier version to keep me honest.
@@ -813,7 +824,7 @@ Colours follow your theme (`primary-color`, `divider-color`, `secondary-backgrou
 | `trc-dot-color` | `#fff` | the dot for the current reading |
 | `trc-dot-ring-color` | `rgba(0, 0, 0, 0.45)` | the ring around that dot |
 
-Bar colours come from `stops`. The [comfort band card](#humidity) again, with all four changed:
+Whole themes are in [STYLES.md](STYLES.md#themes). Bar colours come from `stops`. The [comfort band card](#humidity) again, with all four changed:
 
 <img align="right" width="372" alt="The comfort band card with green and orange humidity readings and dark dots" src="images/theme.png">
 

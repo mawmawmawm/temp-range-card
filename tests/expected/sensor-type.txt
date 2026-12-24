@@ -3,7 +3,7 @@ auto from device_class:
   keller_humidity | 52 61 | now 58 % (now) | band true | hbar false
   wohn_humidity | 33 41 | now 35 % (now dry) | band true | hbar false
   axis: 20 40 60 80 100 % | switch: false | warn: -
-  seg: linear-gradient(to right, rgb(137,135,129), rgb(101,135,174), rgb(49,124,214), rgb(31,96,177), rgb(28,92,171))
+  seg: linear-gradient(to right, rgb(137,135,129), rgb(137,135,129) 13.2%, rgb(57,135,229) 39.5%, rgb(28,92,171) 78.9%, rgb(28,
   ws units: null null null
   chart: {"min":30,"max":70,"fit":true,"entities":["sensor.bad_humidity","sensor.keller_humidity","sensor.wohn_humidity"]}
 no device_class, no sensor_type: 47.0 % (expect temperature look, its own unit: 47.0 %)
@@ -13,7 +13,7 @@ sensor_type humidity, own scale/decimals/band:
   band: left:45%;width:10.000000000000007%
 scale_min/max as fallback: 20 40 60 80 %
 icon fallback: mdi:water-percent (expect mdi:water-percent)
-own stops: linear-gradient(to right, rgb(112,112,112), rgb(116,116,116), rgb(120,120,120), 
+own stops: linear-gradient(to right, rgb(112,112,112), rgb(128,128,128))
 sensor_type temperature wins: 72.0 % | warn: bad_humidity: not a temperature sensor. One sensor type per card (sensor_type).
 mixed (temperature first):
   wohn_temperature | 19.0 22.0 | now 21.0° (now) | band false | hbar false

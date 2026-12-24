@@ -10,7 +10,7 @@ header: Indoor°C% | escaped: true
 more-info: {"entityId":"sensor.a"}
 stub: {"entities":[{"entity":"sensor.t"}]}
 F row: f62.075.070.5° units: {"temperature":"°F"} chart: false
-F grad: linear-gradient(to right, rgb(54,130,223), rgb(116,135,155), rgb(137,135,129), rgb(187,118
+F grad: linear-gradient(to right, rgb(54,130,223), rgb(57,135,229) 4.6%, rgb(137,135,129) 32.3%, r
 chart:false -> swatches: 0 (expect 0) | chart on -> swatches: 4 (expect 4)
 show_chart:false -> chart: false swatches: 0 (expect false 0)
 F axis: 60 65 70 75 80

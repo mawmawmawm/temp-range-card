@@ -10,5 +10,6 @@ const same = ['area_id', 'device_id', 'climate', 'cover', 'valve', 'binary_senso
 const options = [...new Set([...keys, ...editor])].filter((k) => !same.includes(k) && !/^pm/.test(k));
 console.log('options found:', options.length);
 console.log('without a picture:', options.filter((k) => !new RegExp(`(^|[\\s{,-])${k}:`, 'm').test(shown)).join(', ') || 'none');
-const files = [...md.matchAll(/<!-- picture: (\S+)/g)].map((m) => m[1]), dir = fs.readdirSync(path.join(root, 'images'));
-console.log('pictures not taken:', files.filter((f) => !dir.includes(f)).join(', ') || 'none', '| not in the README:', dir.filter((f) => f.endsWith('.png') && !md.includes(`images/${f}`)).join(', ') || 'none');
+const all = md + fs.readFileSync(path.join(root, 'STYLES.md'), 'utf8');
+const files = [...all.matchAll(/<!-- picture: (\S+)/g)].map((m) => m[1]), dir = fs.readdirSync(path.join(root, 'images'));
+console.log('pictures not taken:', files.filter((f) => !dir.includes(f)).join(', ') || 'none', '| not in README or STYLES:', dir.filter((f) => f.endsWith('.png') && !all.includes(`images/${f}`)).join(', ') || 'none');

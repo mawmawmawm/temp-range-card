@@ -1,0 +1,3 @@
+after a new config: New | same card-mod element: true | elements: style, ha-card, card-mod
+parts in STYLES.md: ha-card .header .chart .rows .name .mn .mx .now .bar .hbar .seg .dot .tick .hnow .axis .total
+not in the card: none

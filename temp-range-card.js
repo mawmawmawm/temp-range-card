@@ -491,9 +491,11 @@ class TempRangeCard extends HTMLElement {
     const c = this._config, root = this.shadowRoot;
     const mode = `<div class="mode" role="group" aria-label="${esc(this._text('chart'))}"><button data-mode="temp" aria-pressed="true">°C</button><button data-mode="hum" aria-pressed="false">%</button></div>`;
     const header = c.title ? `<div class="header">${c.icon ? `<ha-icon icon="${esc(c.icon)}"></ha-icon>` : ''}${esc(c.title)}${mode}</div>` : '';
+    const mods = [...root.children].filter((el) => el.localName === 'card-mod'); // card-mod's own element: it is added once, a new config keeps it
     root.innerHTML = `<style>${STYLE}</style><ha-card class="${c.frame === false ? 'frameless' : ''}">${header}`
       + `<div class="chartbox"><div class="chart"></div>${header ? '' : mode}<div class="hit" aria-hidden="true"></div><div class="total" aria-hidden="true"></div></div>`
       + `<div class="rows" style="--trc-name-width:${c.name_width}px"></div></ha-card>`;
+    root.append(...mods);
     // hit = over the activity lines (the row's name does the same from the keyboard); total = the picked row's (screen readers get it with the name)
     for (const k of ['chart', 'rows', 'mode', 'total', 'hit']) this[`_${k}El`] = root.querySelector(`.${k}`);
     this._hitEl.addEventListener('click', (ev) => this._tapStrip(ev.clientY - this._hitEl.getBoundingClientRect().top));
@@ -1094,12 +1096,13 @@ class TempRangeCard extends HTMLElement {
     };
   }
 
-  // min–max segment, coloured by the stops along its length; without stops (types without a profile) the row colour
+  // min–max segment, coloured by the stops it covers; without stops (types without a profile) the row colour
   _seg(S, stops, mn, mx, color) {
     if (mn === null || mx === null) return '';
     let l = S.pos(mn), rr = S.pos(mx);
     if (rr - l < 2) { const m = (l + rr) / 2; l = m - 1; rr = m + 1; }
-    const bg = stops ? `linear-gradient(to right, ${[0, 0.25, 0.5, 0.75, 1].map((f) => colorAt(stops, mn + (mx - mn) * f)).join(', ')})`
+    const inside = stops && mx > mn ? stops.filter(([at]) => at >= mn && at <= mx).map(([at, col]) => `${rgb(col)} ${+(((at - mn) / (mx - mn)) * 100).toFixed(1)}%`) : [];
+    const bg = stops ? `linear-gradient(to right, ${[colorAt(stops, mn), ...inside, colorAt(stops, mx)].join(', ')})`
       : HEX.test(color) ? rgb(color) : 'var(--primary-color)';
     return `<div class="seg" style="left:${l}%;width:${rr - l}%;background:${bg}"></div>`;
   }

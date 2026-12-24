@@ -17,10 +17,13 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - Rows in another unit than the rest (°F next to °C, % next to °C) show their numbers in their own unit, without a bar, and get a hint under the rows. Until now they were drawn on the shared scale, which squeezed the other bars, and a humidity of 72 % read `72.0°`. A row of another type and unit has no curve in the chart either; °F next to °C keeps its curve, Home Assistant converts it.
 - With `sensor_type` set to a type the sensor does not have (or a sensor without a type), readings show the sensor's own unit: `72.0 %` instead of `72.0°` in a temperature card.
 - `scale_max` below all readings (e.g. 25 on a day that never got below 26) turned the scale around and left it without labels. The scale now ends at `scale_max` and the bars sit at its edge. `scale_min` above `scale_max` is ignored, like other unusable numbers.
+- Bar colours sit exactly at their `stops`. Until now the bar was coloured from five samples, so a colour between two samples was missing and hard edges were washed out.
+- [card-mod](https://github.com/thomasloven/lovelace-card-mod) styles no longer disappear when the card gets a new config, e.g. with every change in the visual editor.
 - A negative `name_width` broke the rows' layout; it now counts as not set.
 
 ### Docs
 - README rewritten. Every example has its code and a picture taken from that code (`demo/readme.js`).
+- New: [STYLES.md](STYLES.md) with 20 looks (colours, themes, card-mod) and the class names for card-mod. They are not renamed from now on.
 
 ### Editor
 - New fields: Activity, Active state and Activity colour (per sensor), Activity dot up to (under Chart).
