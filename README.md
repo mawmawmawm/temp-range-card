@@ -777,7 +777,7 @@ A chart with a set `chart.height` grows by its lines (11 px each, plus 6 px), so
 
 `activity_state` takes one state or several (`washing, rinsing` or a YAML list), written as Home Assistant stores them (Developer tools → States), e.g. `cleaning` for a vacuum. It replaces the table above for that row: `drying` on a `climate` entity shows only the drying times.
 
-Tap a line or the row's name (or press Enter on the name) to see its times behind the curve and the total above the chart, e.g. `Heating 4.3 h (5×)`; on a narrow chart only the icon and the time. Tap again to go back. The rest of the row still opens the sensor.
+Tap a line or the row's name (or press Enter on the name) to see its times behind the curve and the total above the chart, e.g. `Heating 4.3 h (5×)`; on a narrow chart only the icon and the time. Tap again to go back. The rest of the row still opens the sensor. Until your first tap a line above the chart says that you can; each browser remembers that you did.
 
 The word and icon of the total are Home Assistant's own for that entity: a sensor shown as window says `Open`, one without a type says `On`. Change "Show as" or the icon in the entity's settings if you disagree. Several `activity_state` values say `Active`.
 
@@ -848,7 +848,7 @@ my-theme:
 
 ## Troubleshooting
 
-- **Min and max show `–`.** The sensor has no statistics: give it `state_class: measurement`, or set `min_entity`/`max_entity`. New sensors need a few minutes for their first 5-minute statistics.
+- **Min and max show `–`.** The sensor has no statistics. If its `state_class` is missing, the card says so under the rows: give it `state_class: measurement`, or set `min_entity`/`max_entity`. New sensors need a few minutes for their first 5-minute statistics.
 - **"Custom element doesn't exist: temp-range-card".** The browser still has the old resource list: reload, or reset the frontend cache in the Companion app.
 - **Values differ by 0.1 from a Statistics helper.** The card reads 5-minute statistics and rounds to `decimals`; helpers round when they store.
 - **No humidity bar.** The humidity sensor is not on the temperature sensor's device: set `humidity_entity`. It also needs `state_class: measurement`.

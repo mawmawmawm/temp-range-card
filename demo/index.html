@@ -43,6 +43,7 @@
     }
   });
   const params = new URLSearchParams(location.search);
+  if (params.get('hint') === '1') localStorage.removeItem('temp-range-card:tapped'); else localStorage.setItem('temp-range-card:tapped', '1'); // &hint=1: as before the first tap
   if (params.get('theme') === 'light') document.body.classList.add('light');
   const css = (n) => getComputedStyle(document.body).getPropertyValue(n).trim();
 

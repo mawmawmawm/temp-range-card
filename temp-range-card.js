@@ -44,6 +44,11 @@ const activityStates = (r) => {
   return list.length ? list : null;
 };
 
+// a row was picked once in this browser: no more hint that it can be
+const TAPPED = 'temp-range-card:tapped';
+let picked = false;
+const everPicked = () => { try { picked ||= !!window.localStorage.getItem(TAPPED); } catch (e) { /* no storage */ } return picked; };
+
 const num = (s) => { const x = s ? parseFloat(s.state) : NaN; return Number.isFinite(x) ? x : null; };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // attributes of anything that works like a button; focus finds it again after a redraw
@@ -157,6 +162,9 @@ const I18N = {
       warn: '{names}: not a {type} sensor. One sensor type per card (sensor_type).',
       units: '{names}: not in {unit}. One unit per card.',
       none: 'No sensors match include.',
+      no_stats: '{names}: no min and max, the sensor has no state_class.',
+      tap_name: 'Tap a name for its times',
+      tap_icon: 'Tap an icon for its times',
       humidity: 'Humidity',
       row: '{name}: {now}, min {min}, max {max}',
       chart: 'Chart',
@@ -222,6 +230,9 @@ const I18N = {
       warn: '{names}: kein Sensor vom Typ {type}. Ein Sensortyp pro Karte (sensor_type).',
       units: '{names}: nicht in {unit}. Eine Einheit pro Karte.',
       none: 'Keine Sensoren passen zu include.',
+      no_stats: '{names}: kein Min. und Max., dem Sensor fehlt state_class.',
+      tap_name: 'Namen antippen für die Zeiten',
+      tap_icon: 'Symbol antippen für die Zeiten',
       humidity: 'Luftfeuchtigkeit',
       row: '{name}: {now}, Min. {min}, Max. {max}',
       chart: 'Diagramm',
@@ -307,6 +318,7 @@ const STYLE = `
   .total:empty { display: none; }
   .total > span { display: flex; align-items: center; gap: 4px; }
   .total.short .word { display: none; }
+  .total .hint { font-weight: 400; color: var(--secondary-text-color); }
   .total ha-icon, .total ha-state-icon { --mdc-icon-size: 16px; width: 16px; height: 16px; display: block; }
   .mode button { all: unset; cursor: pointer; padding: 2px 10px; font-size: 12px; font-weight: 500; line-height: 18px; color: var(--secondary-text-color); }
   .mode button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; border-radius: 12px; }
@@ -503,6 +515,10 @@ class TempRangeCard extends HTMLElement {
   // the picked row's activity shows behind its curve; picked again: off
   _pickRow(i) {
     this._pick = this._pick === i || !this._hasHistory(this._rows[i]) ? null : i;
+    if (this._pick !== null && !picked) {
+      picked = true;
+      try { window.localStorage.setItem(TAPPED, '1'); } catch (e) { /* no storage */ }
+    }
     this._showActivity();
   }
 
@@ -786,7 +802,8 @@ class TempRangeCard extends HTMLElement {
     return strip && !strip.ec.isDisposed?.() ? strip : undefined;
   }
 
-  // the picked row's total above the plot's right edge: icon in the colour of its background, then the text
+  // the picked row's total above the plot's right edge: icon in the colour of its background, then the text; before the first
+  // tap a hint in its place
   _showTotal() {
     const strip = this._liveStrip(), r = this._rows[this._pick], s = r && this._hass.states[r.activity_entity];
     this._totalEl.replaceChildren(...(strip?.box && s ? this._totals(r) : []).map(({ kind, raw, label, amount }) => {
@@ -799,6 +816,12 @@ class TempRangeCard extends HTMLElement {
       el.append(icon, word, amount);
       return el;
     }));
+    if (strip?.box && this._pick === null && !everPicked() && this._rows.some((x) => this._hasHistory(x))) {
+      const el = document.createElement('span');
+      el.className = 'word hint'; // word: gone when there is no room
+      el.textContent = this._text(this._config.row_label === 'icon' ? 'tap_icon' : 'tap_name');
+      this._totalEl.append(el);
+    }
     this._place();
   }
 
@@ -1010,6 +1033,7 @@ class TempRangeCard extends HTMLElement {
     const warn = (key, xs, vars) => { if (xs.length) html += `<div class="warn">${esc(this._text(key, { names: rows.filter((x) => xs.includes(x.r)).map((x) => x.name).join(', '), ...vars }))}</div>`; };
     warn('warn', other, { type: tx(this._hass.language, 'types', this._kind) ?? this._kind });
     warn('units', odd.filter((x) => !other.includes(x)), { unit });
+    warn('no_stats', rows.filter((x) => x.now !== null && !x.s.attributes.state_class && x.mn === null && x.mx === null && !(x.r.min_entity && x.r.max_entity)).map((x) => x.r));
     if (!rows.length) html = `<div class="warn">${esc(this._text('none'))}</div>`;
     else if (c.show_scale) {
       const tick = (t) => formatNum(t, loc);

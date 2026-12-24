@@ -1,0 +1,13 @@
+names: Tap a name for its times
+icon: Tap an icon for its times
+both: Tap a name for its times
+German: Namen antippen für die Zeiten | Symbol antippen für die Zeiten
+no activity: - | no history: - | no chart: -
+tapped: - | total shown true | stored 1
+off again: - | other card: -
+stored from before: -
+no storage: Tap a name for its times | after a tap: -
+no state_class: bare <b>: no min and max, the sensor has no state_class.
+German: bare <b>: kein Min. und Max., dem Sensor fehlt state_class.
+state_class, no statistics yet: - | statistics from before: - | own min and max: - | unknown, unavailable: -
+expect: the tap hint only with a history and a chart, "icon" with icons only, gone after the first tap in every card, also without storage; the statistics hint only for sensor.bare without its own min and max
