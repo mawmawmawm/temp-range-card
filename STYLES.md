@@ -346,7 +346,8 @@ pastel:
 | selector | part |
 |---|---|
 | `ha-card` | the whole card; all theme variables above can be set here for this card only |
-| `.header` | title, icon and the °C / % switch |
+| `.header` | title and icon |
+| `.mode` | the °C / % switch: in the header, or in the chart without a title |
 | `.chart` | around the chart |
 | `.rows` | the grid of rows: `font-size`, `row-gap` |
 | `.name`, `.mn`, `.mx`, `.now` | name, minimum, maximum, reading |
@@ -629,6 +630,7 @@ card_mod:
       font-family: Tahoma, sans-serif;
     }
     .header {
+      position: relative;
       padding: 5px 5px 5px 9px;
       color: #fff;
       font: bold 14px 'Trebuchet MS', sans-serif;
@@ -646,7 +648,13 @@ card_mod:
       border-radius: 3px;
       background: radial-gradient(circle at 90% 90%, #cc4600, #dc6527 55%, #cd7546 70%, #ffccb2);
     }
-    .header:has(.mode.on)::after { margin-left: 0; }
+    .header .mode {
+      position: absolute;
+      top: calc(100% + 16px);
+      right: 20px;
+      border-radius: 3px;
+      text-shadow: none;
+    }
     .chart {
       --ha-card-background: #fff;
       --ha-card-border-color: #7f9db9;
@@ -728,6 +736,7 @@ card_mod:
       font-family: Tahoma, sans-serif;
     }
     .header {
+      position: relative;
       padding: 2px 3px 2px 6px;
       color: #fff;
       font: bold 12px Tahoma, sans-serif;
@@ -743,7 +752,13 @@ card_mod:
       background: #d4d0c8;
       box-shadow: inset -1px -1px #404040, inset 1px 1px #fff, inset -2px -2px #808080;
     }
-    .header:has(.mode.on)::after { margin-left: 0; }
+    .header .mode {
+      position: absolute;
+      top: calc(100% + 16px);
+      right: 20px;
+      border-radius: 0;
+      text-shadow: none;
+    }
     .chart {
       --ha-card-background: #fff;
       --ha-card-box-shadow: inset 1px 1px #808080, inset -1px -1px #fff, inset 2px 2px #404040, inset -2px -2px #d4d0c8;
@@ -815,6 +830,8 @@ card_mod:
       font-family: 'Lucida Grande', sans-serif;
     }
     .header {
+      position: relative;
+      justify-content: center;
       padding: 3px;
       font: 13px/18px 'Lucida Grande', sans-serif;
       text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
@@ -823,8 +840,8 @@ card_mod:
     }
     .header::before {
       content: '';
-      flex: none;
-      margin: 0 auto 0 5px;
+      position: absolute;
+      left: 8px;
       width: 54px;
       height: 14px;
       background:
@@ -833,12 +850,12 @@ card_mod:
         radial-gradient(circle at 7px 7px, #f7bd3e 3px, #e39d17 5px, #8d5f0c 5.5px 6px, transparent 6.5px) 20px 0 / 20px 14px no-repeat,
         radial-gradient(circle at 7px 7px, #7fcc4c 3px, #56a52c 5px, #2f6a14 5.5px 6px, transparent 6.5px) 40px 0 / 20px 14px no-repeat;
     }
-    .header::after {
-      content: '';
-      margin-left: auto;
-      width: 59px;
+    .header .mode {
+      position: absolute;
+      top: calc(100% + 16px);
+      right: 20px;
+      text-shadow: none;
     }
-    .header:has(.mode.on)::after { display: none; }
     .chart {
       --ha-card-background: #fff;
       --ha-card-border-radius: 0;

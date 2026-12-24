@@ -837,8 +837,8 @@ class TempRangeCard extends HTMLElement {
     if (!dom.width) return; // not on screen: placed with the next draw
     if (lines.length) hit.style.cssText = `display: block; left: ${left - outer.left}px; top: ${top - outer.top + box.height}px; width: ${box.width}px; height: ${room + 4}px`;
     if (!total.firstChild) return;
-    const mode = hit.parentNode.contains(this._modeEl) && this._modeEl.offsetWidth ? this._modeEl.getBoundingClientRect() : null; // no header: the °C / % switch sits here
-    const taken = mode ? this._modeEl.offsetWidth + 16 : 0;
+    const at = this._modeEl.getBoundingClientRect(), mode = at.width && at.top > outer.top ? at : null; // the °C / % switch sits in the chart: no header, or moved by a style
+    const taken = mode ? mode.width + 16 : 0;
     total.style.fontFamily = ec.getOption().textStyle?.fontFamily || ''; // part of the chart: its font, not the theme's
     total.style.right = `${outer.right - left - box.width + taken}px`;
     total.style.bottom = `${mode ? outer.bottom - (mode.top + mode.bottom) / 2 - 8 : outer.bottom - top + 2}px`; // level with the switch, else with the unit above the axis
