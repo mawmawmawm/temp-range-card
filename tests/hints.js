@@ -13,7 +13,7 @@ const page = (url, stored) => {
     base.chart = { on() {}, isDisposed: () => false, getDom: () => ({ getBoundingClientRect: () => ({ left: 12, top: 8, width: 300 }) }), containPixel: () => true, getOption: () => ({ series }),
       setOption: (o) => { for (const s of o.series) { const old = series.find((x) => x.id === s.id); if (old) Object.assign(old, s); else series.push({ ...s }); }
         for (const s of series) s.renderItem?.({ coordSys: { x: 40, y: 15, width: 240, height: 150 } }, { coord: ([t]) => [40 + (240 * (t - (NOW - 24 * H))) / (24 * H), 0] }); } };
-    setTimeout(() => base.dispatchEvent(new w.Event('chart-setup', { bubbles: true, composed: true })), 5);
+    queueMicrotask(() => base.dispatchEvent(new w.Event('chart-setup', { bubbles: true, composed: true }))); // no timer: see activity.js
     return el;
   } });
   w.eval(src);
