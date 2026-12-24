@@ -10,6 +10,6 @@ const same = ['area_id', 'device_id', 'climate', 'cover', 'valve', 'binary_senso
 const options = [...new Set([...keys, ...editor])].filter((k) => !same.includes(k) && !/^pm/.test(k));
 console.log('options found:', options.length);
 console.log('without a picture:', options.filter((k) => !new RegExp(`(^|[\\s{,-])${k}:`, 'm').test(shown)).join(', ') || 'none');
-const all = md + ['STYLES.md', 'SHOWCASE.md'].map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('');
+const all = md + fs.readFileSync(path.join(root, 'STYLES.md'), 'utf8');
 const files = [...all.matchAll(/<!-- picture: (\S+)/g)].map((m) => m[1]), dir = fs.readdirSync(path.join(root, 'images'));
 console.log('pictures not taken:', files.filter((f) => !dir.includes(f)).join(', ') || 'none', '| on no page:', dir.filter((f) => f.endsWith('.png') && !all.includes(`images/${f}`)).join(', ') || 'none');

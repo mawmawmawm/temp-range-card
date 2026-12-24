@@ -1,12 +1,74 @@
 # Styles
 
-The card in other colours, for other things than rooms, and in themes that have little to do with Home Assistant's own. All pictures show demo data and are taken from the code next to them.
+Forty looks: the card in other colours, for other things than rooms, as a window from 2001, as an aquarium. It is always the same card with the same rows. All pictures show demo data and are taken from the code below them.
 
-There are three places to change the look, from simple to fiddly:
+There are three places to change the look, from simple to fiddly. Click a picture for its code.
 
-1. **[The card's options](#options)**: bar colours (`stops`), row colours, icons, what is shown at all.
-2. **[A theme](#themes)**: background, border, shadow, font, for all cards of a view at once. No add-on needed.
-3. **[card-mod](#card-mod)**: CSS for this one card, for everything that has neither an option nor a theme variable. The [showcase](SHOWCASE.md) has 20 more of these that rebuild the whole card.
+**[The card's options](#options):** bar colours (`stops`), row colours, icons, what is shown at all.
+
+<p>
+<a href="#readable-with-colour-blindness"><img src="images/style-colour-blind.png" width="12.6%" alt="Readable with colour blindness"></a>
+<a href="#one-hue"><img src="images/style-one-hue.png" width="14.9%" alt="One hue"></a>
+<a href="#freezers-a-limit-instead-of-a-gradient"><img src="images/style-freezer.png" width="16.1%" alt="Freezers: a limit instead of a gradient"></a>
+<a href="#terrarium"><img src="images/style-terrarium.png" width="14.9%" alt="Terrarium"></a>
+<a href="#hot-water-tank"><img src="images/style-tank.png" width="14.9%" alt="Hot water tank"></a>
+</p>
+
+**[A theme](#themes):** background, border, shadow, font, for all cards of a view at once. No add-on needed.
+
+<p>
+<a href="#glass"><img src="images/style-glass.png" width="13.4%" alt="Glass"></a>
+<a href="#paper"><img src="images/style-paper.png" width="13.4%" alt="Paper"></a>
+<a href="#terminal"><img src="images/style-terminal.png" width="13.5%" alt="Terminal"></a>
+<a href="#soft"><img src="images/style-soft.png" width="10.9%" alt="Soft"></a>
+<a href="#pastel"><img src="images/style-pastel.png" width="11.7%" alt="Pastel"></a>
+</p>
+
+**[card-mod](#card-mod):** CSS for this one card, for everything that has neither an option nor a theme variable.
+
+<p>
+<a href="#gel"><img src="images/style-gel.png" width="31.3%" alt="Gel"></a>
+<a href="#led-bars"><img src="images/style-led.png" width="41.7%" alt="LED bars"></a>
+<a href="#glow"><img src="images/style-glow.png" width="15.0%" alt="Glow"></a>
+<br>
+<a href="#large-numbers-for-the-wall"><img src="images/style-large.png" width="28.2%" alt="Large numbers for the wall"></a>
+<a href="#chart-without-its-box"><img src="images/style-open-chart.png" width="14.1%" alt="Chart without its box"></a>
+<a href="#a-card-that-raises-its-hand"><img src="images/style-alert.png" width="37.2%" alt="A card that raises its hand"></a>
+</p>
+
+**[Makeovers](#makeovers):** card-mod again, but nothing stays where it was. Bars become faders, candles or buildings, the reading's dot becomes a fish.
+
+<p>
+<a href="#aquarium"><img src="images/show-aquarium.png" width="9.9%" alt="Aquarium"></a>
+<a href="#cockpit"><img src="images/show-dials.png" width="23.3%" alt="Cockpit"></a>
+<a href="#skyline"><img src="images/show-skyline.png" width="15.2%" alt="Skyline"></a>
+<a href="#mixing-desk"><img src="images/show-mixing-desk.png" width="14.4%" alt="Mixing desk"></a>
+<a href="#synthwave"><img src="images/show-synthwave.png" width="9.1%" alt="Synthwave"></a>
+<a href="#nixie-tubes"><img src="images/show-nixie.png" width="21.5%" alt="Nixie tubes"></a>
+<br>
+<a href="#toy-bricks"><img src="images/show-toy-bricks.png" width="15.4%" alt="Toy bricks"></a>
+<a href="#candles"><img src="images/show-candles.png" width="18.3%" alt="Candles"></a>
+<a href="#tuner"><img src="images/show-tuner.png" width="21.2%" alt="Tuner"></a>
+<a href="#metro-map"><img src="images/show-metro-map.png" width="17.9%" alt="Metro map"></a>
+<a href="#departure-board"><img src="images/show-split-flap.png" width="21.7%" alt="Departure board"></a>
+<br>
+<a href="#arcade"><img src="images/show-arcade.png" width="17.7%" alt="Arcade"></a>
+<a href="#comic"><img src="images/show-comic.png" width="11.1%" alt="Comic"></a>
+<a href="#starship"><img src="images/show-starship.png" width="13.9%" alt="Starship"></a>
+<a href="#enamel-sign"><img src="images/show-thermometers.png" width="16.8%" alt="Enamel sign"></a>
+<a href="#knitted"><img src="images/show-knitted.png" width="20.3%" alt="Knitted"></a>
+<a href="#blueprint"><img src="images/show-blueprint.png" width="13.5%" alt="Blueprint"></a>
+<br>
+<a href="#race-track"><img src="images/show-race-track.png" width="15.2%" alt="Race track"></a>
+<a href="#zen-garden"><img src="images/show-zen-garden.png" width="15.8%" alt="Zen garden"></a>
+<a href="#receipt"><img src="images/show-receipt.png" width="13.6%" alt="Receipt"></a>
+<a href="#windows-xp"><img src="images/style-xp.png" width="11.7%" alt="Windows XP"></a>
+<a href="#windows-2000"><img src="images/style-2000.png" width="12.0%" alt="Windows 2000"></a>
+<a href="#aqua"><img src="images/style-aqua.png" width="11.9%" alt="Aqua"></a>
+<a href="#christmas"><img src="images/style-christmas-snow.png" width="12.0%" alt="Christmas"></a>
+</p>
+
+To use one, open *Code* below its picture, copy all of it into a manual card and put in your own sensors. Themes go somewhere else, see [there](#themes).
 
 ## Options
 
@@ -14,7 +76,10 @@ There are three places to change the look, from simple to fiddly:
 
 Red and green are the pair that most colour-blind people mix up. Blue to orange works for nearly everyone. The colours come from the [palette by Masataka Okabe and Kei Ito](https://jfly.uni-koeln.de/color/), two Japanese biologists who are red-green colour-blind themselves. They picked eight colours that stay apart with every common type of colour blindness.
 
-<img align="right" width="372" alt="Bars from blue over grey to orange, curves in blue, orange, green and pink" src="images/style-colour-blind.png">
+<img width="392" alt="Bars from blue over grey to orange, curves in blue, orange, green and pink" src="images/style-colour-blind.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-colour-blind.png -->
 ```yaml
@@ -37,13 +102,16 @@ entities:
     color: '#cc79a7'
 ```
 
-<br clear="right">
+</details>
 
 ### One hue
 
 Colder is darker, warmer is lighter, and nothing on the card shouts. Good next to a floor plan or photos that already bring enough colour.
 
-<img align="right" width="372" alt="Teal bars, curves and icons in shades of the same hue" src="images/style-one-hue.png">
+<img width="392" alt="Teal bars, curves and icons in shades of the same hue" src="images/style-one-hue.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-one-hue.png -->
 ```yaml
@@ -65,13 +133,16 @@ entities:
     color: '#1b6f69'
 ```
 
-<br clear="right">
+</details>
 
 ### Freezers: a limit instead of a gradient
 
 For food there is a limit, not a comfort zone. The same value twice in `stops` makes a hard edge: up to -18 °C the bar is grey, above it amber, from -15 °C on red. Someone left the lid of the chest freezer ajar, and the strip says when.
 
-<img align="right" width="372" alt="Two freezers on a scale from -24 to -8 °C; the chest freezer's bar turns amber and red after its lid was open" src="images/style-freezer.png">
+<img width="392" alt="Two freezers on a scale from -24 to -8 °C; the chest freezer's bar turns amber and red after its lid was open" src="images/style-freezer.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-freezer.png pick=1 -->
 ```yaml
@@ -102,13 +173,16 @@ entities:
     activity_entity: binary_sensor.chest_freezer_lid
 ```
 
-<br clear="right">
+</details>
 
 ### Terrarium
 
 Three zones, one lamp. The chart shows whether the basking spot gets hot enough and whether the cool side stays cool, the strip when the lamp was on.
 
-<img align="right" width="372" alt="Basking spot, warm side and cool side over a day, with an amber mark for the heat lamp" src="images/style-terrarium.png">
+<img width="392" alt="Basking spot, warm side and cool side over a day, with an amber mark for the heat lamp" src="images/style-terrarium.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-terrarium.png -->
 ```yaml
@@ -137,13 +211,16 @@ entities:
     color: '#1baf7a'
 ```
 
-<br clear="right">
+</details>
 
 ### Hot water tank
 
 Hot water floats on cold, so a tank has layers, and one sensor says little about how much is left. Here there are three, from top to bottom. After a shower the bottom is cold first; when the top turns blue as well, the next one will be short.
 
-<img align="right" width="372" alt="Tank with three layers from 20 to 70 °C, blue where the water is cold, and marks for the pump" src="images/style-tank.png">
+<img width="392" alt="Tank with three layers from 20 to 70 °C, blue where the water is cold, and marks for the pump" src="images/style-tank.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-tank.png theme=light -->
 ```yaml
@@ -169,7 +246,7 @@ entities:
     color: '#3987e5'
 ```
 
-<br clear="right">
+</details>
 
 ## Themes
 
@@ -195,7 +272,10 @@ The chart sits in a card of its own, so background, border and shadow apply twic
 
 ### Glass
 
-<img align="right" width="372" alt="Half transparent card on a blurred violet and orange background" src="images/style-glass.png">
+<img width="380" alt="Half transparent card on a blurred violet and orange background" src="images/style-glass.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-glass.png card=quick-start.png bg=1 -->
 ```yaml
@@ -213,13 +293,16 @@ glass:
   divider-color: 'rgba(255, 255, 255, 0.18)'
 ```
 
-<br clear="right">
+</details>
 
 ### Paper
 
 Black on white, square corners, nothing half transparent: for e-ink displays and for people who like it plain. The colours of bars and curves belong to the card, so it gets its own greys.
 
-<img align="right" width="372" alt="Black and white card with square corners and grey bars" src="images/style-paper.png">
+<img width="380" alt="Black and white card with square corners and grey bars" src="images/style-paper.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-paper.png theme=light bg=1 -->
 ```yaml
@@ -252,11 +335,14 @@ entities:
     color: '#8c8c8c'
 ```
 
-<br clear="right">
+</details>
 
 ### Terminal
 
-<img align="right" width="372" alt="Green monospace text on black, square corners" src="images/style-terminal.png">
+<img width="380" alt="Green monospace text on black, square corners" src="images/style-terminal.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-terminal.png bg=1 -->
 ```yaml
@@ -292,13 +378,16 @@ entities:
     color: '#12a150'
 ```
 
-<br clear="right">
+</details>
 
 ### Soft
 
 Two shadows, one light and one dark, and no border. Looks best when the page and the cards have the same colour.
 
-<img align="right" width="372" alt="Light grey card that seems to rise out of the page" src="images/style-soft.png">
+<img width="380" alt="Light grey card that seems to rise out of the page" src="images/style-soft.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-soft.png card=icons.png theme=light bg=1 -->
 ```yaml
@@ -316,11 +405,14 @@ soft:
   divider-color: '#ccd2dd'
 ```
 
-<br clear="right">
+</details>
 
 ### Pastel
 
-<img align="right" width="372" alt="Cream-coloured card with large round corners and a plum text colour" src="images/style-pastel.png">
+<img width="380" alt="Cream-coloured card with large round corners and a plum text colour" src="images/style-pastel.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-pastel.png card=activity.png theme=light bg=1 -->
 ```yaml
@@ -337,7 +429,7 @@ pastel:
   divider-color: '#ead9e2'
 ```
 
-<br clear="right">
+</details>
 
 ## card-mod
 
@@ -361,10 +453,14 @@ pastel:
 - `.row` has no box of its own (the cells sit directly in the grid), so a background or border on it does nothing. Style the cells.
 - The curves are drawn on a canvas, so CSS cannot pick a single one; use `color` per row and the `chart` options. A `filter` on `.chart` works on all of it.
 - Card gone after a typo in the YAML? The CSS needs the `|` after `style:` and has to be indented.
+- These names are part of the card's public side from v0.8 on: like options, they are not renamed. All looks below use only them, and a test checks that.
 
 ### Gel
 
-<img align="right" width="372" alt="Thick, glossy bars and a round glossy knob for the reading" src="images/style-gel.png">
+<img width="392" alt="Thick, glossy bars and a round glossy knob for the reading" src="images/style-gel.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-gel.png theme=light -->
 ```yaml
@@ -406,11 +502,14 @@ card_mod:
     }
 ```
 
-<br clear="right">
+</details>
 
 ### LED bars
 
-<img align="right" width="372" alt="Bars made of small segments like a level meter, a white segment for the reading" src="images/style-led.png">
+<img width="392" alt="Bars made of small segments like a level meter, a white segment for the reading" src="images/style-led.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-led.png -->
 ```yaml
@@ -443,11 +542,14 @@ card_mod:
     }
 ```
 
-<br clear="right">
+</details>
 
 ### Glow
 
-<img align="right" width="372" alt="Bars that glow in their own colours on a dark blue card" src="images/style-glow.png">
+<img width="392" alt="Bars that glow in their own colours on a dark blue card" src="images/style-glow.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-glow.png -->
 ```yaml
@@ -486,13 +588,16 @@ card_mod:
     }
 ```
 
-<br clear="right">
+</details>
 
 ### Large numbers for the wall
 
 Readable from across the room. `min` and `max` are gone, the bar still shows both.
 
-<img align="right" width="372" alt="Four rows with large thin readings, icons and thick bars" src="images/style-large.png">
+<img width="392" alt="Four rows with large thin readings, icons and thick bars" src="images/style-large.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-large.png -->
 ```yaml
@@ -520,13 +625,16 @@ card_mod:
     .now { font-size: 34px; font-weight: 300; line-height: 1; }
 ```
 
-<br clear="right">
+</details>
 
 ### Chart without its box
 
 The variables of the inner card, set to nothing. `.dot` becomes a needle.
 
-<img align="right" width="372" alt="Chart directly on the card without a second border, needles instead of dots" src="images/style-open-chart.png">
+<img width="392" alt="Chart directly on the card without a second border, needles instead of dots" src="images/style-open-chart.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-open-chart.png -->
 ```yaml
@@ -558,13 +666,16 @@ card_mod:
     .hbar .dot { height: 8px; margin-top: -4px; }
 ```
 
-<br clear="right">
+</details>
 
 ### A card that raises its hand
 
 card-mod evaluates templates. Here the border and the title turn red while the kids' room is warmer than 20 °C. Below that the card looks like any other.
 
-<img align="right" width="372" alt="Card of two bedrooms with a red border and title" src="images/style-alert.png">
+<img width="392" alt="Card of two bedrooms with a red border and title" src="images/style-alert.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-alert.png -->
 ```yaml
@@ -586,13 +697,1946 @@ card_mod:
     {% endif %}
 ```
 
-<br clear="right">
+</details>
+
+## Makeovers
+
+[Aquarium](#aquarium) · [Cockpit](#cockpit) · [Skyline](#skyline) · [Mixing desk](#mixing-desk) · [Synthwave](#synthwave) · [Nixie tubes](#nixie-tubes) · [Toy bricks](#toy-bricks) · [Candles](#candles) · [Tuner](#tuner) · [Metro map](#metro-map) · [Departure board](#departure-board) · [Arcade](#arcade) · [Comic](#comic) · [Starship](#starship) · [Enamel sign](#enamel-sign) · [Knitted](#knitted) · [Blueprint](#blueprint) · [Race track](#race-track) · [Zen garden](#zen-garden) · [Receipt](#receipt) · [Windows XP](#windows-xp) · [Windows 2000](#windows-2000) · [Aqua](#aqua) · [Christmas](#christmas)
+
+Plain CSS for one card, installed like any other [card-mod](#card-mod) style. No pictures, no extra fonts, nothing is loaded from elsewhere. Some things to know:
+
+- **Rooms side by side** (cockpit, skyline, mixing desk, nixie tubes, candles, enamel sign) fit as many rooms on a phone as the picture shows, on a wide card more.
+- **Humidity** is off in all of them. In the looks with a chart you can delete the line `humidity: false`; the others have no place for it.
+- **Fonts** are the ones the device has. The pictures were taken on a Mac; an Android tablet picks the closest it knows.
+- **Browser**: Chrome 120, Safari 17 or newer, also inside the companion app. The needles of the cockpit need Safari 26; without that, and in Firefox, you see normal bars there.
+- **Animations** stand still for people who turned them off in their system.
+
+### Aquarium
+
+A clownfish per room. It swims where the reading is, the current behind it is the range. Bubbles rise unless you turned animations off.
+
+<img width="392" alt="Blue water with light from above, bubbles, sand and seaweed, orange fish with white stripes on every row" src="images/show-aquarium.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-aquarium.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+icon: mdi:fish
+humidity: false
+stops: [[18, '#4aa8ff'], [20, '#5fe0d0'], [22, '#ffe08a'], [23, '#ff8f6b']]
+entities:
+  - entity: sensor.living_room_temperature
+    color: '#ffd166'
+  - entity: sensor.kitchen_temperature
+    color: '#ff8fa3'
+  - entity: sensor.bedroom_temperature
+    color: '#9bf6ff'
+card_mod:
+  style: |
+    ha-card {
+      --ha-card-background: none;
+      --ha-card-border-width: 0;
+      --ha-card-box-shadow: none;
+      --card-background-color: #0a5a8c;
+      --primary-text-color: #f0fbff;
+      --secondary-text-color: #a9dcef;
+      --divider-color: rgba(255, 255, 255, .13);
+      position: relative;
+      isolation: isolate;
+      padding-bottom: 66px;
+      border: 3px solid #cfe9f2;
+      border-radius: 18px;
+      box-shadow: inset 0 0 26px rgba(0, 20, 50, .55);
+      background:
+        conic-gradient(from 160deg at 28% -12%, transparent, rgba(255, 255, 255, .16) 4deg, transparent 9deg 14deg, rgba(255, 255, 255, .13) 20deg, transparent 27deg 33deg, rgba(255, 255, 255, .1) 38deg, transparent 44deg),
+        radial-gradient(ellipse 60% 26px at 24% 100%, #f3dfa6 96%, transparent),
+        radial-gradient(ellipse 70% 20px at 80% 100%, #e3c987 96%, transparent),
+        linear-gradient(#1590c9, #0a5f97 55%, #063a66);
+    }
+    /* seaweed and bubbles */
+    ha-card::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      right: 14px;
+      bottom: 9px;
+      width: 92px;
+      height: 62px;
+      background:
+        radial-gradient(ellipse 5px 44px at 14px 100%, #37b36f 97%, transparent),
+        radial-gradient(ellipse 4px 58px at 25px 100%, #1f8a5b 97%, transparent),
+        radial-gradient(ellipse 5px 33px at 35px 100%, #55c987 97%, transparent),
+        radial-gradient(ellipse 4px 40px at 62px 100%, #1f8a5b 97%, transparent),
+        radial-gradient(ellipse 5px 52px at 72px 100%, #37b36f 97%, transparent),
+        radial-gradient(ellipse 4px 26px at 82px 100%, #55c987 97%, transparent);
+      transform-origin: 50% 100%;
+      animation: sway 5s ease-in-out infinite alternate;
+    }
+    ha-card::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0 0 -190px;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20px 60px, transparent 3px, rgba(255, 255, 255, .3) 3.5px 4.5px, transparent 5px) 0 0 / 173px 190px,
+        radial-gradient(circle at 90px 20px, transparent 1.5px, rgba(255, 255, 255, .3) 2px 3px, transparent 3.5px) 0 0 / 121px 95px;
+      animation: rise 14s linear infinite;
+    }
+    .header { font-size: 19px; }
+    .chart { filter: drop-shadow(0 0 4px rgba(255, 255, 255, .35)); }
+    .rows { row-gap: 18px; }
+    .bar { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, .13); }
+    .tick { display: none; }
+    .seg { border-radius: 6px; opacity: .75; }
+    .bar .dot {
+      width: 30px;
+      height: 18px;
+      margin: -9px 0 0 -15px;
+      border-radius: 55% 50% 50% 55% / 50%;
+      box-shadow: none;
+      filter: drop-shadow(0 3px 3px rgba(0, 20, 50, .5));
+      background:
+        radial-gradient(circle at 24.5px 7px, #111 1.4px, #fff 1.6px 2.8px, transparent 3px),
+        linear-gradient(95deg, transparent 5px, #222 5px 6px, #fff 6px 9px, #222 9px 10px, transparent 10px 16px, #222 16px 17px, #fff 17px 21px, #222 21px 22px, transparent 22px),
+        linear-gradient(#ff9a3d, #ff6a13 60%, #e24e00);
+      animation: swim 3s ease-in-out infinite alternate;
+    }
+    .bar .dot::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      left: -9px;
+      top: 2px;
+      width: 13px;
+      height: 14px;
+      background: #ff7a1f;
+      clip-path: polygon(100% 50%, 0 0, 25% 50%, 0 100%);
+    }
+    @keyframes sway { from { transform: skewX(-5deg); } to { transform: skewX(7deg); } }
+    @keyframes swim { to { transform: translateY(-3px) rotate(-4deg); } }
+    @keyframes rise { to { transform: translateY(-190px); } }
+    @media (prefers-reduced-motion: reduce) {
+      ha-card::before, ha-card::after, .bar .dot { animation: none; }
+    }
+```
+
+</details>
+
+### Cockpit
+
+Round instruments with a needle. The coloured arc is the range of the day.
+
+<img width="392" alt="Three round black instruments with a white needle and a coloured arc in a grey panel with screws" src="images/show-dials.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-dials.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+scale_min: 16
+scale_max: 26
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #f4f4ee;
+      --secondary-text-color: #b9bdb8;
+      padding: 10px 4px 18px;
+      border: 0;
+      background:
+        radial-gradient(circle at 10px 10px, #c3c7c4 1px, #5d625f 4px, transparent 5px),
+        radial-gradient(circle at calc(100% - 10px) 10px, #c3c7c4 1px, #5d625f 4px, transparent 5px),
+        radial-gradient(circle at 10px calc(100% - 10px), #c3c7c4 1px, #5d625f 4px, transparent 5px),
+        radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #c3c7c4 1px, #5d625f 4px, transparent 5px),
+        linear-gradient(#4a514e, #353a38);
+    }
+    .header { justify-content: center; font: 600 12px sans-serif; letter-spacing: 4px; text-transform: uppercase; }
+    .rows { grid-template-columns: none; grid-auto-columns: 1fr; gap: 4px 0; padding: 6px 0 0; font-size: 12px; }
+    .bar { grid-row: 1; grid-column: span 2; }
+    .now { grid-row: 2; grid-column: span 2; }
+    .name { grid-row: 3; grid-column: span 2; text-align: center; }
+    .mn, .mx { grid-row: 2; }
+    .mn { grid-row: 4; padding-right: 6px; }
+    .mx { grid-row: 4; padding-left: 6px; }
+    .mn::before { content: '↓ '; }
+    .mx::before { content: '↑ '; }
+    .axis { display: none; }
+    .now { text-align: center; font-size: 17px; }
+    /* The card only says how far along the bar a part sits, in percent. A scroll timeline measures that and turns it into an angle.
+       Browsers without it (Firefox) show the bar. */
+    @supports (animation-timeline: view()) {
+      .now { z-index: 2; margin-top: -48px; padding-bottom: 20px; }
+      .bar {
+        justify-self: center;
+        width: 106px;
+        height: 106px;
+        overflow: hidden;
+        contain: paint;
+        border-radius: 50%;
+        background: conic-gradient(from 270deg, #3aa0ff, #4be36b 60deg 100deg, #ffc93f 130deg, #ff4433 180deg, #101211 180deg);
+      }
+      .bar::before {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle, #101211 38px, transparent 39px),
+          linear-gradient(transparent 53px, #101211 53px),
+          repeating-conic-gradient(from 269.4deg, #f4f4ee 0 1.2deg, transparent 1.2deg 18deg);
+        box-shadow: inset 0 0 0 3px #000, inset 0 0 0 4px #6b706d, inset 0 5px 9px 3px rgba(0, 0, 0, .8);
+      }
+      .bar::after { content: ''; position: absolute; width: 200%; height: 1px; }
+      .tick { display: none; }
+      .seg { background: none !important; view-timeline: --range inline; }
+      /* two shutters: one closes the arc below the minimum, one above the maximum */
+      .seg::before, .seg::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: conic-gradient(from 90deg, rgba(16, 18, 17, .84) 180deg, transparent 0);
+        animation: turn linear both;
+        animation-timeline: --range;
+        animation-range: entry-crossing 0% exit-crossing 0%;
+      }
+      .seg::after {
+        background: conic-gradient(from 270deg, rgba(16, 18, 17, .84) 180deg, transparent 0);
+        animation-range: entry-crossing 100% exit-crossing 100%;
+      }
+      .dot { z-index: 2; width: 1px; margin: 0; background: none; box-shadow: none; view-timeline: --now inline; }
+      .dot::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background:
+          radial-gradient(circle, #d9dcd8 4px, #2a2d2b 5px 7px, transparent 8px),
+          linear-gradient(#ff7a2f, #ff7a2f) 10px 52px / 44px 2px no-repeat;
+        animation: turn linear both;
+        animation-timeline: --now;
+        animation-range: entry-crossing 0% exit-crossing 0%;
+      }
+    }
+    @keyframes turn { from { rotate: 180deg; } to { rotate: 0deg; } }
+```
+
+</details>
+
+### Skyline
+
+Rooms as buildings at night, as tall as they are warm. The neon tube on the wall is the range of the day.
+
+<img width="392" alt="Night sky with a moon, six buildings with lit windows and a red light on the roof" src="images/show-skyline.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-skyline.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+stops: [[18, '#38c6ff'], [20, '#b06bff'], [22, '#ff4fa3'], [23, '#ff7a3d']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.office_temperature
+  - sensor.hall_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #f3f1ff;
+      --secondary-text-color: #ddd6f7;
+      padding: 10px 10px 12px;
+      border: 0;
+      background:
+        radial-gradient(circle at calc(100% - 52px) 40px, #fff6da 15px, rgba(255, 246, 218, .25) 17px, transparent 46px),
+        radial-gradient(circle at 41% 30px, #fff 1px, transparent 2px),
+        radial-gradient(circle at 54% 16px, #fff 0.5px, transparent 1.5px),
+        radial-gradient(circle at 63% 44px, #fff 1px, transparent 2px),
+        radial-gradient(circle at 12% 92px, #fff 0.5px, transparent 1.5px),
+        radial-gradient(circle at 46% 96px, #fff 1px, transparent 2px),
+        radial-gradient(circle at 75% 108px, #fff 0.5px, transparent 1.5px),
+        linear-gradient(#0b1033, #2b1d5c 55%, #7a3a73 88%, #c96a5e);
+    }
+    .header { font-weight: 300; font-size: 22px; letter-spacing: 1px; padding-bottom: 14px; }
+    .rows { grid-template-columns: none; grid-auto-columns: 1fr; gap: 0; padding: 0; text-align: center; font-size: 11px; }
+    .now { grid-row: 1; font-size: 14px; }
+    .bar { grid-row: 2; }
+    .name { grid-row: 3; }
+    .mx { grid-row: 4; }
+    .mn { grid-row: 5; }
+    .now, .mn { text-align: center; }
+    .mx::before { content: '▴ '; }
+    .mn::before { content: '▾ '; }
+    .axis, .tick { display: none; }
+    .bar {
+      justify-self: center;
+      width: 170px;
+      height: 46px;
+      margin: 72px -60px 62px;
+      rotate: -90deg;
+      background: none;
+      clip-path: inset(-10px -30px -10px 0);
+    }
+    /* the street runs under all houses */
+    .name {
+      padding: 14px 0 4px;
+      background:
+        repeating-linear-gradient(90deg, #e9d48a 0 10px, transparent 10px 20px) 0 5px / 100% 2px no-repeat,
+        linear-gradient(#23222e, #23222e) 0 0 / 100% 12px no-repeat;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      margin: -3px 0 0 8px;
+      background: #ff4438;
+      box-shadow: 0 0 9px 3px rgba(255, 68, 56, .8);
+    }
+    .dot::before {
+      content: '';
+      position: absolute;
+      right: 14px;
+      top: -17px;
+      width: 200px;
+      height: 40px;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 7px, #171a33 7px 13px),
+        repeating-linear-gradient(#171a33 0 5px, transparent 5px 10px),
+        linear-gradient(90deg, transparent 75%, #171a33 0) 0 5px / 52px 10px repeat-x,
+        linear-gradient(90deg, transparent 60%, #171a33 0) 0 15px / 39px 10px repeat-x,
+        linear-gradient(90deg, transparent 80%, #171a33 0) 0 25px / 65px 10px repeat-x,
+        #ffd98a;
+      box-shadow: 0 0 0 1px #171a33, inset 0 -6px 0 rgba(0, 0, 0, .35);
+    }
+    .dot::after {
+      content: '';
+      position: absolute;
+      right: 6px;
+      top: 2px;
+      width: 9px;
+      height: 2px;
+      background: #171a33;
+    }
+    .seg {
+      z-index: 1;
+      top: 39px;
+      bottom: 3px;
+      border-radius: 2px;
+      box-shadow: 0 0 8px 1px rgba(255, 120, 200, .8);
+    }
+```
+
+</details>
+
+### Mixing desk
+
+Every room is a channel. The fader cap is the reading, the LEDs next to it are the range of the day.
+
+<img width="392" alt="Dark mixing desk with wooden sides, six upright faders with LED meters and a strip of tape with the room's name" src="images/show-mixing-desk.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-mixing-desk.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+icon: mdi:home-thermometer
+show_chart: false
+humidity: false
+stops: [[18, '#3fa9ff'], [20, '#4be36b'], [22, '#ffd23f'], [23, '#ff4d3d']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.office_temperature
+  - sensor.hall_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #e9ecef;
+      --secondary-text-color: #9aa1a8;
+      padding: 4px 16px 14px;
+      border: 0;
+      border-radius: 6px;
+      background:
+        linear-gradient(90deg, #5b3216, #8a5128 6px, #6b3c1b 12px, transparent 12px calc(100% - 12px), #6b3c1b calc(100% - 12px), #8a5128 calc(100% - 6px), #5b3216),
+        linear-gradient(#3b4046, #24272b);
+    }
+    .header { font-weight: 600; letter-spacing: 2px; text-transform: uppercase; font-size: 13px; }
+    .header::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      margin-left: auto;
+      border-radius: 50%;
+      background: #ff5a48;
+      box-shadow: 0 0 8px 2px rgba(255, 90, 72, .7);
+    }
+    /* rooms side by side: every part gets its own line */
+    .rows { grid-template-columns: none; grid-auto-columns: 1fr; gap: 6px 0; padding: 8px 0 0; font-size: 11px; text-align: center; }
+    .now { grid-row: 1; }
+    .mx { grid-row: 2; }
+    .bar { grid-row: 3; }
+    .mn { grid-row: 4; }
+    .name { grid-row: 5; }
+    .axis { display: none; }
+    .now {
+      margin: 0 4px;
+      padding: 3px 0;
+      text-align: center;
+      font: 600 13px ui-monospace, Menlo, monospace;
+      color: #ffb347;
+      border-radius: 3px;
+      background: #17110a;
+      box-shadow: inset 0 1px 3px #000, 0 1px 0 rgba(255, 255, 255, .15);
+    }
+    .mn { text-align: center; }
+    /* the bar turned upright: left is now the bottom */
+    .bar {
+      justify-self: center;
+      width: 170px;
+      height: 5px;
+      margin: 86px -70px;
+      rotate: -90deg;
+      background: #0b0c0d;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, .2);
+    }
+    .tick { top: -13px; bottom: 11px; background: #8b929a; }
+    .seg {
+      top: 17px;
+      bottom: -18px;
+      border-radius: 0;
+      box-shadow: 0 0 6px rgba(255, 255, 255, .25);
+      mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
+    }
+    .dot {
+      width: 26px;
+      height: 20px;
+      margin: -10px 0 0 -13px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #15171a, #4b5158 20%, #2a2e33 46%, #fff 46% 54%, #2a2e33 54%, #5c636b 80%, #1c1f22);
+      box-shadow: -5px 3px 7px rgba(0, 0, 0, .7);
+    }
+    .name {
+      margin: 4px 3px 0;
+      padding: 3px 1px;
+      white-space: normal;
+      font: 12px/1.1 'Marker Felt', 'Comic Sans MS', cursive;
+      color: #26221a;
+      background: linear-gradient(100deg, #efe6c8, #e2d6ae);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+    }
+```
+
+</details>
+
+### Synthwave
+
+Sunset in 1985. The grid drives towards you, unless you turned animations off.
+
+<img width="392" alt="Purple evening sky, a striped sun, a pink grid running to the horizon and glowing bars" src="images/show-synthwave.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-synthwave.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+humidity: false
+stops: [[18, '#00e5ff'], [20, '#a45bff'], [22, '#ff3fa4'], [23, '#ffb03a']]
+entities:
+  - entity: sensor.living_room_temperature
+    color: '#00e5ff'
+  - entity: sensor.kitchen_temperature
+    color: '#ff4fb0'
+  - entity: sensor.bedroom_temperature
+    color: '#ffd166'
+card_mod:
+  style: |
+    ha-card {
+      --ha-card-background: none;
+      --ha-card-border-width: 0;
+      --ha-card-box-shadow: none;
+      --card-background-color: #1c0b3a;
+      --primary-text-color: #fff;
+      --secondary-text-color: #ead2ff;
+      --divider-color: rgba(211, 168, 255, .16);
+      position: relative;
+      isolation: isolate;
+      padding: 14px 0 96px;
+      border: 0;
+      background: linear-gradient(#12052e, #3a0d63 45%, #a3246f calc(100% - 84px), #ff8a4a calc(100% - 80px), #12032b calc(100% - 80px));
+    }
+    /* sun and grid */
+    ha-card::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      left: calc(50% - 110px);
+      bottom: 80px;
+      width: 220px;
+      height: 200px;
+      border-radius: 110px 110px 0 0;
+      opacity: .42;
+      background: linear-gradient(#ffe25a, #ff7a3d 45%, #ff2f8e);
+      mask: linear-gradient(#000 40%, transparent 40% 41%, #000 41% 52%, transparent 52% 54%, #000 54% 64%, transparent 64% 67%, #000 67% 76%, transparent 76% 80%, #000 80% 87%, transparent 87% 92%, #000 92%);
+    }
+    ha-card::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: auto 0 0;
+      height: 80px;
+      border-top: 2px solid #ff4fd8;
+      box-shadow: 0 -2px 14px #ff4fd8;
+      background:
+        linear-gradient(#ff4fd8, #ff4fd8) 0 0 / 100% 1px no-repeat,
+        linear-gradient(#ff4fd8, #ff4fd8) 0 6px / 100% 1px no-repeat,
+        linear-gradient(#ff4fd8, #ff4fd8) 0 15px / 100% 1.5px no-repeat,
+        linear-gradient(#ff4fd8, #ff4fd8) 0 30px / 100% 2px no-repeat,
+        linear-gradient(#ff4fd8, #ff4fd8) 0 53px / 100% 2.5px no-repeat,
+        repeating-conic-gradient(from 90deg at 50% -14px, #ff4fd8 0 .8deg, transparent 1.1deg 9deg);
+      animation: drive 1.2s linear infinite;
+    }
+    /* every line moves to where the next one was */
+    @keyframes drive { to { background-position: 0 6px, 0 15px, 0 30px, 0 53px, 0 88px, 0 0; } }
+    .header {
+      position: relative;
+      justify-content: center;
+      padding: 4px;
+      font: italic 900 32px 'Arial Black', Impact, sans-serif;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: transparent;
+      background: linear-gradient(#fff 22%, #6fd3ff 46%, #2a1a6e 52%, #ff5fc0 62%, #ffe3f5 82%) text;
+      -webkit-background-clip: text;
+      filter: drop-shadow(0 0 7px rgba(255, 80, 200, .8));
+    }
+    /* the °C / % switch, if you show humidity: in the chart */
+    .header .mode { position: absolute; top: calc(100% + 16px); right: 20px; }
+    .chart { filter: drop-shadow(0 0 5px rgba(255, 80, 200, .65)); }
+    .rows { text-shadow: 0 0 8px rgba(255, 90, 220, .8); }
+    .now { font-size: 17px; }
+    .bar { height: 6px; background: rgba(20, 4, 50, .75); box-shadow: 0 0 0 1px rgba(211, 168, 255, .35); }
+    .tick { display: none; }
+    .seg { box-shadow: 0 0 6px 1px rgba(255, 110, 210, .9), 0 0 16px 2px rgba(255, 80, 200, .5), inset 0 1px 1px rgba(255, 255, 255, .8); }
+    .dot { width: 4px; height: 20px; margin: -10px 0 0 -2px; border-radius: 2px; box-shadow: 0 0 9px 3px #7ff3ff; }
+    @media (prefers-reduced-motion: reduce) {
+      ha-card::after { animation: none; }
+    }
+```
+
+</details>
+
+### Nixie tubes
+
+Glowing numbers behind glass, a neon bar below that reaches up to the reading. The brighter part of the bar is the range.
+
+<img width="392" alt="Walnut box with three glass tubes, orange glowing readings and brass plates with the rooms' names" src="images/show-nixie.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-nixie.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+stops: [[0, '#ff9a4a'], [40, '#ff9a4a']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #ffb877;
+      --secondary-text-color: #d2a273;
+      padding: 8px 14px 16px;
+      border: 0;
+      border-radius: 10px;
+      box-shadow: inset 0 2px 1px rgba(255, 220, 180, .35), inset 0 -6px 12px rgba(0, 0, 0, .6);
+      background:
+        repeating-linear-gradient(92deg, rgba(0, 0, 0, .16) 0 2px, transparent 2px 9px, rgba(255, 200, 140, .06) 9px 11px, transparent 11px 23px),
+        linear-gradient(#5a3018, #3a1c0c);
+    }
+    .header { justify-content: center; font: 500 13px Georgia, serif; letter-spacing: 5px; text-transform: uppercase; }
+    /* tiles: every room takes two columns, minimum and maximum share a line */
+    .rows { grid-template-columns: none; grid-auto-columns: 1fr; gap: 10px 6px; padding: 4px 0 0; font-size: 12px; }
+    .now { grid-row: 1; grid-column: span 2; }
+    .bar { grid-row: 2; grid-column: span 2; }
+    .mn { grid-row: 3; padding-left: 6px; text-align: left; }
+    .mx { grid-row: 3; padding-right: 6px; text-align: right; }
+    .name { grid-row: 4; grid-column: span 2; }
+    .axis, .tick { display: none; }
+    .now {
+      margin: 0 2px;
+      padding: 26px 0 20px;
+      text-align: center;
+      font: 200 34px 'Helvetica Neue', Roboto, sans-serif;
+      letter-spacing: -1px;
+      color: #ffe2b8;
+      text-shadow: 0 0 3px #ff9a3d, 0 0 10px #ff6a00, 0 0 24px #ff5a00;
+      border-radius: 46px 46px 12px 12px;
+      border-bottom: 9px solid #17110d;
+      background:
+        linear-gradient(100deg, transparent 10%, rgba(255, 255, 255, .3) 14% 18%, transparent 24% 86%, rgba(255, 255, 255, .14) 90%, transparent),
+        radial-gradient(circle, transparent 1.6px, rgba(0, 0, 0, .35) 2px) 0 0 / 5px 5px,
+        radial-gradient(ellipse at 50% 60%, rgba(255, 110, 20, .5), rgba(60, 20, 5, .85) 75%);
+      box-shadow: inset 0 0 0 1px rgba(255, 220, 190, .35), 0 0 22px rgba(255, 110, 20, .35);
+    }
+    .bar {
+      height: 10px;
+      margin: 0 4px;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #1a0d07;
+      box-shadow: inset 0 0 0 1px rgba(255, 220, 190, .35);
+    }
+    .seg { top: 3px; bottom: 3px; opacity: .45; }
+    .dot { width: 3px; height: 6px; margin: -3px 0 0 -2px; background: #fff0d8; box-shadow: 0 0 7px 3px #ff7a1a; }
+    .dot::before {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 2px;
+      width: 300px;
+      height: 2px;
+      background: #ffb877;
+      box-shadow: 0 0 5px 2px #ff6a00;
+    }
+    .name {
+      padding: 3px 0;
+      text-align: center;
+      font: 600 12px Georgia, serif;
+      color: #3a2608;
+      border-radius: 2px;
+      background: linear-gradient(160deg, #f2d592, #b98b35 45%, #e6c273 60%, #9a7026);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+    }
+```
+
+</details>
+
+### Toy bricks
+
+A brick as long as the range, and somebody standing at the reading.
+
+<img width="392" alt="Green building plate with studs, coloured bricks as bars and small yellow heads with a smile" src="images/show-toy-bricks.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-toy-bricks.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+reading_position: start
+stops: [[18, '#1f7fd6'], [20, '#f5f5f0'], [22, '#ff9d1c'], [23, '#e3262b']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #fff;
+      --secondary-text-color: #fff;
+      padding: 0 0 18px;
+      border: 0;
+      border-radius: 6px;
+      background:
+        radial-gradient(circle at 10px 9px, #43b454 5.5px, rgba(0, 0, 0, .28) 6.5px 7px, transparent 8px) 0 0 / 20px 20px,
+        #379e47;
+    }
+    .header {
+      padding: 10px 14px;
+      font: 900 21px 'Arial Rounded MT Bold', 'Arial Black', sans-serif;
+      text-shadow: 0 2px 0 rgba(0, 0, 0, .3);
+      background: #e3262b;
+      box-shadow: inset 0 3px 0 rgba(255, 255, 255, .3), inset 0 -4px 0 rgba(0, 0, 0, .22), 0 3px 5px rgba(0, 0, 0, .4);
+    }
+    .rows { grid-template-columns: auto 1fr auto !important; gap: 3px 8px; padding: 14px 14px 0; font-weight: 700; }
+    .name, .now, .mn, .mx {
+      padding: 3px 8px !important;
+      border-radius: 3px;
+      background: #1c62b9;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), inset 0 -2px 0 rgba(0, 0, 0, .25), 0 2px 3px rgba(0, 0, 0, .4);
+    }
+    .name { grid-column: 1 / 3; justify-self: start; }
+    .now { grid-column: 3; font-size: 15px; color: #222; background: #ffd21f; }
+    .mn, .mx { margin-bottom: 14px; background: #5c6670; }
+    .mn { grid-column: 1; }
+    .mx { grid-column: 3; text-align: right; }
+    .axis { display: none; }
+    .bar {
+      height: 18px;
+      margin: 16px 0 14px;
+      border-radius: 2px;
+      background: #a9b1b8;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), inset 0 -3px 0 rgba(0, 0, 0, .2), 0 3px 4px rgba(0, 0, 0, .4);
+    }
+    .tick { display: none; }
+    .seg {
+      top: -8px;
+      bottom: 8px;
+      border-radius: 2px;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(0, 0, 0, .22);
+    }
+    .seg::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 100%;
+      height: 5px;
+      background: inherit;
+      mask: linear-gradient(90deg, transparent 3px, #000 3px 13px, transparent 13px) 0 0 / 16px 100% space no-repeat;
+    }
+    .dot {
+      width: 20px;
+      height: 19px;
+      margin: -28px 0 0 -10px;
+      border-radius: 6px;
+      background:
+        radial-gradient(circle at 6.5px 8px, #222 1.5px, transparent 2px),
+        radial-gradient(circle at 13.5px 8px, #222 1.5px, transparent 2px),
+        radial-gradient(circle at 10px 0, transparent 4.2px, #222 4.6px 5.4px, transparent 5.8px) 0 10px / 20px 9px no-repeat,
+        linear-gradient(90deg, #ffd21f 60%, #e0b000);
+      box-shadow: 0 2px 3px rgba(0, 0, 0, .4);
+    }
+    .dot::before {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: -4px;
+      width: 10px;
+      height: 5px;
+      border-radius: 2px 2px 0 0;
+      background: linear-gradient(90deg, #ffdc4a 60%, #e0b000);
+    }
+```
+
+</details>
+
+### Candles
+
+The warmer the room, the taller the candle. The line beside it shows how far it went up and down today.
+
+<img width="392" alt="Four burning candles of different height on brass holders in front of a dark red wall" src="images/show-candles.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-candles.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+stops: [[18, '#6fa8dc'], [20, '#e8b35c'], [23, '#ff6a3d']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #ffe9c9;
+      --secondary-text-color: #c49a78;
+      padding: 12px 10px 14px;
+      border: 1px solid #5a2a1c;
+      background:
+        linear-gradient(transparent calc(100% - 67px), #5a3018 calc(100% - 67px), #2c1409),
+        radial-gradient(ellipse 75% 60% at 50% 42%, #8a3a1c, #3a1210 70%, #1f0909);
+    }
+    .header { justify-content: center; font: italic 22px Georgia, serif; }
+    .rows { grid-template-columns: none; grid-auto-columns: 1fr; gap: 2px 0; padding: 0; text-align: center; }
+    .now { grid-row: 1; font: 20px Georgia, serif; }
+    .bar { grid-row: 2; }
+    .name { grid-row: 3; font: 14px Georgia, serif; }
+    .mx { grid-row: 4; }
+    .mn { grid-row: 5; }
+    .now, .mn { text-align: center; }
+    .mx::before { content: '↑ '; }
+    .mn::before { content: '↓ '; }
+    .axis, .tick { display: none; }
+    .bar {
+      justify-self: center;
+      width: 150px;
+      height: 30px;
+      margin: 82px -60px 68px;
+      rotate: -90deg;
+      background: none;
+      clip-path: inset(-60px -70px -60px -10px);
+    }
+    .bar::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      left: -10px;
+      top: -12px;
+      width: 12px;
+      height: 54px;
+      border-radius: 10px 3px 3px 10px;
+      background: linear-gradient(#5e3f0e, #ffe39a 30%, #c9952e 55%, #6b470f);
+    }
+    .seg { top: 38px; bottom: -11px; border-radius: 2px; box-shadow: 0 0 8px rgba(255, 180, 90, .6); }
+    .dot {
+      width: 8px;
+      height: 30px;
+      margin: -15px 0 0 -8px;
+      border-radius: 40%;
+      background: linear-gradient(#cdb58a, #fff6dc 45%, #ffe2a0 60%, #a88a5c);
+      box-shadow: 0 0 46px 26px rgba(255, 160, 60, .32);
+    }
+    .dot::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      right: 4px;
+      width: 190px;
+      height: 30px;
+      background:
+        linear-gradient(90deg, transparent calc(100% - 60px), rgba(255, 176, 74, .75)),
+        linear-gradient(#a98f66, #fbeecb 38%, #efdcb0 62%, #94794f);
+    }
+    .dot::after {
+      content: '';
+      position: absolute;
+      left: 8px;
+      top: 3px;
+      width: 16px;
+      height: 16px;
+      rotate: 45deg;
+      transform-origin: 20% 80%;
+      border-radius: 70% 0 70% 60%;
+      background: radial-gradient(circle at 25% 75%, #6fa8ff 8%, #fff8d8 26%, #ffd35c 60%, #ff8a1f);
+      box-shadow: 0 0 16px 5px rgba(255, 190, 80, .8);
+      animation: flicker 2.6s ease-in-out infinite;
+    }
+    @keyframes flicker {
+      25% { transform: scale(1.12, .94); }
+      45% { transform: scale(.94, 1.05) rotate(4deg); }
+      70% { transform: scale(1.06) rotate(-4deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dot::after { animation: none; }
+    }
+```
+
+</details>
+
+### Tuner
+
+A radio from 1974: brushed metal, a green glowing scale and a red needle on the reading.
+
+<img width="392" alt="Brushed aluminium front with a black dial, green glowing scale, red needles and two round knobs" src="images/show-tuner.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-tuner.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+name_width: 82
+stops: [[18, '#4fb8ff'], [20, '#8dffb0'], [22, '#ffe27a'], [23, '#ff7a4d']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #c9ffd9;
+      --secondary-text-color: #7fd39a;
+      position: relative;
+      padding: 12px 24px 78px;
+      border: 0;
+      border-radius: 5px;
+      background:
+        linear-gradient(90deg, #4a2714, #7a4626 5px, #5a3019 12px, transparent 12px calc(100% - 12px), #5a3019 calc(100% - 12px), #7a4626 calc(100% - 5px), #4a2714),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .1) 0 1px, transparent 1px 3px, rgba(0, 0, 0, .05) 3px 4px, transparent 4px 7px),
+        linear-gradient(#e3e4e5, #b4b7ba 50%, #d5d7d9);
+    }
+    .header {
+      padding: 0 2px 10px;
+      font: italic 700 18px Georgia, serif;
+      color: #33363a;
+    }
+    .header::after {
+      content: 'STEREO';
+      margin-left: auto;
+      padding: 2px 7px;
+      font: 700 9px sans-serif;
+      letter-spacing: 1px;
+      color: #ff6a55;
+      border-radius: 2px;
+      background: #1b0d0b;
+      text-shadow: 0 0 6px #ff3a20;
+    }
+    .rows {
+      row-gap: 12px;
+      padding: 16px 12px 12px;
+      font-size: 12px;
+      text-shadow: 0 0 7px rgba(110, 255, 160, .7);
+      border-radius: 5px;
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, .13) 30%, transparent 30.5%),
+        radial-gradient(ellipse at 50% 60%, #12402a, #06150e 80%);
+      box-shadow: 0 0 0 3px #55595d, 0 1px 0 4px #fff, inset 0 4px 14px #000;
+    }
+    .now { font-size: 15px; }
+    .bar {
+      height: 18px;
+      border-radius: 0;
+      background:
+        repeating-linear-gradient(90deg, rgba(141, 255, 176, .75) 0 1px, transparent 1px 5%) 0 0 / 100% 7px no-repeat,
+        linear-gradient(rgba(141, 255, 176, .8), rgba(141, 255, 176, .8)) 0 100% / 100% 1px no-repeat;
+    }
+    .tick { background: #c9ffd9; }
+    .seg { top: 12px; bottom: 2px; border-radius: 0; box-shadow: 0 0 8px rgba(140, 255, 180, .6); }
+    .dot {
+      width: 2px;
+      height: 28px;
+      margin: -14px 0 0 -1px;
+      border-radius: 1px;
+      background: #ff3b26;
+      box-shadow: 0 0 7px 1px #ff3b26, 3px 2px 3px rgba(0, 0, 0, .6);
+    }
+    /* two knobs, brushed in circles */
+    ha-card::before, ha-card::after {
+      content: '';
+      position: absolute;
+      bottom: 14px;
+      left: 42px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      rotate: -40deg;
+      background:
+        linear-gradient(#ff5a3a, #ff5a3a) 50% 5px / 2px 12px no-repeat,
+        conic-gradient(#fff, #8d9196 12%, #e9eaeb 25%, #85898d 38%, #fff 50%, #8d9196 62%, #e9eaeb 75%, #85898d 88%, #fff);
+      box-shadow: 0 0 0 3px #7c8085, 0 0 0 4px #f4f4f4, 0 5px 9px 3px rgba(0, 0, 0, .45);
+    }
+    ha-card::after { left: auto; right: 42px; rotate: 65deg; }
+```
+
+</details>
+
+### Metro map
+
+Every full degree is a station. The thick line is the part that was served today, the train stands at the reading.
+
+<img width="392" alt="Pale city map with a blue river, coloured metro lines with white stations and a small white train" src="images/show-metro-map.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-metro-map.png theme=light -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+icon: mdi:subway-variant
+show_chart: false
+humidity: false
+reading_position: start
+stops: [[18, '#0067b1'], [20, '#00954c'], [22, '#f7a600'], [23, '#dc241f']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #14213d;
+      --secondary-text-color: #55607a;
+      padding: 0 0 12px;
+      border: 1px solid #c9c4b4;
+      font-family: 'Gill Sans', 'Helvetica Neue', Arial, sans-serif;
+      background:
+        radial-gradient(circle at 112% 62%, transparent 128px, #b7dcf0 129px 152px, transparent 153px),
+        radial-gradient(circle at -8% 34%, #d5e8c4 58px, transparent 59px),
+        radial-gradient(circle at 64% 108%, #d5e8c4 46px, transparent 47px),
+        #f6f3ea;
+    }
+    .header {
+      --secondary-text-color: #fff;
+      padding: 9px 14px;
+      color: #fff;
+      font-size: 18px;
+      background: #14213d;
+      border-bottom: 5px solid #dc241f;
+    }
+    .rows { grid-template-columns: auto 1fr auto !important; row-gap: 4px; padding: 14px 16px 0; }
+    .name { grid-column: 1 / 3; font-weight: 700; font-size: 15px; }
+    .now {
+      grid-column: 3;
+      padding: 1px 7px !important;
+      font-size: 14px;
+      color: #fff;
+      border-radius: 3px;
+      background: #14213d;
+    }
+    .mn { grid-column: 1; margin-bottom: 14px; }
+    .mx { grid-column: 3; margin-bottom: 14px; text-align: right; }
+    .axis { grid-column: 2 !important; margin: -12px 10px 0; font-weight: 700; }
+    .bar {
+      height: 5px;
+      margin: 9px 10px 23px;
+      border-radius: 3px;
+      background: #b9bcc4;
+    }
+    .seg { top: -4px; bottom: -4px; border-radius: 7px; }
+    .tick {
+      z-index: 1;
+      top: -4px;
+      width: 13px;
+      height: 13px;
+      margin-left: -6.5px;
+      box-sizing: border-box;
+      border: 3px solid #14213d;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .dot {
+      z-index: 2;
+      width: 36px;
+      height: 17px;
+      margin: -9px 0 0 -18px;
+      border-radius: 5px 11px 4px 4px;
+      box-shadow: 0 0 0 2px #14213d, 0 3px 6px 2px rgba(20, 33, 61, .35);
+      background:
+        linear-gradient(#14213d, #14213d) 4px 4px / 6px 5px no-repeat,
+        linear-gradient(#14213d, #14213d) 12px 4px / 6px 5px no-repeat,
+        linear-gradient(#14213d, #14213d) 20px 4px / 5px 5px no-repeat,
+        linear-gradient(#14213d, #14213d) 28px 4px / 8px 5px no-repeat,
+        linear-gradient(#fff 11px, #dc241f 11px 14px, #fff 14px);
+    }
+```
+
+</details>
+
+### Departure board
+
+Split flaps, one letter each. The letters need a font in which all are equally wide.
+
+<img width="392" alt="Black departure board with a yellow header, white letters on single flaps and yellow readings" src="images/show-split-flap.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-split-flap.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+icon: mdi:airplane-takeoff
+show_chart: false
+humidity: false
+name_width: 121
+stops: [[18, '#38a5ff'], [20, '#e8e8e0'], [22, '#ffc400'], [23, '#ff5a36']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.office_temperature
+  - sensor.hall_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #f4f3ec;
+      --secondary-text-color: #a7a79f;
+      padding: 0 0 14px;
+      border: 5px solid #2a2b2d;
+      border-radius: 6px;
+      background: linear-gradient(#141516, #1d1e20);
+    }
+    .header {
+      --secondary-text-color: #111;
+      padding: 9px 12px;
+      font: 700 18px Helvetica, Arial, sans-serif;
+      color: #111;
+      background: #ffc400;
+    }
+    .rows { row-gap: 9px; padding: 14px 8px 0; font: 700 12px/22px Menlo, 'Roboto Mono', monospace; }
+    /* one flap per letter: as wide as a letter plus its spacing, with the split in the middle */
+    .name, .now {
+      padding-left: 2px;
+      font: 700 13px/22px Menlo, 'Roboto Mono', monospace;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      text-overflow: clip;
+      background:
+        linear-gradient(transparent 10.5px, #000 10.5px 11.5px, transparent 11.5px),
+        linear-gradient(90deg, transparent calc(100% - 1.5px), #161718 0) 0 0 / calc(1ch + 3px) 100%,
+        linear-gradient(#3a3c40, #2b2d30 50%, #35373b 50%, #2a2c2f);
+      border-radius: 2px;
+    }
+    .now { color: #ffc400; }
+    .axis { font-size: 10px; }
+    .bar { height: 14px; border-radius: 0; background: #34363a; }
+    /* the gaps lie over range and board alike */
+    .bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(transparent 6.5px, #111 6.5px 7.5px, transparent 7.5px),
+        repeating-linear-gradient(90deg, transparent 0 5px, #18191b 5px 7px);
+    }
+    .tick { display: none; }
+    .seg { border-radius: 0; }
+    .dot {
+      z-index: 1;
+      width: 7px;
+      height: 20px;
+      margin: -10px 0 0 -3px;
+      border-radius: 1px;
+      background: #fff;
+      box-shadow: 0 0 0 2px #141516;
+    }
+```
+
+</details>
+
+### Arcade
+
+The coloured dots are the range of the day, the hungry one is the reading.
+
+<img width="392" alt="Black arcade screen with blue mazes, coloured dots and a yellow round figure with an open mouth" src="images/show-arcade.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-arcade.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+reading_position: start
+stops: [[18, '#0090ff'], [20, '#b000ff'], [22, '#ff7000'], [23, '#ff0000']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #fff;
+      --secondary-text-color: #ffb8ae;
+      padding: 10px 6px 14px;
+      border: 3px solid #1c1c22;
+      border-radius: 14px;
+      font: 700 13px ui-monospace, 'Courier New', monospace;
+      text-transform: uppercase;
+      background: radial-gradient(ellipse at 50% 40%, #0a0a1c, #000 75%);
+    }
+    .header { justify-content: center; font: inherit; font-size: 18px; letter-spacing: 4px; color: #ffe600; }
+    .header::before { content: '1UP'; margin-right: auto; font-size: 12px; letter-spacing: 1px; color: #ff2a2a; }
+    .header::after { content: '●●●'; margin-left: auto; font-size: 12px; letter-spacing: 2px; }
+    .rows { grid-template-columns: auto 1fr auto !important; row-gap: 5px; font-size: inherit; }
+    .name { grid-column: 1 / 3; }
+    .now { grid-column: 3; font: inherit; font-size: 16px; color: #ffe600; }
+    .mn { grid-column: 1; }
+    .mx { grid-column: 3; }
+    .axis { display: none; }
+    .bar {
+      height: 26px;
+      margin-bottom: 10px;
+      border-radius: 9px;
+      border: 2px solid #2121ff;
+      box-shadow: inset 0 0 0 2px #000, inset 0 0 0 3px #2121ff;
+      isolation: isolate;
+      background: radial-gradient(circle, #6a6a80 3px, #000 4px) 0 / 13px 100%;
+    }
+    .tick { display: none; }
+    /* lights up the dots below it */
+    .seg { inset-block: 4px; border-radius: 0; mix-blend-mode: color-dodge; }
+    .dot {
+      width: 22px;
+      height: 22px;
+      margin: -11px 0 0 -11px;
+      box-shadow: none;
+      background: #000;
+    }
+    .dot::before, .dot::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 50%;
+      border-radius: 11px 11px 0 0;
+      background: #ffe600;
+      transform-origin: 50% 100%;
+      rotate: -32deg;
+      animation: chomp .5s ease-in-out infinite alternate;
+    }
+    .dot::after { scale: 1 -1; rotate: 32deg; animation-name: chomp-below; }
+    @keyframes chomp { to { rotate: -4deg; } }
+    @keyframes chomp-below { to { rotate: 4deg; } }
+    @media (prefers-reduced-motion: reduce) {
+      .dot::before, .dot::after { animation: none; }
+    }
+```
+
+</details>
+
+### Comic
+
+Thick outlines, print dots and a bang behind every reading.
+
+<img width="392" alt="Yellow comic page with print dots, a slanted title box, thick black outlines and red stars behind the readings" src="images/show-comic.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-comic.png theme=light -->
+```yaml
+type: custom:temp-range-card
+title: Indoor!
+humidity: false
+name_width: 96
+stops: [[18, '#2f9bff'], [20, '#4fd06a'], [22, '#ff9f1c'], [23, '#ff2e2e']]
+entities:
+  - entity: sensor.living_room_temperature
+    color: '#e0202b'
+  - entity: sensor.kitchen_temperature
+    color: '#1769ff'
+  - entity: sensor.bedroom_temperature
+    color: '#0a8f3c'
+card_mod:
+  style: |
+    ha-card {
+      --ha-card-border-width: 0;
+      --ha-card-box-shadow: none;
+      --ha-card-background: none;
+      --card-background-color: #fff;
+      --primary-text-color: #111;
+      --secondary-text-color: #111;
+      --divider-color: rgba(0, 0, 0, .16);
+      padding: 14px 12px 16px;
+      border: 4px solid #111;
+      border-radius: 0;
+      font-family: 'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', cursive;
+      background:
+        radial-gradient(circle, rgba(255, 120, 0, .55) 22%, transparent 26%) 0 0 / 9px 9px,
+        linear-gradient(160deg, #ffe93b 30%, #ffc400);
+    }
+    .header {
+      width: max-content;
+      margin: 0 0 10px 4px;
+      padding: 3px 16px;
+      font: italic 900 25px Impact, 'Arial Black', sans-serif;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: 3px solid #111;
+      background: #fff;
+      box-shadow: 5px 5px 0 #111;
+      rotate: -3deg;
+    }
+    .chart {
+      margin: 0 0 6px;
+      padding: 0;
+      border: 3px solid #111;
+      background: #fff;
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, .85);
+    }
+    .rows { row-gap: 6px; padding: 14px 0 0; font-weight: 700; }
+    .name { font-size: 14px; }
+    .now {
+      margin-right: -4px;
+      padding: 17px 12px;
+      text-align: center;
+      font: italic 900 16px Impact, 'Arial Black', sans-serif;
+      color: #fff;
+      text-shadow: 1px 1px 0 #111, -1px -1px 0 #111, 1px -1px 0 #111, -1px 1px 0 #111;
+      background: linear-gradient(#ff4b2b, #d8101c);
+      clip-path: polygon(50% 0, 60% 18%, 77% 4%, 78% 24%, 98% 20%, 88% 40%, 100% 52%, 86% 62%, 96% 82%, 75% 78%, 70% 98%, 55% 82%, 40% 100%, 33% 80%, 12% 92%, 17% 70%, 0 64%, 13% 48%, 2% 28%, 23% 27%, 26% 5%, 41% 19%);
+    }
+    .hnow { color: #fff; text-shadow: none; }
+    .bar { height: 14px; border: 3px solid #111; border-radius: 9px; background: #fff; }
+    .tick { display: none; }
+    .bar .seg { border-radius: 6px; box-shadow: 0 0 0 2px #111; }
+    .bar .seg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 6px;
+      background: radial-gradient(circle, rgba(255, 255, 255, .6) 25%, transparent 30%) 0 0 / 5px 5px;
+    }
+    .dot {
+      width: 15px;
+      height: 15px;
+      margin: -7.5px 0 0 -7.5px;
+      background: radial-gradient(circle at 65% 35%, #fff 18%, #ffe93b 22%);
+      box-shadow: 0 0 0 3px #111;
+    }
+```
+
+</details>
+
+### Starship
+
+A console from the 24th century. Works best with a narrow font such as Antonio, if your theme loads one.
+
+<img width="392" alt="Black console with orange, lilac and blue blocks, a large rounded corner and flat bars" src="images/show-starship.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-starship.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+humidity: false
+name_width: 92
+stops: [[18, '#6688ff'], [20, '#cc99cc'], [22, '#ff9933'], [23, '#ff5533']]
+entities:
+  - entity: sensor.living_room_temperature
+    color: '#ffe680'
+  - entity: sensor.kitchen_temperature
+    color: '#ff5533'
+  - entity: sensor.bedroom_temperature
+    color: '#5a7dff'
+card_mod:
+  style: |
+    ha-card {
+      --ha-card-background: none;
+      --ha-card-border-width: 0;
+      --ha-card-box-shadow: none;
+      --card-background-color: #000;
+      --primary-text-color: #ffcc99;
+      --secondary-text-color: #cc99cc;
+      --divider-color: rgba(153, 170, 255, .22);
+      position: relative;
+      padding: 0 0 26px 66px;
+      border: 0;
+      border-radius: 34px 0 0 34px;
+      font-family: Antonio, Oswald, 'DIN Condensed', 'Arial Narrow', sans-serif;
+      background:
+        radial-gradient(circle at 100% 100%, #000 21px, #ff9933 22px) 56px 30px / 22px 22px no-repeat,
+        radial-gradient(circle at 100% 0, #000 21px, #9977cc 22px) 56px calc(100% - 12px) / 22px 22px no-repeat,
+        linear-gradient(#9977cc, #9977cc) 0 100% / 100% 12px no-repeat,
+        linear-gradient(#ff9933 118px, #000 118px 122px, #cc99cc 122px 196px, #000 196px 200px, #ffcc66 200px 246px, #000 246px 250px, #6688ff 250px calc(100% - 74px), #000 calc(100% - 74px) calc(100% - 70px), #9977cc 0) 0 0 / 56px 100% no-repeat,
+        #000;
+    }
+    .header {
+      position: relative;
+      margin-left: -66px;
+      height: 30px;
+      box-sizing: border-box;
+      justify-content: flex-end;
+      padding: 4px 18px 0;
+      font-size: 22px;
+      line-height: 1;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #ff9933;
+      background: linear-gradient(90deg, #ff9933 calc(100% - 118px), #000 0 calc(100% - 8px), #ff9933 0);
+    }
+    /* the °C / % switch, if you show humidity: in the chart */
+    .header .mode { position: absolute; top: calc(100% + 16px); right: 20px; }
+    .chart { padding: 16px 8px 0 14px; }
+    .rows { gap: 8px 4px; padding: 10px 8px 0 6px; font-size: 16px; }
+    .name {
+      padding: 2px 6px;
+      text-align: right;
+      text-transform: uppercase;
+      font-size: 15px;
+      color: #000;
+      border-radius: 12px 0 0 12px;
+      background: #cc99cc;
+    }
+    .now { font-size: 21px; font-weight: 500; }
+    .bar { height: 18px; border-radius: 0; background: rgba(153, 170, 255, .2); }
+    .tick { background: #000; width: 2px; z-index: 1; }
+    .seg { border-radius: 0; }
+    .dot {
+      z-index: 2;
+      width: 8px;
+      height: 26px;
+      margin: -13px 0 0 -4px;
+      border-radius: 4px;
+      background: #fff;
+      box-shadow: 0 0 0 2px #000;
+    }
+```
+
+</details>
+
+### Enamel sign
+
+Thermometers as they hung next to the kitchen door. The liquid stands at the reading, the coloured line beside the glass is the range.
+
+<img width="392" alt="Cream enamel sign with a blue border, four glass thermometers with red liquid" src="images/show-thermometers.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-thermometers.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+stops: [[18, '#2b5fa8'], [20, '#8f8a7a'], [23, '#c8281e']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #1d3a6e;
+      --secondary-text-color: #5b6478;
+      padding: 14px 14px 18px;
+      border: 5px solid #1d3a6e;
+      border-radius: 18px;
+      box-shadow: inset 0 0 0 3px #f6efdc, inset 0 0 0 4px #1d3a6e;
+      background:
+        radial-gradient(circle at 16px 16px, #7d7a70 3px, transparent 4px),
+        radial-gradient(circle at calc(100% - 16px) 16px, #7d7a70 3px, transparent 4px),
+        linear-gradient(125deg, rgba(255, 255, 255, .7) 18%, transparent 19% 24%, rgba(255, 255, 255, .5) 25% 28%, transparent 29%),
+        #f6efdc;
+    }
+    .header { justify-content: center; padding: 2px 0 6px; font: 700 26px Georgia, serif; letter-spacing: 1px; }
+    .rows { grid-template-columns: none; grid-auto-columns: 1fr; gap: 4px 0; padding: 0; text-align: center; }
+    .now { grid-row: 1; font: 700 20px Georgia, serif; }
+    .mx { grid-row: 2; }
+    .bar { grid-row: 3; }
+    .mn { grid-row: 4; }
+    .name { grid-row: 5; font: italic 14px Georgia, serif; }
+    .now, .mn { text-align: center; }
+    .axis { display: none; }
+    .bar {
+      justify-self: center;
+      width: 170px;
+      height: 12px;
+      margin: 82px -60px 104px;
+      rotate: -90deg;
+      border-radius: 0 8px 8px 0;
+      background: linear-gradient(#cfd8dc, #fff 35%, #e8eef0 60%, #b9c4c9);
+      box-shadow: 0 0 0 1px #8d989d, 0 0 0 5px #fffaf0, 0 0 0 6px #b8a988;
+    }
+    .bar::before {
+      content: '';
+      position: absolute;
+      z-index: 2;
+      left: -21px;
+      top: -6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 68% 34%, #ffb3a8 8%, #d8281c 30%, #8e120b);
+    }
+    .tick { top: -14px; bottom: 14px; width: 1.5px; background: #1d3a6e; }
+    .seg { top: 19px; bottom: -10px; border-radius: 2px; }
+    /* the reading's dot is the top of the liquid; it draws the column down to the bulb */
+    .dot {
+      width: 6px;
+      height: 6px;
+      margin: -3px 0 0 -6px;
+      background: #d8281c;
+      box-shadow: none;
+    }
+    .bar { clip-path: inset(-20px -20px -20px -21px); }
+    .dot::before {
+      content: '';
+      position: absolute;
+      right: 3px;
+      width: 200px;
+      height: 6px;
+      background: linear-gradient(#a3160d, #ff6a5c 35%, #d8281c 60%, #9c130b);
+    }
+```
+
+</details>
+
+### Knitted
+
+Wool with a Nordic border, bars like scarves and wooden buttons.
+
+<img width="392" alt="Dark red knitted wool with a white zigzag border, knitted bars and brown wooden buttons with four holes" src="images/show-knitted.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-knitted.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+stops: [[18, '#5b8fb9'], [20, '#e9e2d0'], [22, '#e0a03a'], [23, '#e06a3a']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #fff6e6;
+      --secondary-text-color: #f0cfc4;
+      position: relative;
+      isolation: isolate;
+      padding: 12px 6px 40px;
+      border: 0;
+      border-radius: 20px;
+      background:
+        conic-gradient(from 135deg at 50% 0, #f3ead8 90deg, transparent 0) 0 48px / 20px 10px repeat-x,
+        conic-gradient(from -45deg at 50% 100%, #f3ead8 90deg, transparent 0) 0 62px / 20px 10px repeat-x,
+        conic-gradient(from 135deg at 50% 0, #f3ead8 90deg, transparent 0) 0 calc(100% - 24px) / 20px 10px repeat-x,
+        conic-gradient(from -45deg at 50% 100%, #f3ead8 90deg, transparent 0) 0 calc(100% - 10px) / 20px 10px repeat-x,
+        #a02c2c;
+    }
+    /* the stitches: slanted to the right in every other column, to the left in between */
+    ha-card::before, ha-card::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: repeating-linear-gradient(28deg, rgba(0, 0, 0, .36) 0 1px, transparent 2.5px 4px, rgba(255, 255, 255, .13) 5px, rgba(0, 0, 0, .36) 7px);
+      mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 10px);
+    }
+    ha-card::after { scale: -1 1; }
+    .header { justify-content: center; padding-bottom: 46px; font: 700 21px Georgia, serif; text-shadow: 0 2px 3px rgba(0, 0, 0, .5); }
+    .rows { row-gap: 16px; font-weight: 600; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+    .now { font-size: 16px; }
+    .axis { margin-top: 0; }
+    .bar {
+      height: 18px;
+      border-radius: 5px;
+      background: rgba(50, 5, 5, .45);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, .5);
+    }
+    .tick { display: none; }
+    .seg { border-radius: 3px; box-shadow: 0 2px 4px rgba(0, 0, 0, .5); }
+    .seg::before, .seg::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 50%;
+      background: repeating-linear-gradient(58deg, rgba(70, 30, 10, .5) 0 1px, transparent 2px 4px, rgba(70, 30, 10, .5) 5px);
+    }
+    .seg::after { inset: 50% 0 0; scale: 1 -1; }
+    .dot {
+      width: 24px;
+      height: 24px;
+      margin: -12px 0 0 -12px;
+      background:
+        radial-gradient(circle at 9px 9px, #2e1808 1.8px, transparent 2.3px),
+        radial-gradient(circle at 15px 9px, #2e1808 1.8px, transparent 2.3px),
+        radial-gradient(circle at 9px 15px, #2e1808 1.8px, transparent 2.3px),
+        radial-gradient(circle at 15px 15px, #2e1808 1.8px, transparent 2.3px),
+        radial-gradient(circle, transparent 7.5px, rgba(50, 25, 8, .55) 8.5px, transparent 9.5px),
+        repeating-radial-gradient(ellipse at 20% -40%, #b97f45 0 2px, #a56c36 4px);
+      box-shadow: 0 3px 5px rgba(0, 0, 0, .6), inset 0 1px 1px rgba(255, 230, 190, .7);
+    }
+```
+
+</details>
+
+### Blueprint
+
+The range as a dimension line, the reading as a drill hole. With the chart, drawn in chalk white.
+
+<img width="392" alt="Blue drawing paper with a white grid, dimension lines with arrows and cross hairs, and a chart in pale lines" src="images/show-blueprint.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-blueprint.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+humidity: false
+name_width: 96
+entities:
+  - entity: sensor.living_room_temperature
+    color: '#ffffff'
+  - entity: sensor.kitchen_temperature
+    color: '#ffd98a'
+  - entity: sensor.bedroom_temperature
+    color: '#8fe3ff'
+card_mod:
+  style: |
+    ha-card {
+      --ha-card-background: none;
+      --ha-card-border-width: 0;
+      --ha-card-box-shadow: none;
+      --card-background-color: #12458c;
+      --primary-text-color: #f2f8ff;
+      --secondary-text-color: #bcd6f5;
+      --divider-color: rgba(255, 255, 255, .28);
+      padding: 10px 10px 16px;
+      border: 0;
+      border-radius: 2px;
+      font-family: 'Courier New', monospace;
+      box-shadow: inset 0 0 0 6px #12458c, inset 0 0 0 7px rgba(255, 255, 255, .8);
+      background:
+        linear-gradient(rgba(255, 255, 255, .13) 1px, transparent 1px) 0 0 / 100% 50px,
+        linear-gradient(90deg, rgba(255, 255, 255, .13) 1px, transparent 1px) 0 0 / 50px 100%,
+        linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px) 0 0 / 100% 10px,
+        linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px) 0 0 / 10px 100%,
+        #12458c;
+    }
+    .header {
+      position: relative;
+      margin: 0 4px;
+      padding: 6px 4px;
+      font: 700 17px 'Courier New', monospace;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      border-bottom: 1px solid rgba(255, 255, 255, .8);
+    }
+    .header::after {
+      content: 'M 1:1  SHEET 1/1';
+      margin-left: auto;
+      padding-left: 10px;
+      font-size: 10px;
+      letter-spacing: 0;
+      white-space: pre;
+      border-left: 1px solid rgba(255, 255, 255, .8);
+    }
+    /* the °C / % switch, if you show humidity: in the chart */
+    .header .mode { position: absolute; top: calc(100% + 16px); right: 20px; }
+    .rows { row-gap: 20px; font-size: 12px; }
+    .now { font-weight: 700; }
+    .bar {
+      height: 14px;
+      border-radius: 0;
+      background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(255, 255, 255, .3) 5px 6px);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55);
+    }
+    .tick { top: 14px; bottom: -4px; background: #fff; }
+    .bar .seg {
+      top: -9px;
+      bottom: -4px;
+      border-radius: 0;
+      border: solid #fff;
+      border-width: 0 1px;
+      background: linear-gradient(#fff, #fff) 0 4px / 100% 1px no-repeat !important;
+    }
+    .bar .seg::before, .bar .seg::after {
+      content: '';
+      position: absolute;
+      top: 1px;
+      left: 0;
+      width: 9px;
+      height: 7px;
+      background: #fff;
+      clip-path: polygon(0 50%, 100% 0, 100% 100%);
+    }
+    .bar .seg::after { left: auto; right: 0; scale: -1 1; }
+    .bar .dot {
+      width: 27px;
+      height: 27px;
+      margin: -13.5px 0 0 -13.5px;
+      box-shadow: none;
+      background:
+        linear-gradient(#ffd98a, #ffd98a) 50% / 1px 100% no-repeat,
+        linear-gradient(#ffd98a, #ffd98a) 50% / 100% 1px no-repeat,
+        radial-gradient(circle, #12458c 5px, #ffd98a 5.5px 7px, transparent 7.5px);
+    }
+```
+
+</details>
+
+### Race track
+
+One lane per room. The car is the reading, the coloured tarmac is where it has been today.
+
+<img width="392" alt="Green meadow with grey race tracks, red and white kerbs and a red racing car seen from above" src="images/show-race-track.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-race-track.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+icon: mdi:flag-checkered
+show_chart: false
+humidity: false
+reading_position: start
+stops: [[18, '#4aa3ff'], [20, '#9aa0a6'], [22, '#ffb02e'], [23, '#ff5136']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #fff;
+      --secondary-text-color: #e3f3d6;
+      padding: 0 0 12px;
+      border: 0;
+      background: repeating-linear-gradient(100deg, #4c9a3a 0 26px, #458f35 26px 52px);
+    }
+    .header {
+      padding: 10px 14px 20px;
+      font: italic 800 20px sans-serif;
+      text-transform: uppercase;
+      background:
+        repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 100% / 12px 12px repeat-x,
+        linear-gradient(#c8161d, #a50f16);
+    }
+    .header { --secondary-text-color: #fff; }
+    /* two lines per room: name and reading, then the lane */
+    .rows { grid-template-columns: auto 1fr auto !important; row-gap: 6px; padding: 10px 14px 0; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+    .name { grid-column: 1 / 3; font-weight: 700; font-size: 14px; }
+    .now { grid-column: 3; font: italic 800 17px sans-serif; }
+    .mn { grid-column: 1; margin-bottom: 8px; }
+    .mx { grid-column: 3; margin-bottom: 8px; }
+    .axis { grid-column: 2 !important; margin-top: 0; }
+    .bar {
+      height: 28px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      background:
+        repeating-linear-gradient(90deg, #e8232b 0 9px, #fff 9px 18px) 0 0 / 100% 4px no-repeat,
+        repeating-linear-gradient(90deg, #fff 0 9px, #e8232b 9px 18px) 0 100% / 100% 4px no-repeat,
+        #4a4d52;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, .4);
+    }
+    .bar::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 13px 0;
+      background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .85) 0 8px, transparent 8px 18px);
+    }
+    .tick { display: none; }
+    .seg { top: 4px; bottom: 4px; border-radius: 0; opacity: .75; }
+    .dot {
+      z-index: 2;
+      width: 34px;
+      height: 16px;
+      margin: -8px 0 0 -17px;
+      border-radius: 0;
+      box-shadow: none;
+      scale: 1.2;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55));
+      background:
+        radial-gradient(circle at 15px 8px, #ffd23f 2px, #111 2.5px 4px, transparent 4.5px),
+        linear-gradient(#111, #111) 5px 0 / 8px 4px,
+        linear-gradient(#111, #111) 5px 12px / 8px 4px,
+        linear-gradient(#111, #111) 23px 1px / 6px 3px,
+        linear-gradient(#111, #111) 23px 12px / 6px 3px,
+        linear-gradient(#fff, #fff) 0 1px / 3px 14px,
+        linear-gradient(#fff, #fff) 31px 1px / 3px 14px,
+        linear-gradient(#e10b17, #e10b17) 3px 4px / 17px 8px,
+        linear-gradient(#e10b17, #ff4a3d, #e10b17) 18px 6px / 14px 4px;
+      background-repeat: no-repeat;
+    }
+```
+
+</details>
+
+### Zen garden
+
+Stones in raked sand. The groove is the range of the day.
+
+<img width="392" alt="Light sand with fine raked lines and round grey stones with rings around them" src="images/show-zen-garden.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-zen-garden.png theme=light -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+reading_position: start
+stops: [[18, '#8fa9ad'], [20, '#a3ac86'], [23, '#c08f6a']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #4a4438;
+      --secondary-text-color: #857b68;
+      position: relative;
+      padding: 22px 16px 26px;
+      border: 7px solid #4b3f34;
+      border-radius: 3px;
+      box-shadow: inset 0 3px 9px rgba(60, 45, 25, .55);
+      background: repeating-linear-gradient(#ece2cc 0 3px, #ddd0b5 5px, #cfc1a3 6px, #f5eddb 7px, #ece2cc 8px);
+    }
+    .header { justify-content: center; padding: 0 0 14px; font: 300 21px 'Hiragino Mincho ProN', Georgia, serif; letter-spacing: 9px; }
+    .rows { grid-template-columns: auto 1fr auto !important; row-gap: 0; }
+    .name { grid-column: 1 / 3; }
+    .now { grid-column: 3; }
+    /* smooth sand under the writing */
+    .name, .now, .mn, .mx, .header { text-shadow: 0 0 4px #ece2cc, 0 0 4px #ece2cc, 0 0 7px #ece2cc; }
+    .now { font: 400 18px 'Hiragino Mincho ProN', Georgia, serif; }
+    .name { font: 400 16px 'Hiragino Mincho ProN', Georgia, serif; }
+    .mn { grid-column: 1; }
+    .mx { grid-column: 3; }
+    .axis, .tick { display: none; }
+    .bar { height: 48px; margin: 0 10px; background: none; }
+    .seg {
+      top: 21px;
+      bottom: 21px;
+      opacity: .85;
+      box-shadow: inset 0 1px 2px rgba(60, 45, 25, .6), 0 1px 0 #fff8e8;
+    }
+    .dot {
+      width: 32px;
+      height: 22px;
+      margin: -11px 0 0 -16px;
+      border-radius: 52% 48% 45% 55% / 60% 55% 45% 40%;
+      background: radial-gradient(ellipse at 36% 24%, #b9b8b2, #77766f 45%, #45443f 85%);
+      box-shadow:
+        2px 5px 6px 1px rgba(50, 38, 20, .5),
+        0 0 0 4px #ece2cc, 0 0 0 5px #c4b595,
+        0 0 0 9px #ece2cc, 0 0 0 10px #cabc9d,
+        0 0 0 14px #ece2cc, 0 0 0 15px #d3c6a9;
+    }
+    ha-card::after {
+      content: '';
+      position: absolute;
+      right: 16px;
+      top: 13px;
+      width: 24px;
+      height: 24px;
+      rotate: 24deg;
+      background: linear-gradient(135deg, #d8492f, #a62a1c);
+      clip-path: polygon(50% 0, 58% 26%, 76% 14%, 71% 37%, 100% 35%, 79% 53%, 88% 68%, 56% 66%, 52% 100%, 48% 100%, 45% 66%, 12% 68%, 21% 53%, 0 35%, 29% 37%, 24% 14%, 42% 26%);
+      filter: drop-shadow(1px 2px 1px rgba(50, 38, 20, .5));
+    }
+```
+
+</details>
+
+### Receipt
+
+Your rooms, itemised. The paper is torn off at the bottom, where the bar code cannot be scanned.
+
+<img width="392" alt="White till receipt with a jagged edge, typewriter letters, dotted lines and a bar code" src="images/show-receipt.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-receipt.png theme=light -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+reading_position: start
+stops: [[0, '#222'], [40, '#222']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.office_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #222;
+      --secondary-text-color: #4c4c4c;
+      max-width: 330px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+      border: 0;
+      border-radius: 0;
+      font: 13px 'Courier New', monospace;
+      background: linear-gradient(90deg, #efeeea, #fffefa 12% 86%, #ecebe6);
+      mask:
+        conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 0 100% / 14px 7px repeat-x,
+        linear-gradient(#000, #000) 0 0 / 100% calc(100% - 7px) no-repeat;
+    }
+    .header {
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 0 0 10px;
+      font: 700 24px 'Courier New', monospace;
+      text-transform: uppercase;
+      letter-spacing: 6px;
+      border-bottom: 2px dashed #777;
+    }
+    .header::after {
+      content: 'Thank you for heating with us';
+      flex-basis: 100%;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .rows { grid-template-columns: auto 1fr auto !important; row-gap: 3px; padding: 12px 0; }
+    .name { grid-column: 1 / 3; text-transform: uppercase; text-overflow: clip; font-weight: 700; }
+    .name::after { content: ' ................................'; font-weight: 400; }
+    .now { grid-column: 3; font: 700 15px 'Courier New', monospace; }
+    .mn { grid-column: 1; margin-bottom: 9px; padding-left: 12px; }
+    .mx { grid-column: 3; margin-bottom: 9px; }
+    .axis { display: none; }
+    .bar {
+      height: 7px;
+      margin-bottom: 9px;
+      border-radius: 0;
+      background: repeating-linear-gradient(90deg, #888 0 3px, transparent 3px 7px) 0 50% / 100% 1px no-repeat;
+    }
+    .tick { display: none; }
+    .seg { top: 2px; bottom: 2px; border-radius: 0; }
+    .dot { width: 5px; height: 15px; margin: -7.5px 0 0 -2.5px; border-radius: 0; background: #222; box-shadow: 0 0 0 2px #fffefa; }
+    ha-card::after {
+      content: '';
+      display: block;
+      height: 46px;
+      margin: 0 26px;
+      background:
+        repeating-linear-gradient(90deg, #222 0 2px, transparent 2px 5px, #222 5px 6px, transparent 6px 11px, #222 11px 15px, transparent 15px 17px, #222 17px 18px, transparent 18px 23px),
+        repeating-linear-gradient(90deg, transparent 0 19px, #222 19px 22px, transparent 22px 41px);
+    }
+```
+
+</details>
 
 ### Windows XP
 
 The blue window with the green progress bars. The bars keep their meaning: blue is cold, green is fine, orange is warm.
 
-<img align="right" width="372" alt="Blue title bar with a red close button, beige window, bars made of coloured blocks" src="images/style-xp.png">
+<img width="380" alt="Blue title bar with a red close button, beige window, bars made of coloured blocks" src="images/style-xp.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-xp.png theme=light bg=1 -->
 ```yaml
@@ -693,13 +2737,16 @@ card_mod:
     }
 ```
 
-<br clear="right">
+</details>
 
 ### Windows 2000
 
 Flat grey, and every edge is made of four lines.
 
-<img align="right" width="372" alt="Grey window with a dark blue title bar, bevelled edges and dark blue blocks in the bars" src="images/style-2000.png">
+<img width="380" alt="Grey window with a dark blue title bar, bevelled edges and dark blue blocks in the bars" src="images/style-2000.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-2000.png theme=light bg=1 -->
 ```yaml
@@ -787,13 +2834,16 @@ card_mod:
     }
 ```
 
-<br clear="right">
+</details>
 
 ### Aqua
 
 Mac OS X 10.6: grey title bar, three buttons, and bars that look wet.
 
-<img align="right" width="372" alt="Window with red, yellow and green buttons, centred title and glossy bars" src="images/style-aqua.png">
+<img width="380" alt="Window with red, yellow and green buttons, centred title and glossy bars" src="images/style-aqua.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-aqua.png theme=light bg=1 -->
 ```yaml
@@ -890,16 +2940,17 @@ card_mod:
     }
 ```
 
-<br clear="right">
+</details>
 
 ### Christmas
 
 A string of lights, candy canes and gold baubles. The snow falls slowly and stands still for people who turned animations off; on an old wall tablet it costs some computing time. It is the last part of the CSS: leave it out from the comment on and the card stays without.
 
-<p align="center">
-<img width="372" alt="Dark green card with a string of lights, striped bars and gold baubles" src="images/style-christmas.png">
-<img width="372" alt="The same card with snow on its upper edge and falling snow" src="images/style-christmas-snow.png">
-</p>
+<img width="392" alt="Dark green card with a string of lights, striped bars and gold baubles" src="images/style-christmas.png">
+<img width="392" alt="The same card with snow on its upper edge and falling snow" src="images/style-christmas-snow.png">
+
+<details>
+<summary>Code</summary>
 
 <!-- picture: style-christmas.png until=snow -->
 <!-- picture: style-christmas-snow.png -->
@@ -1004,4 +3055,4 @@ card_mod:
     }
 ```
 
-These class names are part of the card's public side from v0.8 on: like options, they are not renamed.
+</details>

@@ -1,4 +1,4 @@
-// Takes the pictures of README.md, STYLES.md and SHOWCASE.md from the YAML next to them, so that a picture always shows what its code does.
+// Takes the pictures of README.md and STYLES.md from the YAML next to them, so that a picture always shows what its code does.
 //   node demo/readme.js <dir with node_modules/{playwright,js-yaml}> [picture name …]
 // A picture's code block has a line before it: <!-- picture: strip.png width=380 pick=2 -->
 // (options are the demo page's parameters: theme, pick, unit, width, annotate, bg; until=word ends the code before the CSS comment with that word). Every other YAML block is only tried.
@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path');
 const [deps, ...only] = process.argv.slice(2);
 const { chromium } = require(path.resolve(deps, 'node_modules/playwright')), yaml = require(path.resolve(deps, 'node_modules/js-yaml'));
-const root = path.join(__dirname, '..'), text = ['README.md', 'STYLES.md', 'SHOWCASE.md'].map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
+const root = path.join(__dirname, '..'), text = ['README.md', 'STYLES.md'].map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
 const blocks = [...text.matchAll(/((?:<!-- picture: .+? -->\n+)*)```yaml\n([\s\S]*?)```/g)].map(([, marks, code]) => ({
   pictures: [...marks.matchAll(/<!-- picture: (\S+)(.*?) -->/g)].map(([, name, rest]) => ({ name, options: Object.fromEntries(rest.trim().split(/\s+/).filter(Boolean).map((x) => x.split('='))) })), code,
 }));

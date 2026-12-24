@@ -1,2 +1,1 @@
-STYLES.md: 10 recipes, longest 84 lines | all fine
-SHOWCASE.md: 20 recipes, longest 86 lines | all fine
+30 recipes, longest 86 lines | all fine
