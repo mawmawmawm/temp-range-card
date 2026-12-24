@@ -9,9 +9,18 @@ decimals: 1.7                      | img: false | now: 20.4° | ticks: 6 | ws ho
 decimals: "2"                      | img: false | now: 20.40° | ticks: 6 | ws hours: 24 | fast: true 
 scale_max: 1e12                    | img: false | now: 20.4° | ticks: 2 | ws hours: 24 | fast: true 
 scale_min/max as text              | img: false | now: 20.4° | ticks: 3 | ws hours: 24 | fast: true 
+{}                                 | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px
+{"scale_max":25}                   | axis: 23 24 25 | dot: 100% | name: 100px
+{"scale_max":26}                   | axis: 24 25 26 | dot: 100% | name: 100px
+{"scale_max":27}                   | axis: 26 27 | dot: 100% | name: 100px
+{"scale_min":40}                   | axis: 40 41 42 | dot: 0% | name: 100px
+{"scale_min":30,"scale_max":10}    | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px
+{"name_width":-50}                 | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px
+{"name_width":"wide"}              | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px
+{"name_width":400}                 | axis: 26 27 28 29 30 31 | dot: 40% | name: 400px
 hours: 0                           | img: false | now: 20.4° | ticks: 6 | ws hours: 24 | fast: true 
 hours: -5                          | img: false | now: 20.4° | ticks: 6 | ws hours: 24 | fast: true 
 hours: "x"                         | img: false | now: 20.4° | ticks: 6 | ws hours: 24 | fast: true 
 hours: "48"                        | img: false | now: 20.4° | ticks: 6 | ws hours: 48 | fast: true 
 pwned: false
-expect: never img or pwned; HTML shows as text; decimals clamped to 0..20 (1.7 -> 1); 1e12 scale has a handful of ticks; unusable hours -> 24, "48" -> 48; text scale_min -> from the data
+expect: never img or pwned; HTML shows as text; decimals clamped to 0..20 (1.7 -> 1); 1e12 scale has a handful of ticks; unusable hours -> 24, "48" -> 48; text scale_min -> from the data; scale_max below the data ends the scale (dot 100%), min above max -> from the data; name_width not above 0 -> 100px

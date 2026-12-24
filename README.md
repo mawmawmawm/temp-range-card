@@ -728,7 +728,7 @@ Every sensor that any of the keys reaches, as in the target of an action.
 |---|---|---|
 | `show_scale` | `true` | scale row under the bars |
 | `scale_min`, `scale_max` | from the data | fixed scale; otherwise floor(lowest) … ceil(highest), ticks every 1/2/5/10/20/50/… |
-| `stops` | see below | bar colours `[[value, '#hex'], …]` in the card's unit, interpolated; hex colours only (*YAML only*) |
+| `stops` | see below | bar colours `[[value, '#hex'], …]` in the card's unit, lowest value first, interpolated; the same value twice makes a hard edge; hex colours only (*YAML only*) |
 
 Default `stops` (°C): `[[14, '#1c5cab'], [17, '#3987e5'], [19, '#898781'], [21, '#898781'], [23, '#e66767'], [26, '#c62f2f']]`. Sensors in °F get the same stops converted.
 
@@ -784,6 +784,8 @@ The word and icon of the total are Home Assistant's own for that entity: a senso
 The strip needs the chart and Home Assistant 2026.11. Its times come from the recorder, which keeps 10 days by default, so on longer charts strip and total cover the last 10 days. While the entity was unavailable, the line has a gap. Without any history there is no total, and the name opens the sensor.
 
 Some thermostats have no `hvac_action`. They only report that they are switched on, so the strip says `On` in the neutral colour. Up to v0.8.0-beta.3 it said `Heating`, and one floor heating got credit for 60 minutes when it had drawn power for 34. If the heater has a power sensor, a threshold helper on it is the better `activity_entity`; with `activity_color: '#c62f2f'` it is as red as the others. If your thermostat really heats whenever it is on, `activity_state: heat` takes its word for it.
+
+Others report too much. With Evohome (`ramses_cc`), `hvac_action` is `heating` as soon as a zone's heat demand is above 0 %, and radiator valves that modulate sit at 15 to 40 % most of the day, so the line is one long red pill. A template `binary_sensor` that compares the demand with its own 24 h median (Statistics helper) shows when a zone calls for more heat than usual, and works as `activity_entity` like the power helper above. It misses steady heating on a cold day, because the median rises with it. A fixed limit does not have that problem, but each zone has its own resting level.
 
 ### Other sensors
 

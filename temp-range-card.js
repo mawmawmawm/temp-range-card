@@ -417,13 +417,18 @@ class TempRangeCard extends HTMLElement {
     this._rows = this._explicit;
     this._kind = config.sensor_type || 'temperature';
     this._config = { chart: true, show_scale: true, humidity: true, row_label: 'name', ...config };
-    this._config.name_width = Number(config.name_width) || (this._config.row_label === 'icon' ? 24 : 100);
+    const width = Number(config.name_width);
+    this._config.name_width = width > 0 && width < Infinity ? width : this._config.row_label === 'icon' ? 24 : 100;
     // numbers typed in YAML (the editor limits them): unusable values fall back to the default instead of breaking the card
     for (const k of ['scale_min', 'scale_max', 'humidity_scale_min', 'humidity_scale_max', 'hours', 'decimals', 'activity_dot']) {
       const v = config[k];
       if (v == null) continue;
       const n = typeof v === 'number' || (typeof v === 'string' && v.trim() !== '') ? Number(v) : NaN;
       this._config[k] = Number.isFinite(n) && (k !== 'hours' || n > 0) ? n : undefined;
+    }
+    for (const k of ['', 'humidity_']) { // the wrong way round: from the data
+      const lo = `${k}scale_min`, hi = `${k}scale_max`;
+      if (this._config[lo] > this._config[hi]) this._config[lo] = this._config[hi] = undefined;
     }
     if (this._config.decimals != null) this._config.decimals = Math.min(20, Math.max(0, Math.trunc(this._config.decimals)));
     this._config.chartOn = config.chart !== false && config.show_chart !== false;
@@ -967,7 +972,8 @@ class TempRangeCard extends HTMLElement {
       suffix = ` ${unit || '%'}`; // another one when sensor_type says humidity and the sensor does not
     } else {
       const ends = (k) => scaled.flatMap((x) => [x[k], x.now]).filter((v) => v !== null), lows = ends('mn');
-      const lo = c.scale_min ?? P?.min ?? (lows.length ? Math.floor(Math.min(...lows)) : 0);
+      let lo = c.scale_min ?? P?.min ?? (lows.length ? Math.floor(Math.min(...lows)) : 0);
+      if (c.scale_min == null && lo >= c.scale_max) lo = c.scale_max - 2; // all readings above scale_max
       const hi = c.scale_max ?? P?.max ?? Math.max(Math.ceil(Math.max(...ends('mx'))), lo + 2);
       T = this._scale(lo, hi, tickStep(hi - lo || 1, hi >= 100 ? 3 : 6));
       stops = c.stops || (!isTemp ? P?.stops : unit === '°F' ? STOPS_C.map(([t, col]) => [t * 9 / 5 + 32, col]) : STOPS_C);

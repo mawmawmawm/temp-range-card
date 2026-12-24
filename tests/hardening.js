@@ -40,9 +40,19 @@ const show = async (label, config) => {
   for (const d of [-1, 500, 'abc', 1.7, '2']) await show(`decimals: ${JSON.stringify(d)}`, { entities: ['sensor.temp'], decimals: d });
   await show('scale_max: 1e12', { entities: ['sensor.temp'], scale_min: 0, scale_max: 1e12 });
   await show('scale_min/max as text', { entities: ['sensor.temp'], scale_min: 'low', scale_max: '35' });
+  // name_width and scales that would turn the card inside out: 28° now, min 26, max 31
+  const warm = { states: { 'sensor.temp': s('sensor.temp', 28, { device_class: 'temperature', unit_of_measurement: '°C' }) }, callWS: async () => ({ min: 26, max: 31 }) };
+  for (const c of [{}, { scale_max: 25 }, { scale_max: 26 }, { scale_max: 27 }, { scale_min: 40 }, { scale_min: 30, scale_max: 10 }, { name_width: -50 }, { name_width: 'wide' }, { name_width: 400 }]) {
+    const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
+    card.setConfig({ entities: ['sensor.temp'], ...c }); card.hass = warm; await sleep(30);
+    const q = (x) => card.shadowRoot.querySelector(x);
+    console.log(JSON.stringify(c).padEnd(34), '| axis:', [...card.shadowRoot.querySelectorAll('.axis span')].map((x) => x.textContent).join(' '), '| dot:', q('.dot').style.left, '| name:', q('.rows').style.getPropertyValue('--trc-name-width'));
+    card.remove();
+  }
   for (const h of [0, -5, 'x', '48']) await show(`hours: ${JSON.stringify(h)}`, { entities: ['sensor.temp'], hours: h });
   console.log('pwned:', !!w.pwned);
   console.log('expect: never img or pwned; HTML shows as text; decimals clamped to 0..20 (1.7 -> 1); 1e12 scale has a handful of ticks;'
-    + ' unusable hours -> 24, "48" -> 48; text scale_min -> from the data');
+    + ' unusable hours -> 24, "48" -> 48; text scale_min -> from the data;'
+    + ' scale_max below the data ends the scale (dot 100%), min above max -> from the data; name_width not above 0 -> 100px');
   process.exit(0);
 })();
