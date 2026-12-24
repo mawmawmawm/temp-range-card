@@ -52,7 +52,10 @@ let asked = [];
 const hass = { config: { version: '2026.12.1' }, states, entities: {}, devices: {}, areas: {}, language: 'en', locale: { language: 'en', number_format: 'language' },
   callWS: async (m) => { if (m.type !== 'history/history_during_period') return { min: 18, max: 23 }; asked.push(m); return history; },
   formatEntityState: (st, v) => (st.attributes.device_class === 'window' && v === 'on' ? 'Open' : v) };
-const make = async (config, h = hass) => { const c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.opened = []; c.addEventListener('hass-more-info', (e) => c.opened.push(e.detail.entityId)); c.setConfig(config); c.hass = h; await sleep(40); return c; };
+// a slow machine may need longer than the 40 ms for the first chart
+const make = async (config, h = hass) => { const before = bases.length, c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.opened = []; c.addEventListener('hass-more-info', (e) => c.opened.push(e.detail.entityId)); c.setConfig(config); c.hass = h; await sleep(40);
+  for (let i = 0; i < 200 && setup && bases.length > before && !bases.at(-1).chart; i++) await sleep(10);
+  return c; };
 // the picked row's total: icon (or the entity's own for that state), colour, text
 const total = (c) => [...c.shadowRoot.querySelectorAll('.total > span')].map((x) => { const i = x.firstChild; return `[${i.getAttribute('icon') || `own icon of ${i.stateObj.entity_id} when ${i.stateValue}`} ${i.style.color}] ${x.querySelector('.word').textContent} ${x.lastChild.textContent}`; }).join(' + ');
 const kids = (ec, id) => ec.get(id)?.out.children.map((k) => `${k.style.stroke ? 'border' : k.shape.height === 2 ? 'rest' : 'full'} ${Math.floor(k.shape.x)}+${Math.round(k.shape.width) + (k.style.stroke ? 1 : 0)}@${k.shape.y} ${k.style.stroke || k.style.fill}/${k.style.opacity}`);
