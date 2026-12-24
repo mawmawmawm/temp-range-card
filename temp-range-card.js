@@ -120,7 +120,7 @@ const I18N = {
   en: {
     labels: {
       entities: 'Sensors', include: 'Also include', sensor_type: 'Sensor type', title: 'Title', icon: 'Title icon', row_label: 'Rows show', name_width: 'Name column',
-      reading_position: 'Current reading',
+      reading_position: 'Current reading', sort: 'Order',
       hours: 'Window', decimals: 'Decimals', frame: 'Card frame',
       show_scale: 'Scale row', scale_min: 'Scale min', scale_max: 'Scale max',
       show_chart: 'Chart', min_y_axis: 'Chart min', max_y_axis: 'Chart max', fit_y_data: 'Extend to fit data', height: 'Chart height', period: 'Chart points', activity_dot: 'Activity dot up to',
@@ -135,6 +135,7 @@ const I18N = {
       row_label: 'Icons leave the bars more room on a phone.',
       name_width: 'Empty: 100 px, 24 px with icons only.',
       reading_position: 'Next to the name: name and current reading first, then min, bar, max.',
+      sort: 'Empty: as listed. By the current reading, renewed every 5 minutes.',
       frame: 'Turn off inside a section that has its own background.',
       scale_min: 'Empty: from the data.',
       show_chart: 'Off: rows only, without the colour swatches.',
@@ -157,7 +158,7 @@ const I18N = {
     },
     options: {
       temperature: 'Temperature', humidity: 'Humidity', battery: 'Battery', carbon_dioxide: 'CO2', pm25: 'PM2.5', name: 'Name', icon: 'Icon', both: 'Icon and name',
-      end: 'At the end', start: 'Next to the name', '5minute': '5 minutes', hour: 'Hour', day: 'Day', week: 'Week', month: 'Month',
+      end: 'At the end', start: 'Next to the name', lowest: 'Lowest first', highest: 'Highest first', '5minute': '5 minutes', hour: 'Hour', day: 'Day', week: 'Week', month: 'Month',
     },
     titles: { scale: 'Scale', chart: 'Chart', humidity: 'Humidity' },
     types: { temperature: 'temperature', humidity: 'humidity', battery: 'battery', carbon_dioxide: 'CO2', pm25: 'PM2.5' },
@@ -189,7 +190,7 @@ const I18N = {
   de: {
     labels: {
       entities: 'Sensoren', include: 'Zusätzlich einbeziehen', sensor_type: 'Sensortyp', title: 'Titel', icon: 'Titelsymbol', row_label: 'Zeilen zeigen',
-      name_width: 'Namensspalte', reading_position: 'Aktueller Wert', hours: 'Zeitraum', decimals: 'Nachkommastellen', frame: 'Kartenrahmen',
+      name_width: 'Namensspalte', reading_position: 'Aktueller Wert', sort: 'Reihenfolge', hours: 'Zeitraum', decimals: 'Nachkommastellen', frame: 'Kartenrahmen',
       show_scale: 'Skalenzeile', scale_min: 'Skala min', scale_max: 'Skala max',
       show_chart: 'Diagramm', min_y_axis: 'Diagramm min', max_y_axis: 'Diagramm max', fit_y_data: 'An Daten anpassen', height: 'Diagrammhöhe', period: 'Diagrammpunkte', activity_dot: 'Aktivität als Punkt bis',
       humidity: 'Luftfeuchtigkeit', chart_mode: 'Diagramm startet mit', humidity_scale_min: 'Feuchteskala min', humidity_scale_max: 'Feuchteskala max',
@@ -203,6 +204,7 @@ const I18N = {
       row_label: 'Symbole lassen den Balken auf dem Handy mehr Platz.',
       name_width: 'Leer: 100 px, 24 px nur mit Symbolen.',
       reading_position: 'Neben dem Namen: Name und aktueller Wert zuerst, dann Min, Balken, Max.',
+      sort: 'Leer: wie in der Liste. Nach dem aktuellen Wert, alle 5 Minuten neu.',
       frame: 'Ausschalten in einem Abschnitt mit eigenem Hintergrund.',
       scale_min: 'Leer: aus den Daten.',
       show_chart: 'Aus: nur Zeilen, ohne Farbmarken.',
@@ -225,7 +227,7 @@ const I18N = {
     },
     options: {
       temperature: 'Temperatur', humidity: 'Luftfeuchtigkeit', battery: 'Batterie', name: 'Name', icon: 'Symbol', both: 'Symbol und Name', end: 'Am Ende', start: 'Neben dem Namen',
-      '5minute': '5 Minuten', hour: 'Stunde', day: 'Tag', week: 'Woche', month: 'Monat',
+      lowest: 'Niedrigster zuerst', highest: 'Höchster zuerst', '5minute': '5 Minuten', hour: 'Stunde', day: 'Tag', week: 'Woche', month: 'Monat',
     },
     titles: { scale: 'Skala', chart: 'Diagramm', humidity: 'Luftfeuchtigkeit' },
     types: { temperature: 'Temperatur', humidity: 'Luftfeuchtigkeit', battery: 'Batterie' },
@@ -288,7 +290,7 @@ const formSchema = (l) => {
     field('sensor_type', choice(...SENSOR_TYPES)),
     grid('', field('title', text), field('icon', { icon: {} })),
     grid('', field('row_label', choice('name', 'icon', 'both'), 'name'), field('name_width', px(16, 300))),
-    field('reading_position', choice('end', 'start'), 'end'),
+    grid('', field('reading_position', choice('end', 'start'), 'end'), field('sort', choice('lowest', 'highest'))),
     grid('', field('hours', box({ min: 1, max: 8760, unit_of_measurement: 'h' })), field('decimals', box({ min: 0, max: 2 }))),
     field('frame', bool, true),
     fold('scale', field('show_scale', bool, true), grid('', field('scale_min', box({ step: 1 })), field('scale_max', box({ step: 1 })))),
@@ -566,6 +568,8 @@ class TempRangeCard extends HTMLElement {
     this._activityIds = [];
     this._noStrip = false;
     this._pick = null;
+    this._order = this._rows.map((_, i) => i); // as listed; see _sortRows
+    this._sortedAt = 0;
     this._chartEl.replaceChildren();
     this._mode = this._wantMode === 'hum' && this._rows.some((r) => r.hum) ? 'hum' : 'temp';
     this._syncMode();
@@ -691,7 +695,20 @@ class TempRangeCard extends HTMLElement {
     const seen = this._ids.map((id) => this._hass.states[id]), old = this._seen;
     this._seen = seen;
     seen.forEach((s, i) => { if (s !== old?.[i]) this._note(this._ids[i], num(s)); });
-    if (!old || seen.some((s, i) => s !== old[i])) this._render();
+    const moved = Date.now() - this._sortedAt > REFRESH_MS && this._sortRows();
+    if (moved) this._showActivity(); // its lines are in the rows' order
+    else if (!old || seen.some((s, i) => s !== old[i])) this._render();
+  }
+
+  // sort: lowest or highest reading first; rows without one, or in another unit, last. Only now and then, so that no row moves
+  // away under a finger. Colours, the chart and _pick go by the number in _rows, which stays. true when the order changed
+  _sortRows() {
+    const sign = { lowest: 1, highest: -1 }[this._config.sort], { odd } = this._misfits(), before = String(this._order);
+    if (!sign) return false;
+    this._sortedAt = Date.now();
+    const key = this._rows.map((r) => { const v = odd.includes(r) ? null : num(this._hass.states[r.entity]); return v === null ? Infinity : v * sign; });
+    this._order.sort((a, b) => (key[a] === key[b] ? a - b : key[a] - key[b]));
+    return String(this._order) !== before;
   }
 
   // One request per key at a time. use gets the answer, also a late one; the promise gives null for a failed request and
@@ -918,7 +935,7 @@ class TempRangeCard extends HTMLElement {
     const color = (c) => { const v = /^var\((--[\w-]+)\)$/.exec(c); return (v ? css.getPropertyValue(v[1]).trim() : c) || '#898781'; }; // ECharts knows no var()
     const fade = (i) => (picked != null && picked !== i ? 0.3 : 1), meaning = (kind, r) => color(this._meaning(kind, r));
     const rows = this._rows.map((r, i) => ({ r, i, color: color(cssColor(r.color)), runs: r.activity_entity ? this._runs(r) : [] }));
-    const lines = rows.filter(({ r }) => this._hasLine(r));
+    const lines = this._order.map((i) => rows[i]).filter(({ r }) => this._hasLine(r));
     strip.lines = lines.map((x) => x.i);
     strip.room = stripRoom(lines.length);
     const rect = (x, y, width, height, r, style) => ({ type: 'rect', shape: { x, y, width, height, r }, style });
@@ -1051,8 +1068,8 @@ class TempRangeCard extends HTMLElement {
     const tint = (v) => { const t = P && v !== null ? colorAt(stops, v) : null; return t && t !== rgb('#898781') ? ` style="color:${t}"` : ''; };
 
     const start = c.reading_position === 'start', strip = !!this._strips[this._mode]; // names pick their row only while the chart shows a strip
-    let html = rows.map((x, i) => {
-      const { r, now, h, name } = x, id = r.entity, off = odd.includes(r), active = strip && !!states[r.activity_entity] && this._hasHistory(r);
+    let html = this._order.map((i) => {
+      const x = rows[i], { r, now, h, name } = x, id = r.entity, off = odd.includes(r), active = strip && !!states[r.activity_entity] && this._hasHistory(r);
       const mn = fmt(x.mn, id), mx = fmt(x.mx, id), reading = now === null ? '–' : fmt(now, id) + (off ? ` ${x.unit}` : suffix), say = this._text('row', { name, now: reading, min: mn, max: mx });
       let bars = off ? '<div class="bar none"></div>' : `<div class="bar">${T.ticks}${inBar(T, stops, x, r.color)}</div>`, nowCell = esc(reading);
       // the name picks the row, so the reading is what opens the sensor from the keyboard

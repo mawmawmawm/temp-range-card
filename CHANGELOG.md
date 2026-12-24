@@ -9,6 +9,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - **`activity_state`** says which state counts as active for entities that are not simply on or open, e.g. `running` for a washing machine.
 - **`activity_color`** colours an activity that is neither heating nor cooling. Default: the theme's text colour.
 - **`activity_dot`** sets how many minutes make a pill instead of a dot. Default 30 on a 24 h window, more on longer ones.
+- **`sort`:** `lowest` or `highest` orders the rows by their current reading, e.g. the emptiest battery first. The order is renewed every 5 minutes, so that rows don't jump with every reading. Rows without a reading, or in another unit, come last. Default: as listed.
 - Until the first tap, a small line above the chart says that a name can be tapped for its times. It is gone for good afterwards, in every card of that browser.
 - A row without min and max says why when the sensor has no `state_class`: `Bedroom: no min and max, the sensor has no state_class.` Until now there was only a `–`.
 - A chart with a set `chart.height` grows by its activity lines (11 px each, plus 6 px), so the curves keep their room.
@@ -29,7 +30,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - New: [STYLES.md](STYLES.md) with 40 looks, from other colours and themes to card-mod styles that rebuild the card: aquarium, cockpit, skyline, mixing desk, Windows XP and more. It also lists the class names for card-mod. They are not renamed from now on.
 
 ### Editor
-- New fields: Activity, Active state and Activity colour (per sensor), Activity dot up to (under Chart).
+- New fields: Activity, Active state and Activity colour (per sensor), Activity dot up to (under Chart), Order.
 
 ### Upgrading
 - No config change needed.

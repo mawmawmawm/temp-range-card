@@ -1,0 +1,11 @@
+sort: undefined | door window dead hall volts smoke | colours stay: true | chart: door window dead hall volts smoke
+sort: lowest | window hall door smoke dead volts | colours stay: true | chart: door window dead hall volts smoke
+sort: highest | door smoke hall window dead volts | colours stay: true | chart: door window dead hall volts smoke
+sort: bogus | door window dead hall volts smoke | colours stay: true | chart: door window dead hall volts smoke
+sort:  | door window dead hall volts smoke | colours stay: true | chart: door window dead hall volts smoke
+new readings at once: window hall door smoke dead volts | 5 %
+5 minutes later:      door window hall dead smoke volts
+option changed:       smoke dead hall window door volts
+option removed:       door window dead hall volts smoke
+activity lines:       sensor.window sensor.door | first line picks sensor.window
+editor: Order | default undefined | lowest=Lowest first, highest=Highest first | Empty: as listed. By the current reading, renewed every 5 minutes.

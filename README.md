@@ -487,15 +487,16 @@ entities:
 
 <br clear="right">
 
-With `include` alone there is no first sensor to take the type from, so it has to be set. This one collects everything labelled `battery`:
+With `include` alone there is no first sensor to take the type from, so it has to be set. This one collects everything labelled `battery` and puts the emptiest on top:
 
-<img align="right" width="372" alt="Battery card filled from a label" src="images/battery-label.png">
+<img align="right" width="372" alt="Battery card filled from a label, lowest level first" src="images/battery-label.png">
 
 <!-- picture: battery-label.png -->
 ```yaml
 type: custom:temp-range-card
 title: Batteries
 sensor_type: battery
+sort: lowest
 include:
   label_id: battery
 ```
@@ -736,7 +737,7 @@ Every sensor that any of the keys reaches, as in the target of an action.
 | `floor_id`, `area_id`, `label_id`, `device_id`, `entity_id` | one id or a list each |
 | `exclude` | same keys; leaves sensors out again, e.g. a radiator valve's own sensor |
 
-`entities` come first, then what `include` finds, sorted by area. It takes sensors of the card's type with `state_class: measurement`; like actions, it leaves hidden and diagnostic sensors out when they are reached through an area, floor, label or device. Rows are named after their area (the sensor's name when an area has more than one), take the area's icon and continue the colour palette. Listing a sensor under `entities` as well gives it its own name, colour, icon or activity. The visual editor's picker fills in the ids; in YAML they are the ids from *Settings → Areas, labels & zones*.
+`entities` come first, then what `include` finds, by area (`sort` orders them all by reading). It takes sensors of the card's type with `state_class: measurement`; like actions, it leaves hidden and diagnostic sensors out when they are reached through an area, floor, label or device. Rows are named after their area (the sensor's name when an area has more than one), take the area's icon and continue the colour palette. Listing a sensor under `entities` as well gives it its own name, colour, icon or activity. The visual editor's picker fills in the ids; in YAML they are the ids from *Settings → Areas, labels & zones*.
 
 ### Card
 
@@ -747,6 +748,7 @@ Every sensor that any of the keys reaches, as in the target of an action.
 | `row_label` | `name` | `name`, `icon` (the row's icon instead of the name; name on hover) or `both` |
 | `name_width` | `100`, with `icon` `24` | name column in px; cards with the same width line up |
 | `reading_position` | `end` | `start`: the current reading next to the name (name · reading · min · bar · max) |
+| `sort` | as listed | `lowest` or `highest`: rows by their current reading, renewed every 5 minutes; rows without a reading, or in another unit, come last |
 | `hours` | `24`, battery cards `720` (30 days) | window for min/max and the chart, up to a year; past 10 days the chart draws daily, past 90 days weekly means |
 | `decimals` | the sensor's display precision, else `1`; humidity, battery, CO2 and PM2.5 cards `0` | |
 | `frame` | `true` | `false` drops the card's background, border and padding |
