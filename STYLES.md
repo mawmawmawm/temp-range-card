@@ -202,6 +202,7 @@ The chart sits in a card of its own, so background, border and shadow apply twic
 glass:
   lovelace-background: 'radial-gradient(circle at 15% 10%, #7b5cff, transparent 45%), radial-gradient(circle at 90% 25%, #ff7a59, transparent 45%), radial-gradient(circle at 60% 95%, #00b3a4, transparent 50%), #1b1f3b'
   ha-card-background: 'rgba(255, 255, 255, 0.10)'
+  card-background-color: '#4b4a78'
   ha-card-backdrop-filter: 'blur(18px) saturate(1.4)'
   ha-card-border-color: 'rgba(255, 255, 255, 0.22)'
   ha-card-border-radius: 24px
@@ -226,6 +227,7 @@ Black on white, square corners, nothing half transparent: for e-ink displays and
 paper:
   lovelace-background: '#ffffff'
   ha-card-background: '#ffffff'
+  card-background-color: '#ffffff'
   ha-card-border-color: '#000000'
   ha-card-border-width: 2px
   ha-card-border-radius: 0
@@ -262,6 +264,7 @@ entities:
 terminal:
   lovelace-background: '#000000'
   ha-card-background: '#050805'
+  card-background-color: '#050805'
   ha-card-border-color: '#1f5f2a'
   ha-card-border-radius: 0
   primary-color: '#33ff66'
@@ -302,6 +305,7 @@ Two shadows, one light and one dark, and no border. Looks best when the page and
 soft:
   lovelace-background: '#e6e9ef'
   ha-card-background: '#e6e9ef'
+  card-background-color: '#e6e9ef'
   ha-card-border-width: 0
   ha-card-border-radius: 22px
   ha-card-box-shadow: '9px 9px 18px #c3c8d2, -9px -9px 18px #ffffff'
@@ -323,6 +327,7 @@ soft:
 pastel:
   lovelace-background: '#f3e8ee'
   ha-card-background: '#fffaf5'
+  card-background-color: '#fffaf5'
   ha-card-border-width: 0
   ha-card-border-radius: 28px
   primary-color: '#b0568f'
@@ -461,6 +466,7 @@ card_mod:
   style: |
     ha-card {
       --ha-card-background: #0b0d1a;
+      --card-background-color: #0b0d1a;
       --secondary-background-color: #1a1e33;
       --ha-card-border-color: #252b47;
     }
@@ -610,6 +616,8 @@ card_mod:
   style: |
     ha-card {
       --ha-card-background: #ece9d8;
+      --card-background-color: #ece9d8;
+      --secondary-background-color: #c9c5b2;
       --ha-card-border-color: #0a48dd;
       --ha-card-border-width: 0 3px 3px;
       --ha-card-border-radius: 8px 8px 0 0;
@@ -638,6 +646,7 @@ card_mod:
       border-radius: 3px;
       background: radial-gradient(circle at 90% 90%, #cc4600, #dc6527 55%, #cd7546 70%, #ffccb2);
     }
+    .header:has(.mode.on)::after { margin-left: 0; }
     .chart {
       --ha-card-background: #fff;
       --ha-card-border-color: #7f9db9;
@@ -707,6 +716,8 @@ card_mod:
   style: |
     ha-card {
       --ha-card-background: #d4d0c8;
+      --card-background-color: #d4d0c8;
+      --secondary-background-color: #aca899;
       --ha-card-border-width: 0;
       --ha-card-border-radius: 0;
       --ha-card-box-shadow: inset -1px -1px #404040, inset 1px 1px #d4d0c8, inset -2px -2px #808080, inset 2px 2px #fff;
@@ -732,6 +743,7 @@ card_mod:
       background: #d4d0c8;
       box-shadow: inset -1px -1px #404040, inset 1px 1px #fff, inset -2px -2px #808080;
     }
+    .header:has(.mode.on)::after { margin-left: 0; }
     .chart {
       --ha-card-background: #fff;
       --ha-card-box-shadow: inset 1px 1px #808080, inset -1px -1px #fff, inset 2px 2px #404040, inset -2px -2px #d4d0c8;
@@ -791,6 +803,8 @@ card_mod:
   style: |
     ha-card {
       --ha-card-background: #ededed;
+      --card-background-color: #ededed;
+      --secondary-background-color: #c8c8c8;
       --ha-card-border-width: 0;
       --ha-card-border-radius: 6px;
       --ha-card-box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 14px 30px rgba(0, 0, 0, .55);
@@ -801,8 +815,6 @@ card_mod:
       font-family: 'Lucida Grande', sans-serif;
     }
     .header {
-      position: relative;
-      justify-content: center;
       padding: 3px;
       font: 13px/18px 'Lucida Grande', sans-serif;
       text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
@@ -811,8 +823,8 @@ card_mod:
     }
     .header::before {
       content: '';
-      position: absolute;
-      left: 8px;
+      flex: none;
+      margin: 0 auto 0 5px;
       width: 54px;
       height: 14px;
       background:
@@ -821,6 +833,12 @@ card_mod:
         radial-gradient(circle at 7px 7px, #f7bd3e 3px, #e39d17 5px, #8d5f0c 5.5px 6px, transparent 6.5px) 20px 0 / 20px 14px no-repeat,
         radial-gradient(circle at 7px 7px, #7fcc4c 3px, #56a52c 5px, #2f6a14 5.5px 6px, transparent 6.5px) 40px 0 / 20px 14px no-repeat;
     }
+    .header::after {
+      content: '';
+      margin-left: auto;
+      width: 59px;
+    }
+    .header:has(.mode.on)::after { display: none; }
     .chart {
       --ha-card-background: #fff;
       --ha-card-border-radius: 0;
@@ -885,6 +903,7 @@ card_mod:
   style: |
     ha-card {
       --ha-card-background: radial-gradient(circle at 50% 0, #17614a, #0b3326 70%);
+      --card-background-color: #0b3326;
       --ha-card-border-color: #c9a24a;
       --ha-card-border-radius: 16px;
       --primary-text-color: #fdf6e3;
