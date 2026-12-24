@@ -88,19 +88,19 @@ You don't have to write YAML. The card picker creates a card with one temperatur
 > So far everything here is tasteful: thin lines, calm colours, fits any dashboard. That is what we would like to talk to you about. The following items were seized in this repository: 🐠 one aquarium, 📻 one radio from 1974, 🕯️ four candles left unattended, and 🟡 a yellow individual eating dots in a residential area.
 
 <p align="center">
-<a href="STYLES.md#aquarium"><img src="images/show-aquarium.png" width="10.6%" alt="Aquarium"></a>
-<a href="STYLES.md#cockpit"><img src="images/show-dials.png" width="25.1%" alt="Cockpit"></a>
-<a href="STYLES.md#synthwave"><img src="images/show-synthwave.png" width="9.8%" alt="Synthwave"></a>
-<a href="STYLES.md#mixing-desk"><img src="images/show-mixing-desk.png" width="15.5%" alt="Mixing desk"></a>
-<a href="STYLES.md#nixie-tubes"><img src="images/show-nixie.png" width="23.2%" alt="Nixie tubes"></a>
-<a href="STYLES.md#comic"><img src="images/show-comic.png" width="9.8%" alt="Comic"></a>
+<a href="STYLES.md#aquarium"><img src="images/show-aquarium.png" width="10.0%" alt="Aquarium"></a>
+<a href="STYLES.md#cockpit"><img src="images/show-dials.png" width="23.6%" alt="Cockpit"></a>
+<a href="STYLES.md#synthwave"><img src="images/show-synthwave.png" width="9.3%" alt="Synthwave"></a>
+<a href="STYLES.md#mixing-desk"><img src="images/show-mixing-desk.png" width="14.6%" alt="Mixing desk"></a>
+<a href="STYLES.md#nixie-tubes"><img src="images/show-nixie.png" width="21.8%" alt="Nixie tubes"></a>
+<a href="STYLES.md#comic"><img src="images/show-comic.png" width="9.2%" alt="Comic"></a>
 <br>
-<a href="STYLES.md#skyline"><img src="images/show-skyline.png" width="16.3%" alt="Skyline"></a>
-<a href="STYLES.md#toy-bricks"><img src="images/show-toy-bricks.png" width="13.8%" alt="Toy bricks"></a>
-<a href="STYLES.md#tuner"><img src="images/show-tuner.png" width="18.9%" alt="Tuner"></a>
-<a href="STYLES.md#arcade"><img src="images/show-arcade.png" width="15.5%" alt="Arcade"></a>
-<a href="STYLES.md#candles"><img src="images/show-candles.png" width="16.3%" alt="Candles"></a>
-<a href="STYLES.md#receipt"><img src="images/show-receipt.png" width="13.1%" alt="Receipt"></a>
+<a href="STYLES.md#skyline"><img src="images/show-skyline.png" width="15.4%" alt="Skyline"></a>
+<a href="STYLES.md#toy-bricks"><img src="images/show-toy-bricks.png" width="13.0%" alt="Toy bricks"></a>
+<a href="STYLES.md#tuner"><img src="images/show-tuner.png" width="17.9%" alt="Tuner"></a>
+<a href="STYLES.md#arcade"><img src="images/show-arcade.png" width="14.6%" alt="Arcade"></a>
+<a href="STYLES.md#candles"><img src="images/show-candles.png" width="15.4%" alt="Candles"></a>
+<a href="STYLES.md#receipt"><img src="images/show-receipt.png" width="12.4%" alt="Receipt"></a>
 </p>
 
 All of them are the same card, dressed up with [card-mod](https://github.com/thomasloven/lovelace-card-mod). Click one for its code. [STYLES.md](STYLES.md) has all 40, Windows XP included, and calmer ones for people with neighbours. Some of those need only options or a theme.

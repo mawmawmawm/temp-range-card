@@ -13,3 +13,8 @@ console.log('without a picture:', options.filter((k) => !new RegExp(`(^|[\\s{,-]
 const all = md + fs.readFileSync(path.join(root, 'STYLES.md'), 'utf8');
 const files = [...all.matchAll(/<!-- picture: (\S+)/g)].map((m) => m[1]), dir = fs.readdirSync(path.join(root, 'images'));
 console.log('pictures not taken:', files.filter((f) => !dir.includes(f)).join(', ') || 'none', '| on no page:', dir.filter((f) => f.endsWith('.png') && !all.includes(`images/${f}`)).join(', ') || 'none');
+// Lines of small pictures (README, gallery of STYLES.md): the widths are in percent, the gaps between them are not. On a 320 px
+// phone GitHub leaves 254 px, and a gap takes up to 5.5 px.
+const lines = [...all.matchAll(/(?:^<a href="[^"]*#[^"]*"><img [^>]*width="[\d.]+%"[^>]*><\/a>\n)+/gm)].map(([line]) => [...line.matchAll(/images\/(\S+?)\.png" width="([\d.]+)%"/g)]);
+const need = (line) => line.reduce((sum, x) => sum + Number(x[2]), 0) + ((line.length - 1) * 5.5 * 100) / 254;
+console.log('lines of pictures:', lines.length, '| too wide for a phone:', lines.filter((line) => need(line) > 100).map((line) => `${line[0][1]} … ${need(line).toFixed(1)} %`).join(', ') || 'none');

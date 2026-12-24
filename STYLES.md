@@ -39,33 +39,33 @@ There are three places to change the look, from simple to fiddly. Click a pictur
 **[Makeovers](#makeovers):** card-mod again, but nothing stays where it was. Bars become faders, candles or buildings, the reading's dot becomes a fish.
 
 <p>
-<a href="#aquarium"><img src="images/show-aquarium.png" width="9.9%" alt="Aquarium"></a>
-<a href="#cockpit"><img src="images/show-dials.png" width="23.3%" alt="Cockpit"></a>
-<a href="#skyline"><img src="images/show-skyline.png" width="15.2%" alt="Skyline"></a>
-<a href="#mixing-desk"><img src="images/show-mixing-desk.png" width="14.4%" alt="Mixing desk"></a>
-<a href="#synthwave"><img src="images/show-synthwave.png" width="9.1%" alt="Synthwave"></a>
-<a href="#nixie-tubes"><img src="images/show-nixie.png" width="21.5%" alt="Nixie tubes"></a>
+<a href="#aquarium"><img src="images/show-aquarium.png" width="9.4%" alt="Aquarium"></a>
+<a href="#cockpit"><img src="images/show-dials.png" width="22.1%" alt="Cockpit"></a>
+<a href="#skyline"><img src="images/show-skyline.png" width="14.4%" alt="Skyline"></a>
+<a href="#mixing-desk"><img src="images/show-mixing-desk.png" width="13.7%" alt="Mixing desk"></a>
+<a href="#synthwave"><img src="images/show-synthwave.png" width="8.7%" alt="Synthwave"></a>
+<a href="#nixie-tubes"><img src="images/show-nixie.png" width="20.5%" alt="Nixie tubes"></a>
 <br>
-<a href="#toy-bricks"><img src="images/show-toy-bricks.png" width="15.4%" alt="Toy bricks"></a>
-<a href="#candles"><img src="images/show-candles.png" width="18.3%" alt="Candles"></a>
-<a href="#tuner"><img src="images/show-tuner.png" width="21.2%" alt="Tuner"></a>
-<a href="#metro-map"><img src="images/show-metro-map.png" width="17.9%" alt="Metro map"></a>
-<a href="#departure-board"><img src="images/show-split-flap.png" width="21.7%" alt="Departure board"></a>
+<a href="#toy-bricks"><img src="images/show-toy-bricks.png" width="14.9%" alt="Toy bricks"></a>
+<a href="#candles"><img src="images/show-candles.png" width="17.6%" alt="Candles"></a>
+<a href="#tuner"><img src="images/show-tuner.png" width="20.4%" alt="Tuner"></a>
+<a href="#metro-map"><img src="images/show-metro-map.png" width="17.3%" alt="Metro map"></a>
+<a href="#departure-board"><img src="images/show-split-flap.png" width="20.9%" alt="Departure board"></a>
 <br>
-<a href="#arcade"><img src="images/show-arcade.png" width="17.7%" alt="Arcade"></a>
-<a href="#comic"><img src="images/show-comic.png" width="11.1%" alt="Comic"></a>
-<a href="#starship"><img src="images/show-starship.png" width="13.9%" alt="Starship"></a>
-<a href="#enamel-sign"><img src="images/show-thermometers.png" width="16.8%" alt="Enamel sign"></a>
-<a href="#knitted"><img src="images/show-knitted.png" width="20.3%" alt="Knitted"></a>
-<a href="#blueprint"><img src="images/show-blueprint.png" width="13.5%" alt="Blueprint"></a>
+<a href="#arcade"><img src="images/show-arcade.png" width="16.9%" alt="Arcade"></a>
+<a href="#comic"><img src="images/show-comic.png" width="10.6%" alt="Comic"></a>
+<a href="#starship"><img src="images/show-starship.png" width="13.2%" alt="Starship"></a>
+<a href="#enamel-sign"><img src="images/show-thermometers.png" width="15.9%" alt="Enamel sign"></a>
+<a href="#knitted"><img src="images/show-knitted.png" width="19.3%" alt="Knitted"></a>
+<a href="#blueprint"><img src="images/show-blueprint.png" width="12.9%" alt="Blueprint"></a>
 <br>
-<a href="#race-track"><img src="images/show-race-track.png" width="15.2%" alt="Race track"></a>
-<a href="#zen-garden"><img src="images/show-zen-garden.png" width="15.8%" alt="Zen garden"></a>
-<a href="#receipt"><img src="images/show-receipt.png" width="13.6%" alt="Receipt"></a>
-<a href="#windows-xp"><img src="images/style-xp.png" width="11.7%" alt="Windows XP"></a>
-<a href="#windows-2000"><img src="images/style-2000.png" width="12.0%" alt="Windows 2000"></a>
-<a href="#aqua"><img src="images/style-aqua.png" width="11.9%" alt="Aqua"></a>
-<a href="#christmas"><img src="images/style-christmas-snow.png" width="12.0%" alt="Christmas"></a>
+<a href="#race-track"><img src="images/show-race-track.png" width="14.2%" alt="Race track"></a>
+<a href="#zen-garden"><img src="images/show-zen-garden.png" width="14.9%" alt="Zen garden"></a>
+<a href="#receipt"><img src="images/show-receipt.png" width="12.7%" alt="Receipt"></a>
+<a href="#windows-xp"><img src="images/style-xp.png" width="11.0%" alt="Windows XP"></a>
+<a href="#windows-2000"><img src="images/style-2000.png" width="11.3%" alt="Windows 2000"></a>
+<a href="#aqua"><img src="images/style-aqua.png" width="11.2%" alt="Aqua"></a>
+<a href="#christmas"><img src="images/style-christmas-snow.png" width="11.3%" alt="Christmas"></a>
 </p>
 
 To use one, open *Code* below its picture, copy all of it into a manual card and put in your own sensors. Themes go somewhere else, see [there](#themes).
