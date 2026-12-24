@@ -1,0 +1,11 @@
+# An empty Home Assistant with the card on a dashboard and demo data, for check.js. Nothing is kept: `down` throws it away.
+#   HA=beta docker compose up      image tag: stable, beta, dev or a version like 2026.10.4
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:${HA:-stable}
+    ports: ["127.0.0.1:${PORT:-8124}:8123"]
+    volumes:
+      - ./config/configuration.yaml:/config/configuration.yaml:ro
+      - ./config/dashboard.yaml:/config/dashboard.yaml:ro
+      - ./config/custom_components:/config/custom_components:ro
+      - ../../temp-range-card.js:/config/www/temp-range-card.js:ro

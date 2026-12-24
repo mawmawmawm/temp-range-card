@@ -1,0 +1,23 @@
+views:
+  - title: Test
+    type: sections
+    max_columns: 3
+    sections:
+      - cards:
+          - type: custom:temp-range-card
+            title: Activity
+            sort: lowest
+            chart: { height: 248 }
+            entities:
+              - { entity: sensor.living_room_temperature, name: Living room, activity_entity: climate.living_room, humidity_entity: sensor.living_room_humidity }
+              - { entity: sensor.kitchen_temperature, name: Kitchen, activity_entity: climate.kitchen }
+              - { entity: sensor.bedroom_temperature, name: Bedroom, activity_entity: binary_sensor.bedroom_window }
+              - { entity: sensor.office_temperature, name: Office }
+      - cards:
+          - type: custom:temp-range-card
+            title: Plain
+            entities: [sensor.living_room_temperature, sensor.office_temperature]
+      - cards:
+          - type: custom:temp-range-card
+            title: Batteries
+            entities: [sensor.door_battery, sensor.window_battery]

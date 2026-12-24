@@ -1,0 +1,57 @@
+# The card in a real, empty Home Assistant (tests/ha/README.md). Weekly as well: the activity strip draws into Home Assistant's own
+# chart, and beta and dev show a change there before a release does.
+name: Home Assistant
+
+on:
+  push:
+    paths: [temp-range-card.js, 'tests/ha/**', .github/workflows/home-assistant.yml]
+  schedule:
+    - cron: '37 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    name: ${{ matrix.ha }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: ${{ matrix.ha == 'beta' || matrix.ha == 'dev' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        ha: [stable, beta, dev, 2026.10.4] # the last one is too old for the activity strip
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: |
+          npm install --prefix ../deps playwright@1.66.1
+          npx --prefix ../deps playwright install --with-deps --only-shell chromium
+      - name: Check
+        env:
+          HA: ${{ matrix.ha }}
+        run: |
+          mkdir -p ../out
+          set -o pipefail
+          OUT="$PWD/../out" tests/ha/run.sh ../deps 2>&1 | tee ../out/log.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: home-assistant-${{ matrix.ha }}
+          path: ../out
+          if-no-files-found: ignore
+      - name: Open an issue, or add to the open one
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: 'Weekly check failed: Home Assistant ${{ matrix.ha }}'
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          { echo "$RUN"; echo; echo 'CARD = the card failed. SETUP = Home Assistant or the demo data did not come up.'; echo '```'; grep -E '^(Home Assistant|FAIL|CARD|SETUP)' ../out/log.txt || tail -20 ../out/log.txt; echo '```'; } > ../body.md
+          open=$(gh issue list --state open --json number,title --jq '.[] | select(.title == env.TITLE) | .number' | head -1)
+          if [ -n "$open" ]; then gh issue comment "$open" --body-file ../body.md; else gh issue create --title "$TITLE" --body-file ../body.md; fi

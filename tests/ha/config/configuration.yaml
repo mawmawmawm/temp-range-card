@@ -1,0 +1,19 @@
+homeassistant:
+  name: Test
+  unit_system: metric
+  time_zone: UTC
+  country: GB
+frontend:
+history:
+recorder:
+trc_demo:
+lovelace:
+  resource_mode: yaml
+  resources:
+    - url: /local/temp-range-card.js
+      type: module
+  dashboards:
+    trc-test:
+      mode: yaml
+      title: Test
+      filename: dashboard.yaml

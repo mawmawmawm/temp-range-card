@@ -1,6 +1,6 @@
 # Tests
 
-jsdom checks of the card logic (rows, min/max, scale, °F, loading state, chart config, editor, configs from earlier versions). They do not render HA's chart.
+jsdom checks of the card logic (rows, min/max, scale, °F, loading state, chart config, editor, configs from earlier versions). They do not render HA's chart; [ha/](ha/README.md) does, in a real Home Assistant.
 
 ```sh
 tests/run.sh            # all tests; exit 1 if any output differs from tests/expected/

@@ -1,0 +1,9 @@
+{
+  "domain": "trc_demo",
+  "name": "Demo data for the card's tests",
+  "codeowners": [],
+  "dependencies": ["recorder"],
+  "documentation": "https://github.com/mawmawmawm/temp-range-card/tree/main/tests/ha",
+  "iot_class": "calculated",
+  "version": "1.0.0"
+}
