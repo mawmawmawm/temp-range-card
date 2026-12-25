@@ -32,6 +32,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - Card picker name: Temperature Range Card*. The description says what the * stands for.
 
 ### Docs
+- 13 new looks in [STYLES.md](STYLES.md), 54 in all. At the top now three for any dashboard: Compact, Tile look and High contrast. Themes in the colours of Catppuccin, Nord, Dracula and Solarized. Makeovers: thermal camera, notebook, handheld, patient monitor, Bauhaus and New Year's Eve.
 - Installation from the Marketplace, which HACS became in Home Assistant 2026.11. The steps for older versions are still there.
 - `SECURITY.md`: problems can also be reported privately on GitHub, and it says which colour values the card accepts.
 

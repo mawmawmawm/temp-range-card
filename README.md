@@ -105,7 +105,7 @@ You don't have to write YAML. The card picker creates a card with one temperatur
 <a href="STYLES.md#receipt"><img src="images/show-receipt.png" width="12.4%" alt="Receipt"></a>
 </p>
 
-All of them are the same card, dressed up with [card-mod](https://github.com/thomasloven/lovelace-card-mod). Click one for its code. [STYLES.md](STYLES.md) has all 41, Windows XP included, and calmer ones for people with neighbours. Some of those need only options or a theme.
+All of them are the same card, dressed up with [card-mod](https://github.com/thomasloven/lovelace-card-mod). Click one for its code. [STYLES.md](STYLES.md) has all 54, Windows XP included, and calmer ones for people with neighbours. Some of those need only options or a theme.
 
 🚓 You are free to go. The tasteful part continues below.
 
