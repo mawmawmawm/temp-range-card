@@ -4,12 +4,13 @@ after 10 s              | min 18.0 – | max 22.0 – | now 20.0° 21.0°
 the late answer         | min 18.0 15.0 | max 22.0 25.0
 6 min later, asked      | sensor.a, sensor.b
 lost for 16 min, asked  | sensor.a, sensor.b | min 18.0 15.0 | max 22.0 25.0
+answers swapped         | min 18.0 16.0 | max 22.0 24.0 | then the older one: min 18.0 16.0 | max 22.0 24.0
 answer to an old config | min 18.0 18.0 | max 22.0 22.0
-peak                    | start 18.0-22.0 | 25.0 18.0-25.0 | then 24.0 18.0-25.0 | 16.0 16.0-25.0 | then 20.0 16.0-25.0 | 12:05, not in the statistics yet 16.0-25.0 | 12:11, in them 16.0-25.0 | 12:17, out of the window 17.0-23.0
-10 h without statistics | periods kept 12
+peak                    | start 18.0-22.0 | 25.0 18.0-25.0 | then 24.0 18.0-25.0 | 16.0 16.0-25.0 | then 20.0 16.0-25.0 | 12:05, not in the statistics yet 16.0-25.0 | 12:11, in them 16.0-25.0 | 12:17, but the recorder is behind 16.0-25.0 | 13:12, out of the window 17.0-23.0
+30 h without statistics | after 23 h max 28.0 | after 25 h max 23.0 | periods kept 81
 late history            | open 1 | then known: on off | asked again, minutes back: 8
 only min_entity         | min 11.0 | max 22.0 | asked 1
 only max_entity         | min 18.0 | max 29.0 | asked 1
 both                    | min 11.0 | max 29.0 | asked 0
 min_entity, no statistics | min 11.0 | max – | hint none
-expect: rows after 10 s with – for sensor.b; an open request is not repeated, a late answer still shown, lost after 15 min; old config ignored; 25 and 16 stay until the statistics have them, then the statistics decide; at most 12 periods; late history used and continued from 1 min before it was asked; own sensor plus statistics
+expect: rows after 10 s with – for sensor.b; an open request is not repeated, a late answer still shown, lost after 15 min; an older answer never replaces a newer one; old config ignored; 25 and 16 stay for an hour, then the statistics decide; without statistics for a day; late history used and continued from 1 min before it was asked; own sensor plus statistics

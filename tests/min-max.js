@@ -43,6 +43,9 @@ const set = async (c, h) => { c.hass = h; await sleep(10); };
   console.log('6 min later, asked      |', asked.join(', '));
   await sleep(60); asked = []; clock += 16 * MIN; await set(c, hass(20));
   console.log('lost for 16 min, asked  |', asked.join(', '), '|', shown(c));
+  waiting.at(-1).yes({ min: 16, max: 24 }); await sleep(10); const newer = shown(c);
+  waiting.at(-2).yes({ min: 1, max: 99 }); await sleep(10);
+  console.log('answers swapped         |', newer, '| then the older one:', shown(c));
   await sleep(60); c.remove();
 
   // the answer to a config that is gone
@@ -59,11 +62,12 @@ const set = async (c, h) => { c.hass = h; await sleep(10); };
   await step('start', 0, 20); await step('25.0', 1, 25); await step('then 24.0', 1, 24); await step('16.0', 0, 16); await step('then 20.0', 0, 20);
   await step('12:05, not in the statistics yet', 2, 20.1);
   answers = { 'sensor.a': async () => ({ min: 16, max: 25 }) }; await step('12:11, in them', 6, 20.2);
-  answers = { 'sensor.a': async () => ({ min: 17, max: 23 }) }; await step('12:17, out of the window', 6, 20.3);
+  answers = { 'sensor.a': async () => ({ min: 17, max: 23 }) }; await step('12:17, but the recorder is behind', 6, 20.3); await step('13:12, out of the window', 55, 20.4);
   console.log(`peak                    | ${at.join(' | ')}`);
   answers = { 'sensor.a': async () => { throw new Error('down'); } };
-  for (let i = 0; i < 100; i += 1) { clock += 6 * MIN; await set(c, hass(20 + (i % 2) / 10)); c._fetching = false; }
-  console.log('10 h without statistics | periods kept', c._live['sensor.a'].length); c.remove(); answers = {};
+  await set(c, hass(28)); const without = [];
+  for (let i = 1; i <= 100; i += 1) { clock += 18 * MIN; await set(c, hass(20 + (i % 2) / 10)); c._fetching = false; if (i === 77 || i === 82) without.push(`after ${Math.round(i * 0.3)} h max ${text(c, 'mx')}`); }
+  console.log('30 h without statistics |', without.join(' | '), '| periods kept', c._live['sensor.a'].length); c.remove(); answers = {};
 
   // the activity's history, answered after 7 min: used, and the time since then is asked for right away
   const log = [], since = (m) => (clock - Date.parse(m.start_time)) / MIN; let late;
@@ -85,7 +89,7 @@ const set = async (c, h) => { c.hass = h; await sleep(10); };
   c = await mount({ entities: [{ entity: 'sensor.bare', min_entity: 'sensor.low' }] }, hass(20));
   await set(c, hass(20)); console.log('min_entity, no statistics |', shown(c), '| hint', text(c, 'warn') || 'none'); c.remove();
 
-  console.log('expect: rows after 10 s with – for sensor.b; an open request is not repeated, a late answer still shown, lost after 15 min;'
-    + ' old config ignored; 25 and 16 stay until the statistics have them, then the statistics decide; at most 12 periods; late history used and continued from 1 min before it was asked; own sensor plus statistics');
+  console.log('expect: rows after 10 s with – for sensor.b; an open request is not repeated, a late answer still shown, lost after 15 min; an older answer never replaces a newer one;'
+    + ' old config ignored; 25 and 16 stay for an hour, then the statistics decide; without statistics for a day; late history used and continued from 1 min before it was asked; own sensor plus statistics');
   process.exit(0);
 })();

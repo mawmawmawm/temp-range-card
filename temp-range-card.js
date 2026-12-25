@@ -18,7 +18,8 @@ const REFRESH_MS = 300000;
 const RETRY_MS = 30000; // after a failed statistics request or chart; doubles up to REFRESH_MS
 const ANSWER_MS = 10000; // the card goes on without an answer that takes longer; it is still used when it comes
 const LOST_MS = 900000; // … and until then the same question is not asked again
-const PERIOD_MS = 300000; // Home Assistant's short-term statistics: a reading is in them once its five minutes are over
+const PERIOD_MS = 300000; // Home Assistant's short-term statistics: a reading is in them once its five minutes are over …
+const BEHIND_MS = 3600000; // … or later: readings are kept this long, in case the recorder is behind
 const CHART_DEFAULTS = { chart_type: 'line', period: '5minute', stat_types: ['mean'], hide_legend: true };
 
 // Activity strip: an optional on/off entity per row (activity_entity), drawn as a line between the chart and its hours.
@@ -63,10 +64,11 @@ const rgb = (h) => `rgb(${hexRgb(h).join(',')})`;
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 // colours written into inline CSS: hex, names, rgb()/hsl() with numbers, var(--x); anything else (url(), ;, …) is dropped
 // Home Assistant's own colour names, as its colour picker writes them; the chart knows them too. In a theme they can be another shade
-// than CSS's colour of that name, which is only the fallback.
+// than CSS's colour of that name, which is only the fallback; for names that CSS does not have, Home Assistant's default.
 const THEME_COLORS = ['primary', 'accent', 'red', 'pink', 'purple', 'deep-purple', 'indigo', 'blue', 'light-blue', 'cyan', 'teal', 'green', 'light-green', 'lime',
   'yellow', 'amber', 'orange', 'deep-orange', 'brown', 'light-grey', 'grey', 'dark-grey', 'blue-grey', 'black', 'white'];
-const cssColor = (c) => (THEME_COLORS.includes(c) ? `var(--${c}-color, ${c.replace('-', '')})` : typeof c === 'string' && (HEX.test(c) || /^[a-z]{3,30}$/i.test(c) || /^(rgb|hsl)a?\([\d\s.,%/]+\)$/i.test(c)
+const NOT_IN_CSS = { primary: '#03a9f4', accent: '#ff9800', 'deep-purple': '#6e41ab', amber: '#ffc107', 'deep-orange': '#ff6f22', 'blue-grey': '#607d8b' };
+const cssColor = (c) => (THEME_COLORS.includes(c) ? `var(--${c}-color, ${NOT_IN_CSS[c] || c.replace('-', '')})` : typeof c === 'string' && (HEX.test(c) || /^[a-z]{3,30}$/i.test(c) || /^(rgb|hsl)a?\([\d\s.,%/]+\)$/i.test(c)
   || /^var\(--[\w-]+\)$/.test(c)) ? c : 'var(--secondary-text-color)');
 const validStops = (s) => Array.isArray(s) && s.length > 0 && s.every((p) => Array.isArray(p)
   && ['number', 'string'].includes(typeof p[0]) && String(p[0]).trim() !== '' && Number.isFinite(Number(p[0])) && HEX.test(p[1]));
@@ -598,6 +600,7 @@ class TempRangeCard extends HTMLElement {
   _resetData() {
     this._token += 1;
     this._open = {}; // requests without an answer yet: when they were sent
+    this._used = {}; // answers in use: when they were asked for
     this._ids = this._rows.flatMap((r) => [r.entity, r.min_entity, r.max_entity, r.hum]).filter(Boolean);
     this._needsStats = this._rows.some((r) => !(r.min_entity && r.max_entity) || r.hum);
     this._fetchedAt = 0;
@@ -762,14 +765,17 @@ class TempRangeCard extends HTMLElement {
   // One request per key at a time. use gets the answer, also a late one; the promise gives null for a failed request and
   // undefined when there is no answer yet, so that one slow sensor does not hold up the rest.
   _ask(key, msg, use) {
-    const open = this._open, token = this._token, at = Date.now();
+    const open = this._open, used = this._used, token = this._token, at = Date.now();
     if (at - open[key] < LOST_MS) return undefined;
     open[key] = at;
     let timer;
     const answer = this._hass.callWS(msg).catch(() => null).then((res) => {
       clearTimeout(timer);
       if (open[key] === at) delete open[key];
-      if (res && token === this._token) use(res, at);
+      if (res && token === this._token && !(used[key] > at)) { // not when a later request was answered first
+        used[key] = at;
+        use(res, at);
+      }
       return res || null;
     });
     return Promise.race([answer, new Promise((go) => { timer = setTimeout(go, ANSWER_MS); })]);
@@ -789,7 +795,8 @@ class TempRangeCard extends HTMLElement {
           ...(['°C', '°F', 'K'].includes(unit) ? { units: { temperature: unit } } : {}),
         }, (stats, asked) => {
           this._stats[id] = stats;
-          this._live[id] = this._live[id]?.filter((x) => (x.period + 1) * PERIOD_MS + 60000 > asked); // the rest is in the statistics now
+          const keep = Math.min(BEHIND_MS, this._hours() * 3600000);
+          this._live[id] = this._live[id]?.filter((x) => (x.period + 1) * PERIOD_MS + keep > asked); // the rest is in the statistics now
           if (!this._fetching) this._render(); // a late one
         });
       }));
@@ -1068,10 +1075,10 @@ class TempRangeCard extends HTMLElement {
     if (v === null) return;
     const period = Math.floor(Date.now() / PERIOD_MS), log = (this._live[id] ||= []);
     if (log.at(-1)?.period !== period) log.push({ period, min: v, max: v });
+    while (log[0].period < period - (Math.min(24, this._hours()) * 3600000) / PERIOD_MS) log.shift(); // no statistics for a day
     const last = log.at(-1);
     last.min = Math.min(last.min, v);
     last.max = Math.max(last.max, v);
-    if (log.length > 12) log.shift(); // no statistics for an hour
   }
 
   // live value plus the statistics' min/max, widened by the live value and the readings the statistics do not have yet

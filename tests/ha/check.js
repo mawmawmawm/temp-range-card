@@ -136,6 +136,75 @@ const api = async (route, body, form) => {
   check('rows do not move with it', String(await page.evaluate(() => rowNames())) === 'Bedroom,Office,Living room,Kitchen', await page.evaluate(() => rowNames()));
   check('all cards still there', await page.evaluate(() => cards().length === 3 && !all('hui-error-card').length));
   check('no errors in the browser', !errors.length, `\n${errors.join('\n')}`);
+
+  // very narrow cards: every reading inside its card, nothing on top of each other
+  for (const px of [320, 240]) {
+    const bad = await page.evaluate(async (width) => {
+      cards().forEach((c) => { c.style.cssText = `display: block; width: ${width}px`; });
+      await new Promise((r) => setTimeout(r, 500));
+      return cards().flatMap((c) => [...c.shadowRoot.querySelectorAll('.now')].filter((n) => n.getBoundingClientRect().right > c.getBoundingClientRect().right
+        || n.scrollWidth > n.clientWidth + 1).map((n) => `${c._config.title}: ${n.textContent}`));
+    }, px);
+    check(`readings whole on a card of ${px} px`, !bad.length, bad.join(', '));
+  }
+
+  // the visual editor: open it, change settings by hand, save, and read back what Home Assistant has stored
+  const before = { type: 'custom:temp-range-card', title: 'Edit me', entities: [{ entity: id, name: 'Living room' }, { entity: 'sensor.office_temperature' }],
+    stops: [[18, '#1c5cab'], [24, '#c62f2f']], chart: { period: 'hour' } }; // stops: not in the editor, has to survive it
+  await ask({ type: 'lovelace/dashboards/create', url_path: 'trc-edit', title: 'Edit', mode: 'storage' });
+  await ask({ type: 'lovelace/config/save', url_path: 'trc-edit', config: { views: [{ title: 'Edit', type: 'sections', sections: [{ type: 'grid', cards: [before] }] }] } });
+  const stored = async () => (await ask({ type: 'lovelace/config', url_path: 'trc-edit', force: true })).views[0].sections[0].cards[0];
+  const field = (name) => page.evaluate((n) => { const el = all('ha-selector').find((x) => x.name === n); return el ? { value: el.value ?? null } : null; }, name);
+  const open = async () => {
+    await page.goto(`${url}/trc-edit/0?edit=1`);
+    await until('card to edit', () => page.evaluate(() => all('hui-card-edit-mode').length && cards()[0]?._rows.length === 2), 60);
+    await sleep(1000);
+    await page.locator('hui-card-edit-mode').first().click({ position: { x: 100, y: 60 } });
+    await until('editor', async () => (await field('entities'))?.value?.length === 2);
+    await page.evaluate(() => all('ha-expansion-panel').forEach((e) => { e.expanded = true; }));
+    await sleep(500);
+  };
+  const flip = (name) => page.evaluate((n) => { all('ha-switch', all('ha-selector').find((x) => x.name === n).shadowRoot)[0].click(); }, name);
+  const save = async () => {
+    await page.getByRole('button', { name: 'Save', exact: true }).last().click();
+    await until('closed editor', () => page.evaluate(() => !all('hui-form-editor').length)).catch(() => {});
+    await sleep(500);
+  };
+  const same = (x, y) => { const sorted = (o) => (Array.isArray(o) ? o.map(sorted) : o && typeof o === 'object' ? Object.fromEntries(Object.keys(o).sort().map((k) => [k, sorted(o[k])])) : o); return JSON.stringify(sorted(x)) === JSON.stringify(sorted(y)); };
+  await open();
+  const missing = await page.evaluate(() => { // every field of the form is there, with a label
+    const flat = (xs) => xs.flatMap((x) => (x.schema ? flat(x.schema) : [x.name])), shown = all('ha-selector').map((x) => x.name);
+    return flat(customElements.get('temp-range-card').getConfigForm().schema).filter((n) => !shown.includes(n));
+  });
+  check('editor shows every field', !missing.length, missing.join(', '));
+  check('editor shows what is set', (await field('title')).value === 'Edit me' && (await field('period')).value === 'hour', JSON.stringify([await field('title'), await field('period')]));
+  await flip('show_min_max');
+  await page.getByRole('spinbutton', { name: /^Bars from/ }).first().fill('17');
+  await page.getByRole('spinbutton', { name: /^Chart from/ }).first().fill('16');
+  await page.getByRole('spinbutton', { name: /^Height/ }).first().fill('200');
+  await page.keyboard.press('Tab');
+  await sleep(800);
+  if (process.env.OUT) await page.screenshot({ path: path.join(process.env.OUT, `ha-${version}-editor.png`) });
+  check('preview follows', await page.evaluate(() => cards().some((c) => c._config.show_min_max === false && !c.shadowRoot.querySelector('.mn'))));
+  await save();
+  const after = { ...before, show_min_max: false, scale_min: 17, chart: { period: 'hour', min_y_axis: 16, height: 200 } };
+  check('saved: the changes and nothing else', same(await stored(), after), JSON.stringify(await stored()));
+  await open();
+  check('opened again: as saved', (await field('show_min_max')).value === false && (await field('scale_min')).value === 17 && (await field('height')).value === 200,
+    JSON.stringify([await field('show_min_max'), await field('scale_min'), await field('height')]));
+  await flip('show_min_max'); // a sensor's own dialog, and a switch back
+  await page.locator('ha-selector-object ha-icon-button').first().click();
+  await until('sensor dialog', () => page.evaluate(() => all('dialog-form').some((d) => all('ha-selector', d.shadowRoot).length > 5)));
+  await sleep(800);
+  await page.locator('dialog-form').getByRole('textbox', { name: /^Name/ }).first().fill('Lounge');
+  await sleep(300);
+  await page.locator('dialog-form').getByRole('button', { name: /^(Save|Submit|OK|Update)$/ }).last().click();
+  await until('closed sensor dialog', () => page.evaluate(() => !all('dialog-form').some((d) => all('ha-selector', d.shadowRoot).length))).catch(() => {});
+  await sleep(500);
+  await save();
+  check('a sensor renamed in its dialog', same(await stored(), { ...after, show_min_max: true, entities: [{ entity: id, name: 'Lounge' }, before.entities[1]] }), JSON.stringify(await stored()));
+  const ours = errors.filter((e) => /temp-range-card/.test(e));
+  check('no errors from the card in the editor', !ours.length, `\n${ours.join('\n')}`);
   console.log(failed ? `CARD: ${failed} failed` : 'all ok');
   process.exitCode = failed ? 1 : 0;
 })().catch((e) => { console.log([`${phase}: ${e.message}`, ...errors].join('\n')); process.exitCode = phase === 'CARD' ? 1 : 2; }).finally(() => browser?.close());

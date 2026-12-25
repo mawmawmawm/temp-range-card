@@ -14,6 +14,8 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - Bars of sensors without their own colours (power, illuminance, …) take a row colour given as a name. Until now only hex worked there.
 - A chart that cannot be made is tried again after 30 seconds, then 1, 2, 4 and 5 minutes. Until now it was tried with every update of Home Assistant, with a warning in the browser's console each time.
 - On cards narrower than about 300 px the readings were cut off at the edge, also in the card picker's preview. The names now give way.
+- When Home Assistant's recorder was some minutes behind, a peak could disappear from min and max until it caught up. The card now keeps its own readings for an hour, and for up to a day while there are no statistics at all.
+- An answer from the recorder that took more than 15 minutes could replace a newer one until the next refresh.
 - A new language or number format shows at once. Until now it took the next reading.
 
 ### Editor
