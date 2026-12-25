@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Please report security problems privately, not as a public issue: email **temp-range-card2026@webermartin.net**. Say which version you looked at and, if you can, how to reproduce it. Reports are answered, fixed in a new version and credited in the changelog if you like.
+Please report security problems privately, not as a public issue: email **temp-range-card2026@webermartin.net**, or use [Report a vulnerability](https://github.com/mawmawmawm/temp-range-card/security/advisories/new) on GitHub. Say which version you looked at and, if you can, how to reproduce it. Reports are answered, fixed in a new version and credited in the changelog if you like.
 
 ## Supported versions
 
@@ -12,9 +12,10 @@ The latest release and the latest beta. Fixes ship as a new version; older versi
 
 Like every dashboard card, it runs in the browser inside the Home Assistant frontend, with the rights of whoever is signed in.
 
-- **Reads** sensor states and the entity, device and area registries that the frontend already holds, and, only for rows with `activity_entity`, the history of those entities.
+- **Reads** the states of its entities, the entity, device and area registries and your language and number format, all of which the frontend already holds, and, only for rows with `activity_entity`, the history of those entities.
 - **Asks Home Assistant** through the frontend's own connection: `recorder/statistic_during_period` for min and max and, only for rows with `activity_entity`, `history/history_during_period`.
-- **Draws the chart** with Home Assistant's own `statistics-graph` card.
+- **Draws the chart** with Home Assistant's own `statistics-graph` card, and the activity lines into that chart.
+- **Opens** Home Assistant's own dialog of a sensor when you tap its row.
 - **Stores** in the browser's local storage: per card the last °C / % chart choice, and once per browser that a row's name has been tapped (so that the hint about it stays away).
 
 ## What it does not do
@@ -24,7 +25,7 @@ Like every dashboard card, it runs in the browser inside the Home Assistant fron
 - No service calls: it changes nothing in Home Assistant.
 - No cookies, no tracking.
 
-Text that comes from sensors or the config (names, units, device classes, ids, icons, colours) is escaped before it goes into the page. Colours in `stops` must be hex values; the card writes only the colours it computes from them.
+Text that comes from sensors or the config (names, units, device classes, ids, icons, colours) is escaped before it goes into the page. Row and activity colours must be a hex value, a colour name, `rgb()`/`hsl()` with numbers or a single `var(--…)`; anything else is dropped. Colours in `stops` must be hex values; the card writes only the colours it computes from them. `tests/hardening.js` and `tests/robustness.js` check this.
 
 ## Past reports
 

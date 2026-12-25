@@ -434,7 +434,7 @@ pastel:
 
 ## card-mod
 
-[card-mod](https://github.com/thomasloven/lovelace-card-mod) adds your own CSS to a single card. Install it from HACS, then write the CSS under `card_mod: style:` in the card's YAML. These are the parts you can use:
+[card-mod](https://github.com/thomasloven/lovelace-card-mod) adds your own CSS to a single card. Install it from the Marketplace (HACS before Home Assistant 2026.11), then write the CSS under `card_mod: style:` in the card's YAML. These are the parts you can use:
 
 | selector | part |
 |---|---|
