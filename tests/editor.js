@@ -22,3 +22,27 @@ console.log('groups:', f.schema.filter((x) => x.title).map((x) => x.title + (x.e
 console.log('lines of text in the sensor dialog, without a value:', Object.entries(f.schema[0].selector.object.fields).filter(([, x]) => x.selector.constant).map(([k, x]) => `${k} ${JSON.stringify(x.selector.constant.value)} ${x.selector.constant.label.split(':')[0]}`).join(' | '), '| colour from', f.schema[0].selector.object.color_field);
 console.log('v0.6 include selector:', JSON.stringify(inc.selector), '| labels:', f.computeLabel({ name: 'include' }), '/', f.computeLabel({ name: 'sensor_type' }), '/', f.computeLabel({ name: 'entities' }));
 try { f.assertConfig({ include: { floor_id: 'eg' } }); console.log('include only: accepted'); } catch (e) { console.log('FAIL include only rejected', e.message); }
+
+// what the form shows as default is what the card does without the option: set by hand, nothing may change
+(async () => {
+  const charts = []; w.loadCardHelpers = async () => ({ createCardElement: (cfg) => { charts.push(cfg); return w.document.createElement('div'); } });
+  const s = (id, state, device_class, unit_of_measurement) => ({ entity_id: id, state, attributes: { device_class, unit_of_measurement, state_class: 'measurement' } });
+  const hass = { states: { 'sensor.t': s('sensor.t', '21.3', 'temperature', '°C'), 'sensor.h': s('sensor.h', '45', 'humidity', '%') }, callWS: async ({ statistic_id }) => (statistic_id === 'sensor.t' ? { min: 19, max: 23 } : { min: 40, max: 50 }) };
+  const look = async (more) => {
+    charts.length = 0; w.localStorage?.clear?.();
+    const c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c);
+    c.setConfig({ title: 'T', entities: [{ entity: 'sensor.t', humidity_entity: 'sensor.h' }], ...more }); c.hass = hass; await new Promise((r) => setTimeout(r, 15));
+    c._setMode('hum'); await new Promise((r) => setTimeout(r, 15)); c.remove();
+    return c.shadowRoot.innerHTML + JSON.stringify(charts.map((x) => Object.entries({ fit_y_data: false, ...x }).sort()));
+  };
+  const plain = await look({}), wrong = []; let n = 0;
+  const each = async (schema, group) => {
+    for (const x of schema) {
+      if (x.schema) await each(x.schema, x.name || group);
+      else if ('default' in x) { n += 1; if (await look(group ? { [group]: { [x.name]: x.default } } : { [x.name]: x.default }) !== plain) wrong.push([group, x.name].filter(Boolean).join('.')); }
+    }
+  };
+  await each(f.schema);
+  console.log(`defaults as in the card: ${n - wrong.length} of ${n}`, wrong.join(', '));
+  process.exit(0);
+})();

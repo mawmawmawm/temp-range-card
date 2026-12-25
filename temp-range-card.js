@@ -343,6 +343,8 @@ const formSchema = (l) => {
 
 // Theme variables (README → Theme): --trc-dry-color, --trc-wet-color, --trc-dot-color, --trc-dot-ring-color; everything else
 // uses Home Assistant's own (--primary-color, --divider-color, …). Bar colours are computed from stops, so `stops` sets those.
+// the rows' columns: name, bar, min or max, current reading
+const [NAME, BAR, END, NOW] = ['minmax(0, var(--trc-name-width, 100px))', 'minmax(48px, 1fr)', 'minmax(4ch, auto)', 'minmax(6ch, auto)'];
 const STYLE = `
   ha-card { padding: 8px 0 12px; overflow: hidden; }
   .header { padding: 8px 12px 4px; font-size: 16px; font-weight: 500; display: flex; align-items: center; gap: 8px; color: var(--primary-text-color); }
@@ -365,7 +367,7 @@ const STYLE = `
   .mode button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; border-radius: 12px; }
   .name[tabindex]:focus-visible, .hnow[tabindex]:focus-visible, .val[tabindex]:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
   .mode button[aria-pressed="true"] { background: var(--primary-color); color: var(--text-primary-color, #fff); }
-  .rows { display: grid; grid-template-columns: minmax(0, var(--trc-name-width, 100px)) minmax(4ch, auto) minmax(48px, 1fr) minmax(4ch, auto) minmax(6ch, auto);
+  .rows { display: grid; grid-template-columns: ${NAME} ${END} ${BAR} ${END} ${NOW};
     column-gap: 6px; row-gap: 14px; align-items: center; padding: 12px 12px 0; font-size: 13px; }
   .rows.loading { visibility: hidden; }
   .row { display: contents; cursor: pointer; }
@@ -398,12 +400,12 @@ const STYLE = `
   .rows.picked .row:not(.me) > * { opacity: 0.55; }
   .warn { grid-column: 1 / -1; font-size: 12px; color: var(--secondary-text-color); }
   .axis.haxis { margin-top: -10px; }
-  .rows.start { grid-template-columns: minmax(0, var(--trc-name-width, 100px)) minmax(6ch, auto) minmax(4ch, auto) minmax(48px, 1fr) minmax(4ch, auto); }
+  .rows.start { grid-template-columns: ${NAME} ${NOW} ${END} ${BAR} ${END}; }
   .rows.start .axis { grid-column: 4; }
   .rows.start .now { padding-right: 4px; }
-  .rows.bare { grid-template-columns: minmax(0, var(--trc-name-width, 100px)) minmax(48px, 1fr) minmax(6ch, auto); }
+  .rows.bare { grid-template-columns: ${NAME} ${BAR} ${NOW}; }
   .rows.bare .axis { grid-column: 2; }
-  .rows.bare.start { grid-template-columns: minmax(0, var(--trc-name-width, 100px)) minmax(6ch, auto) minmax(48px, 1fr); padding-right: 20px; } /* the scale's last label is wider than the bar's end */
+  .rows.bare.start { grid-template-columns: ${NAME} ${NOW} ${BAR}; padding-right: 20px; } /* the scale's last label is wider than the bar's end */
   .rows.bare.start .axis { grid-column: 3; }
   ha-card.frameless { background: none; border: none; box-shadow: none; border-radius: 0; padding: 0 0 4px; }
   .frameless .header, .frameless .chart { padding-left: 0; padding-right: 0; }

@@ -11,3 +11,4 @@ groups: Add sensors by area, floor or label, Card (open), Rows, Chart, Humidity
 lines of text in the sensor dialog, without a value: activity_note "" ACTIVITY (optional) | humidity_note "" HUMIDITY (temperature cards) | min_max_note "" MIN AND MAX (optional) | colour from color
 v0.6 include selector: {"target":{"entity":{"domain":"sensor"}}} | labels: Areas, floors, labels or devices / Sensor type / Sensors
 include only: accepted
+defaults as in the card: 12 of 12 
