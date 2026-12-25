@@ -1,11 +1,13 @@
-fields: entities, include, sensor_type, title, icon, row_label, name_width, reading_position, sort, hours, decimals, frame, show_scale, scale_min, scale_max, show_chart, chart, min_y_axis, max_y_axis, fit_y_data, height, period, activity_dot, humidity, chart_mode, humidity_scale_min, humidity_scale_max, humidity_chart, min_y_axis, max_y_axis, fit_y_data
+fields: entities, include, sensor_type, title, icon, hours, frame, row_label, name_width, reading_position, sort, show_min_max, show_scale, scale_min, scale_max, decimals, show_chart, chart, min_y_axis, max_y_axis, chart, fit_y_data, activity_dot, chart, height, period, humidity, humidity_scale_min, humidity_scale_max, humidity_chart, min_y_axis, max_y_axis, humidity_chart, fit_y_data, chart_mode
 objects: accepted
 chart:false: rejected -> The visual editor needs "show_chart: false" instead of "chart: false"
 chart:true + show_chart:false: accepted
 plain ids: rejected -> The visual editor needs each sensor as "- entity: sensor.x" instead of "- sensor.x"
-entity fields: entity, name, icon, color, humidity_entity, humidity, min_entity, max_entity, activity_entity, activity_state, activity_color | label_field entity
+entity fields: entity, name, icon, color, activity_note, activity_entity, activity_state, activity_color, humidity_note, humidity, humidity_entity, min_max_note, min_entity, max_entity | label_field entity
 stub: {"entities":[{"entity":"sensor.t"}]}
-labels: Card frame | undefined | helper: Empty: the chart picks its own. 4 section rows = 248 px. Activity lines are added on top.
-defaults: {"row_label":"name","reading_position":"end","frame":true,"show_scale":true,"show_chart":true,"fit_y_data":true,"humidity":true,"chart_mode":"temperature","min_y_axis":30,"max_y_axis":70}
-v0.6 include selector: {"target":{"entity":{"domain":"sensor"}}} | labels: Also include / Sensor type / Sensors
+labels: Card background | undefined | helper: Default: the chart decides. 4 section rows = 248 px.
+defaults: {"frame":true,"row_label":"name","reading_position":"end","show_min_max":true,"show_scale":true,"show_chart":true,"fit_y_data":true,"humidity":true,"min_y_axis":30,"max_y_axis":70,"chart_mode":"temperature"}
+groups: Add sensors by area, floor or label, Card (open), Rows, Chart, Humidity
+lines of text in the sensor dialog, without a value: activity_note "" ACTIVITY (optional) | humidity_note "" HUMIDITY (temperature cards) | min_max_note "" MIN AND MAX (optional) | colour from color
+v0.6 include selector: {"target":{"entity":{"domain":"sensor"}}} | labels: Areas, floors, labels or devices / Sensor type / Sensors
 include only: accepted

@@ -1,0 +1,13 @@
+undefined end: .rows.hum | name mn bars mx now | kitchen_temperature: 21.4°, min 18.0, max 23.5 | bars 2, axes 2
+undefined start: .rows.hum.start | name now mn bars mx | kitchen_temperature: 21.4°, min 18.0, max 23.5 | bars 2, axes 2
+true end: .rows.hum | name mn bars mx now | kitchen_temperature: 21.4°, min 18.0, max 23.5 | bars 2, axes 2
+true start: .rows.hum.start | name now mn bars mx | kitchen_temperature: 21.4°, min 18.0, max 23.5 | bars 2, axes 2
+false end: .rows.hum.bare | name bars now | kitchen_temperature: 21.4°, min 18.0, max 23.5 | bars 2, axes 2
+false start: .rows.hum.start.bare | name now bars | kitchen_temperature: 21.4°, min 18.0, max 23.5 | bars 2, axes 2
+bogus end: .rows.hum | name mn bars mx now | kitchen_temperature: 21.4°, min 18.0, max 23.5 | bars 2, axes 2
+bogus start: .rows.hum.start | name now mn bars mx | kitchen_temperature: 21.4°, min 18.0, max 23.5 | bars 2, axes 2
+.rows: 5 columns, scale in 3 ok
+.rows.start: 5 columns, scale in 4 ok
+.rows.bare: 3 columns, scale in 2 ok
+.rows.bare.start: 3 columns, scale in 3 ok
+no statistics: bare: no min and max, the sensor has no state_class.

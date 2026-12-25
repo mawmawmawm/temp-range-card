@@ -8,4 +8,4 @@ new readings at once: window hall door smoke dead volts | 5 %
 option changed:       smoke dead hall window door volts
 option removed:       door window dead hall volts smoke
 activity lines:       sensor.window sensor.door | first line picks sensor.window
-editor: Order | default undefined | lowest=Lowest first, highest=Highest first | Empty: as listed. By the current reading, renewed every 5 minutes.
+editor: Order of values | default undefined | lowest=Lowest first, highest=Highest first | Default: as listed. Sorted again every 5 minutes.

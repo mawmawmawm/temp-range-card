@@ -19,7 +19,7 @@ for t in tests/*.js; do
   if ! out=$(NODE_PATH="$deps/node_modules" node "$t" temp-range-card.js 2>&1); then
     echo "FAIL $n (crashed)"; printf '%s\n' "$out"; fail=1; continue
   fi
-  out=$(printf '%s\n' "$out" | grep -v 'TEMP-RANGE-CARD' || true)  # version banner changes every release
+  out=$(printf '%s\n' "$out" | grep -v '^ Temperature Range Card .*github.com' || true)  # version banner changes every release
   if [ "${1:-}" = --update ]; then
     printf '%s\n' "$out" > "$exp"; echo "upd  $n"
   elif [ ! -f "$exp" ]; then

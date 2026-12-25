@@ -1,0 +1,13 @@
+console: %c Temperature Range Card %c X.Y.Z %c https://github.com/mawmawmawm/temp-range-card | lines 1 | a style for each %c true
+link: https://github.com/mawmawmawm/temp-range-card
+one of ten rooms: All rooms [Attic Bath Cellar Den Entrance Foyer Garage Hall] | - [sensor.bath]
+a room past the eighth: All rooms [Attic Bath Cellar Den Entrance Foyer Garage Lounge] | - [sensor.lounge]
+without a room: - [sensor.nowhere]
+German: Alle Räume [Attic Bath Cellar Den Entrance Foyer Garage Hall] | - [sensor.attic]
+one room only: - [sensor.bath]
+sensor.total: none
+sensor.co2: none
+climate.x: none
+sensor.gone: none
+second sensor of a room stands for it: true
+no registries: [{"config":{"type":"custom:temp-range-card","entities":[{"entity":"sensor.bath"}]}}]

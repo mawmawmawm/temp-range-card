@@ -48,5 +48,13 @@ const show = async (label, config, locale, precision = {}) => {
   await show('unknown language tag', temp, { language: 'xx-invalid-@@', number_format: 'language' });
   await show('no locale (old HA)', temp, undefined);
   console.log('expect: de and decimal_comma use a decimal comma; grouping by format (none: none); display_precision sets decimals, decimals wins; bad tags fall back');
+  // the user changes language and number format: no reading needed
+  const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
+  const hass = { states, entities, devices: {}, areas: {}, locale: { language: 'en', number_format: 'language' }, language: 'en', callWS: async (m) => stats[m.statistic_id] };
+  card.setConfig({ show_chart: false, ...temp }); card.hass = hass; await sleep(30);
+  const now = () => `${card.shadowRoot.querySelector('.now').textContent} | ${card.shadowRoot.querySelector('.name').getAttribute('aria-label')}`;
+  console.log('before:', now());
+  card.hass = { ...hass, language: 'de', locale: { language: 'de', number_format: 'language' } };
+  console.log('after :', now());
   process.exit(0);
 })();

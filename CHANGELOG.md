@@ -4,6 +4,34 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 
 ## Unreleased
 
+### New
+- **`show_min_max: false`** leaves out the min and max numbers. The row is name, bar and current reading, and the bar gets the room: 198 instead of 128 px on a 380 px card ([#7](https://github.com/mawmawmawm/temp-range-card/issues/7)). Default `true`, as before.
+- `color` and `activity_color` take the names of Home Assistant's colour picker, e.g. `teal` or `deep-purple`.
+- Home Assistant suggests the card when you add one by entity and pick a temperature sensor: the sensor alone, or with the other rooms. Needs a Home Assistant version that has these suggestions.
+
+### Fixed
+- `color: red` was one red in the chart and another in the row: the chart took it from the theme, the row from CSS. Both now use the theme's, so names like `red` or `green` can look slightly different in rows and activity lines. Hex colours stay as they are.
+- Bars of sensors without their own colours (power, illuminance, …) take a row colour given as a name. Until now only hex worked there.
+- A chart that cannot be made is tried again after 30 seconds, then 1, 2, 4 and 5 minutes. Until now it was tried with every update of Home Assistant, with a warning in the browser's console each time.
+- On cards narrower than about 300 px the readings were cut off at the edge, also in the card picker's preview. The names now give way.
+- A new language or number format shows at once. Until now it took the next reading.
+
+### Editor
+- Every option sits in a group with an icon: Add sensors by area, floor or label (right under the list), Card, Rows, Chart, Humidity. Scale is part of Rows.
+- The limits say what they are for: Bars from and to, Chart from and to. Related fields sit next to each other.
+- Current reading is now called Current reading position, Order is Order of values.
+- The dialog of a sensor has headings for activity, humidity, and min and max. They say what each is for and that it is optional.
+- A colour you have set shows in the sensor list (Home Assistant 2027.1 or newer).
+- Colours have a picker. Hex codes can still be typed.
+- With the chart off, its settings are hidden (Home Assistant 2026.10 or newer).
+- Every label and help text rewritten, in English and German. Each says what the default is.
+- The dialog has a help button that leads to the README.
+- New field: Min and max.
+- Card picker name: Temperature Range Card*. The description says what the * stands for.
+
+### Upgrading
+- No config change needed.
+
 ## [0.8.0](https://github.com/mawmawmawm/temp-range-card/releases/tag/v0.8.0) - 2026-12-25
 
 ### New

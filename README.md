@@ -260,6 +260,28 @@ entities:
 
 <br clear="right">
 
+### Without the numbers
+
+`show_min_max: false` leaves out the two numbers and gives their room to the bar. On a 380 px card it grows from 128 to 198 px. The bar still covers the range, and the scale below says roughly what it was. Tap a row for the exact history.
+
+<img align="right" width="372" alt="Rows with name, a longer bar and the current reading, without the min and max numbers" src="images/no-numbers.png">
+
+<!-- picture: no-numbers.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_min_max: false
+show_chart: false
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.dining_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.bedroom_temperature
+  - entity: sensor.kids_temperature
+```
+
+<br clear="right">
+
 ### On a phone, inside a section
 
 This is the layout I would start with on a phone. It combines the last two. Icons instead of names leave the bars about two thirds more room, `frame: false` drops the card's own box so the section's background does the work, and `reading_position: start` puts the reading next to the icon. Both cards use the same name width, so their bars line up, while each keeps its own scale.
@@ -709,7 +731,7 @@ chart:
 
 ## Options
 
-Only `entities` or `include` is required. The visual editor has the same groups. Options are never renamed or removed; `tests/compat.js` runs configs from every earlier version to keep me honest.
+Only `entities` or `include` is required. The visual editor has similar groups. Options are never renamed or removed; `tests/compat.js` runs configs from every earlier version to keep me honest.
 
 ### Sensors
 
@@ -720,13 +742,13 @@ Only `entities` or `include` is required. The visual editor has the same groups.
 | `entity` | required | sensor with `state_class: measurement`: temperature, humidity or [another type](#other-sensors) (one type per card, see `sensor_type`) |
 | `name` | the sensor's name | row name |
 | `icon` | the room's (area's) icon, then the sensor's | shown when `row_label` is `icon` or `both` |
-| `color` | built-in palette | chart line, swatch and icon colour |
+| `color` | built-in palette | chart line, swatch and icon colour: hex, or a colour name from Home Assistant's colour picker, e.g. `teal` |
 | `humidity_entity` | humidity sensor on the same device | pick another one, e.g. a better sensor in the room |
 | `humidity` | `true` | `false`: no humidity for this row |
 | `min_entity`, `max_entity` | – | take min and max from these sensors instead of the statistics; one of the two is enough |
 | `activity_entity` | – | thermostat, window, door, switch, …: shows in the chart when it was active, see [Activity strip](#activity-strip) |
 | `activity_state` | heating, cooling, open, on | the state that counts as active, for entities with other states, e.g. `running` |
-| `activity_color` | text colour | colour of the activity; heating stays red, cooling blue |
+| `activity_color` | text colour | colour of the activity, written like `color`; heating stays red, cooling blue |
 
 ### Include
 
@@ -748,6 +770,7 @@ Every sensor that any of the keys reaches, as in the target of an action.
 | `row_label` | `name` | `name`, `icon` (the row's icon instead of the name; name on hover) or `both` |
 | `name_width` | `100`, with `icon` `24` | name column in px; cards with the same width line up |
 | `reading_position` | `end` | `start`: the current reading next to the name (name · reading · min · bar · max) |
+| `show_min_max` | `true` | `false`: no min and max numbers, longer bars |
 | `sort` | as listed | `lowest` or `highest`: rows by their current reading, renewed every 5 minutes; rows without a reading, or in another unit, come last |
 | `hours` | `24`, battery cards `720` (30 days) | window for min/max and the chart, up to a year; past 10 days the chart draws daily, past 90 days weekly means |
 | `decimals` | the sensor's display precision, else `1`; humidity, battery, CO2 and PM2.5 cards `0` | |
@@ -896,7 +919,7 @@ my-theme:
 - **"not a temperature sensor" under the rows.** The card mixes sensor types (e.g. temperature and humidity); use one card per type. The same goes for "not in °C" and units: such a row has no bar, because it is not on the card's scale.
 - **A humidity sensor shows `°`.** It has no device class: set `sensor_type: humidity`.
 - **A chart jitters** (e.g. a battery that reports noisy levels): `chart: { period: day }`, `week` or `month` draws daily, weekly or monthly means (long windows do this by themselves). The bars keep the real min and max.
-- **Every peak on a long chart:** `chart: { period: hour }` turns the smoothing off (editor: Chart → Chart points). Past 10 days, hourly statistics are the finest Home Assistant keeps; within 10 days the chart already shows 5-minute points.
+- **Every peak on a long chart:** `chart: { period: hour }` turns the smoothing off (editor: Chart → One point per). Past 10 days, hourly statistics are the finest Home Assistant keeps; within 10 days the chart already shows 5-minute points.
 - **The visual editor says the config is not supported.** The sensors are listed as bare ids (`- sensor.x`); write them as `- entity: sensor.x`. Or the card has `chart: false` (still fine in YAML); the editor needs `show_chart: false`.
 
 ## How it works

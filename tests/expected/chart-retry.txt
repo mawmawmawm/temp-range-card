@@ -1,0 +1,4 @@
+50 updates at once: 1 try, 1 warning: temp-range-card: chart failed, next try in 30 s
+tried again after (s): 30, 90, 210, 450, 750, 1050, 1350
+new config: tried at once true
+works again: charts 1 | tries 1

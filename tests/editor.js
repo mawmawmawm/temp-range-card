@@ -17,6 +17,8 @@ console.log('entity fields:', Object.keys(f.schema[0].selector.object.fields).jo
 console.log('stub:', JSON.stringify(C.getStubConfig({ states: { 'sensor.t': { attributes: { device_class: 'temperature', state_class: 'measurement' } } } })));
 console.log('labels:', f.computeLabel({ name: 'frame' }), '|', f.computeLabel({ name: 'unknown' }), '| helper:', f.computeHelper({ name: 'height' }));
 console.log('defaults:', JSON.stringify(Object.fromEntries((function d(s, o = []) { s.forEach((x) => { if ('default' in x) o.push([x.name, x.default]); if (x.schema) d(x.schema, o); }); return o; })(f.schema))));
-const inc = f.schema.find((x) => x.name === 'include');
+const inc = f.schema.flatMap((x) => x.schema || []).find((x) => x.name === 'include');
+console.log('groups:', f.schema.filter((x) => x.title).map((x) => x.title + (x.expanded ? ' (open)' : '')).join(', '));
+console.log('lines of text in the sensor dialog, without a value:', Object.entries(f.schema[0].selector.object.fields).filter(([, x]) => x.selector.constant).map(([k, x]) => `${k} ${JSON.stringify(x.selector.constant.value)} ${x.selector.constant.label.split(':')[0]}`).join(' | '), '| colour from', f.schema[0].selector.object.color_field);
 console.log('v0.6 include selector:', JSON.stringify(inc.selector), '| labels:', f.computeLabel({ name: 'include' }), '/', f.computeLabel({ name: 'sensor_type' }), '/', f.computeLabel({ name: 'entities' }));
 try { f.assertConfig({ include: { floor_id: 'eg' } }); console.log('include only: accepted'); } catch (e) { console.log('FAIL include only rejected', e.message); }
