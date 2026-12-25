@@ -4,11 +4,11 @@ A chart shows how temperatures moved. It is bad at telling you which room ran wa
 
 \*The name stopped being accurate in v0.7. Humidity, batteries, CO2, PM2.5 and most other sensors with statistics work too ([other sensors](#other-sensors)).
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
+[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-custom_repository-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Release](https://img.shields.io/github/v/release/mawmawmawm/temp-range-card)](https://github.com/mawmawmawm/temp-range-card/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/mawmawmawm/temp-range-card)](LICENSE)
 
-[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mawmawmawm&repository=temp-range-card&category=plugin)
+[![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mawmawmawm&repository=temp-range-card&category=plugin)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/labelled-dark.png">
@@ -53,7 +53,9 @@ chart:
 
 ## Installation
 
-**HACS:** click the button above, or add this repository under HACS → ⋮ → **Custom repositories** (type **Dashboard**). Download the card, then reload the browser. The Companion app is more attached to its cache: Settings → Debugging → Reset frontend cache.
+**Marketplace** (Home Assistant 2026.11 or newer): click the button above, or go to *Settings → Marketplace*, select **Add from link** and paste `https://github.com/mawmawmawm/temp-range-card`. The card is not in the catalog, so Home Assistant wants to be connected to GitHub first. Install it, then reload the browser. The Companion app is more attached to its cache: Settings → Debugging → Reset frontend cache.
+
+**HACS** (before 2026.11, when it became the Marketplace): the same button, or HACS → ⋮ → **Custom repositories** (type **Dashboard**).
 
 **By hand:** copy `temp-range-card.js` to `/config/www/` and add `/local/temp-range-card.js` as a JavaScript module under *Settings → Dashboards → ⋮ → Resources*.
 
@@ -284,7 +286,7 @@ entities:
 
 ### On a phone, inside a section
 
-This is the layout I would start with on a phone. It combines the last two. Icons instead of names leave the bars about two thirds more room, `frame: false` drops the card's own box so the section's background does the work, and `reading_position: start` puts the reading next to the icon. Both cards use the same name width, so their bars line up, while each keeps its own scale.
+This is the layout I would start with on a phone. Icons instead of names leave the bars about two thirds more room, `frame: false` drops the card's own box so the section's background does the work, and `reading_position: start` puts the reading next to the icon. Both cards use the same name width, so their bars line up, while each keeps its own scale.
 
 A height of 248 px equals four rows of a section (4 × 56 px plus three gaps of 8 px). The icons come from the areas in Home Assistant.
 
@@ -831,7 +833,7 @@ A chart with a set `chart.height` grows by its lines (11 px each, plus 6 px), so
 
 A row takes one `activity_entity`. For a room with several windows, put them in a group helper (Settings → Devices & services → Helpers → Group → Binary sensor group): it is on as long as one of them is open.
 
-`activity_state` takes one state or several (`washing, rinsing` or a YAML list), written as Home Assistant stores them (Developer tools → States), e.g. `cleaning` for a vacuum. It replaces the table above for that row: `drying` on a `climate` entity shows only the drying times.
+`activity_state` takes one state or several (`washing, rinsing` or a YAML list), written as Home Assistant stores them (Settings → Tools → States, in older versions Developer tools → States), e.g. `cleaning` for a vacuum. It replaces the table above for that row: `drying` on a `climate` entity shows only the drying times.
 
 Tap a line or the row's name (or press Enter on the name) to see its times behind the curve and the total above the chart, e.g. `Heating 4.3 h (5×)`; on a narrow chart only the icon and the time. Tap again to go back. The rest of the row still opens the sensor. Until your first tap a line above the chart says that you can; each browser remembers that you did.
 
@@ -898,7 +900,7 @@ my-theme:
 
 **Dots for short times.** Drawn to scale, eight minutes are 2 to 4 px on a 24-hour chart. Below 30 minutes every mark is therefore the same dot, and the exact time is in the total. We also tried writing the durations on the marks; on 24 hours they don't fit.
 
-**History once.** Home Assistant returns every attribute change of a `climate` entity, and some thermostats rewrite their temperature every few seconds: one of them produced 11,000 states a day. Up to beta.3 the card fetched all of that every five minutes, 2.4 MB of JSON for two such thermostats. Now it loads the window once and then only what is new, about 14 kB for the same two.
+**History once.** Home Assistant returns every attribute change of a `climate` entity, and some thermostats rewrite their temperature every few seconds: one of them produced 11,000 states a day. Up to v0.8.0-beta.3 the card fetched all of that every five minutes, 2.4 MB of JSON for two such thermostats. Now it loads the window once and then only what is new, about 14 kB for the same two.
 
 **What stays out.** Tabs or collapsible groups inside the card: I don't want display logic here that Home Assistant already has, so make one card per group. Mixed units in one card: a shared scale needs a shared unit.
 
@@ -924,24 +926,24 @@ my-theme:
 
 ## How it works
 
-- Min and max: the websocket command `recorder/statistic_during_period` with a rolling window of `hours`, extended by the live state, refreshed every 5 minutes. Humidity the same way.
+- Min and max: the websocket command `recorder/statistic_during_period` with a rolling window of `hours`, refreshed every 5 minutes. The live state and the readings of the last hour widen it, because the recorder writes its statistics with a delay. Humidity the same way.
 - Activity strip: the websocket command `history/history_during_period` for the `activity_entity` ids, the whole window once, then every 5 minutes what is new, extended by live changes. Drawn into the `statistics-graph` chart as two extra series; if the chart does not take them, the strip is left out and the chart stays.
 - Humidity sensor lookup: sensors with `device_class: humidity` on the temperature sensor's device; the one whose id matches with `temperature` → `humidity` wins, then the first that is neither hidden nor diagnostic.
 - Row icons: the row's `icon`, else the icon of the sensor's area (or its device's area), else the sensor's icon, else one for the card's type (thermometer, drop, battery, CO2, dots; others a gauge).
 - `include`: the sensor's own area, else its device's; labels count on the sensor, its device and its area; floors through their areas. Read from Home Assistant's registries, again whenever they change.
 - `sensor_type`: when unset, the first sensor's `device_class` decides; without one, temperature.
 - The °C / % choice is stored in the browser's local storage per card (title + sensors); `chart_mode` only sets the start.
-- A new card from the card picker gets one temperature sensor per area (up to 8, named after the area), else the first three.
+- A new card from the card picker gets one temperature sensor per area (up to 8, named after the area), else the first three. When you add a card by entity and pick a temperature sensor, Home Assistant suggests this one, if your version has such suggestions.
 - Rows redraw only when their own sensors change; until the first min/max arrive they stay hidden, so the scale doesn't jump.
 - The chart is Home Assistant's `statistics-graph`, created through the card helpers; `chart.height` switches it to fixed-height mode, and activity lines are added to that height. The % chart is a second one, built on the first switch and kept.
 
 ## Project
 
 - What changed in each version: [CHANGELOG.md](CHANGELOG.md). Bugs and ideas: [open an issue](https://github.com/mawmawmawm/temp-range-card/issues/new/choose). Pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).
-- The card is one file of about 1,200 lines, German texts included. No build step, no dependencies, not minified: what HACS installs is what you can read here.
+- The card is one file of about 1,200 lines, German texts included. No build step, no dependencies, not minified: what gets installed is what you can read here.
 - It talks to Home Assistant through the frontend's own connection and to nobody else. No outside requests, no `eval`, no service calls. Details in [SECURITY.md](SECURITY.md).
 - Written with AI assistance (Claude); the commits say so. I decide what goes in, every change runs the tests, and releases run in a real Home Assistant before they go final.
-- `tests/run.sh` runs the card in jsdom ([tests/README.md](tests/README.md)). `demo/index.html` renders it with demo data and a stand-in chart; `demo/readme.js` takes the pictures on this page from the YAML on this page.
+- `tests/run.sh` runs the card in jsdom ([tests/README.md](tests/README.md)), `tests/ha/` in an empty Home Assistant with its real chart and editor ([tests/ha/README.md](tests/ha/README.md)). `demo/index.html` renders it with demo data and a stand-in chart; `demo/readme.js` takes the pictures on this page from the YAML on this page.
 
 ## License
 

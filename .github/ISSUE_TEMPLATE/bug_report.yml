@@ -21,8 +21,8 @@ body:
     id: card_version
     attributes:
       label: Card version
-      description: HACS shows it; the browser console also logs `TEMP-RANGE-CARD vX.Y.Z` on load.
-      placeholder: 0.5.0
+      description: Settings → Marketplace shows it. The browser console also logs the card's name and version on load.
+      placeholder: 0.8.0
     validations:
       required: true
   - type: input

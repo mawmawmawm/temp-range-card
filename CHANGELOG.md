@@ -31,6 +31,10 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - New field: Min and max.
 - Card picker name: Temperature Range Card*. The description says what the * stands for.
 
+### Docs
+- Installation from the Marketplace, which HACS became in Home Assistant 2026.11. The steps for older versions are still there.
+- `SECURITY.md`: problems can also be reported privately on GitHub, and it says which colour values the card accepts.
+
 ### Upgrading
 - No config change needed.
 
