@@ -15,8 +15,8 @@ back again    | min: 18.0 18.0 | next in 300 s
 fails from the start | min: – | rows shown: true
 name "#2a78d6"                                                   | background:#2a78d6
 icon "#2a78d6"                                                   | color:#2a78d6
-name "red"                                                       | background:var(--red-color, red)
-icon "red"                                                       | color:var(--red-color, red)
+name "red"                                                       | background:var(--red-color)
+icon "red"                                                       | color:var(--red-color)
 name "rgb(10, 20, 30)"                                           | background:rgb(10, 20, 30)
 icon "rgb(10, 20, 30)"                                           | color:rgb(10, 20, 30)
 name "var(--accent-color)"                                       | background:var(--accent-color)

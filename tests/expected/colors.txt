@@ -1,12 +1,12 @@
 #2a78d6                | swatch #2a78d6                              | bar rgb(42,120,214)                      | chart #2a78d6
-red                    | swatch var(--red-color, red)                | bar var(--red-color, red)                | chart red
-deep-purple            | swatch var(--deep-purple-color, #6e41ab)    | bar var(--deep-purple-color, #6e41ab)    | chart deep-purple
-deep-orange            | swatch var(--deep-orange-color, #ff6f22)    | bar var(--deep-orange-color, #ff6f22)    | chart deep-orange
-blue-grey              | swatch var(--blue-grey-color, #607d8b)      | bar var(--blue-grey-color, #607d8b)      | chart blue-grey
-amber                  | swatch var(--amber-color, #ffc107)          | bar var(--amber-color, #ffc107)          | chart amber
-light-grey             | swatch var(--light-grey-color, lightgrey)   | bar var(--light-grey-color, lightgrey)   | chart light-grey
-primary                | swatch var(--primary-color, #03a9f4)        | bar var(--primary-color, #03a9f4)        | chart primary
-accent                 | swatch var(--accent-color, #ff9800)         | bar var(--accent-color, #ff9800)         | chart accent
+red                    | swatch var(--red-color)                     | bar var(--red-color)                     | chart red
+deep-purple            | swatch var(--deep-purple-color)             | bar var(--deep-purple-color)             | chart deep-purple
+deep-orange            | swatch var(--deep-orange-color)             | bar var(--deep-orange-color)             | chart deep-orange
+blue-grey              | swatch var(--blue-grey-color)               | bar var(--blue-grey-color)               | chart blue-grey
+amber                  | swatch var(--amber-color)                   | bar var(--amber-color)                   | chart amber
+light-grey             | swatch var(--light-grey-color)              | bar var(--light-grey-color)              | chart light-grey
+primary                | swatch var(--primary-color)                 | bar var(--primary-color)                 | chart primary
+accent                 | swatch var(--accent-color)                  | bar var(--accent-color)                  | chart accent
 salmon                 | swatch salmon                               | bar salmon                               | chart salmon
 rgb(1, 2, 3)           | swatch rgb(1, 2, 3)                         | bar rgb(1, 2, 3)                         | chart rgb(1, 2, 3)
 var(--my-color)        | swatch var(--my-color)                      | bar var(--my-color)                      | chart var(--my-color)

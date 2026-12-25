@@ -66,6 +66,7 @@ total, mode only, neutral: [own icon of climate.old when on var(--primary-text-c
 total, mode only, activity_state heat: [mdi:fire rgb(198, 47, 47)] Heating 2.0 h (2×) | back: full 40+10@15 #c62f2f/0.24
 total, climate drying: [mdi:water-percent var(--primary-text-color)] Drying 59 min (1×) | back: full 240+10@15 #898781/0.24
 theme's text colour: filling full 258+4@184 #e1e1e1/1 | back full 200+5@15 #e1e1e1/0.24
+named colours, amber not in the theme: #6e41ab/1 #898781/1 salmon/1
 height, 248, two lines: "276px"
 height, 15rem: "calc(28px + 15rem)"
 height, not set: ""

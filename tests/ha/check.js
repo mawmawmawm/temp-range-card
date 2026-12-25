@@ -47,7 +47,7 @@ const api = async (route, body, form) => {
       if (!strip?.box || !canvas) return [];
       const k = canvas.width / canvas.getBoundingClientRect().width, { x, y, width, height } = strip.box, g = canvas.getContext('2d');
       return strip.lines.map((i, n) => {
-        const [r, gr, b] = c._rows[i].color.slice(1).match(/../g).map((v) => parseInt(v, 16));
+        const [r, gr, b] = getComputedStyle(c.shadowRoot.querySelector(`[data-entity="${c._rows[i].entity}"] .sw`)).backgroundColor.match(/\d+/g).map(Number); // as in the row, also for a colour's name
         const d = g.getImageData(x * k, (Math.round(y + height) + 6 + n * 11 + 4) * k, width * k, 1).data; let hits = 0;
         for (let p = 0; p < d.length; p += 4) { // resting lines are half transparent: same hue, any strength
           const a = d[p + 3] / 255, near = (v, w) => Math.abs(v - w) < 40; if (a > 0.1 && near(d[p], r) && near(d[p + 1], gr) && near(d[p + 2], b)) hits += 1;

@@ -15,11 +15,12 @@ const PROFILES = {
   pm25: { stops: [[15, '#898781'], [25, '#d08a2e'], [35, '#c62f2f']], min: 0, icon: 'mdi:blur' },
 };
 const REFRESH_MS = 300000;
-const RETRY_MS = 30000; // after a failed statistics request or chart; doubles up to REFRESH_MS
+const RETRY_MS = 30000;
+const pause = (fails) => Math.min(REFRESH_MS, RETRY_MS * 2 ** (fails - 1)); // after so many failed statistics requests or charts
 const ANSWER_MS = 10000; // the card goes on without an answer that takes longer; it is still used when it comes
 const LOST_MS = 900000; // … and until then the same question is not asked again
 const PERIOD_MS = 300000; // Home Assistant's short-term statistics: a reading is in them once its five minutes are over …
-const BEHIND_MS = 3600000; // … or later: readings are kept this long, in case the recorder is behind
+const HOUR_MS = 3600000; // … or later: readings are kept this long, in case the recorder is behind
 const CHART_DEFAULTS = { chart_type: 'line', period: '5minute', stat_types: ['mean'], hide_legend: true };
 
 // Activity strip: an optional on/off entity per row (activity_entity), drawn as a line between the chart and its hours.
@@ -37,11 +38,11 @@ const stripRoom = (lines) => (lines ? STRIP.top + lines * (STRIP.line + STRIP.ga
 // climate: what it does (hvac_action); a thermostat without one only says that it is switched on ('mode heat'); anything else: its state
 const MODES = { heat: 'heating', cool: 'cooling' };
 const isClimate = (id) => !!id?.startsWith('climate.');
-const activityState = (id, state, attrs) => (isClimate(id) ? attrs?.hvac_action ?? (Object.hasOwn(MODES, state) ? `mode ${state}` : state) : state);
+const activityState = (id, state, attrs) => (isClimate(id) ? attrs?.hvac_action ?? (own(MODES, state) ? `mode ${state}` : state) : state);
 // heat | cool | on, or null while not active; states = the row's activity_state, else the usual ones
 const activityKind = (state, states) => {
   const v = states && String(state).startsWith('mode ') ? MODES[state.slice(5)] : state; // activity_state: heat takes the mode's word for it
-  return states && !states.includes(String(v).toLowerCase()) ? null : Object.hasOwn(ACTIVE, v) ? ACTIVE[v] : states ? 'on' : null;
+  return states && !states.includes(String(v).toLowerCase()) ? null : own(ACTIVE, v) ?? (states ? 'on' : null);
 };
 // activity_state: one state, "a, b" or a list; unquoted on/off arrive as booleans in YAML dashboards
 const activityStates = (r) => {
@@ -50,11 +51,13 @@ const activityStates = (r) => {
   return list.length ? list : null;
 };
 
+// the browser's storage: with a value it is written, else read; it can be switched off
+const stored = (key, value) => { try { return value ? window.localStorage.setItem(key, value) : window.localStorage.getItem(key); } catch (e) { return null; } };
 // a row was picked once in this browser: no more hint that it can be
 const TAPPED = 'temp-range-card:tapped';
 let picked = false;
-const everPicked = () => { try { picked ||= !!window.localStorage.getItem(TAPPED); } catch (e) { /* no storage */ } return picked; };
 
+const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
 const num = (s) => { const x = s ? parseFloat(s.state) : NaN; return Number.isFinite(x) ? x : null; };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // attributes of anything that works like a button; focus finds it again after a redraw
@@ -63,12 +66,11 @@ const hexRgb = (h) => String(h).slice(1).replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3').
 const rgb = (h) => `rgb(${hexRgb(h).join(',')})`;
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 // colours written into inline CSS: hex, names, rgb()/hsl() with numbers, var(--x); anything else (url(), ;, …) is dropped
-// Home Assistant's own colour names, as its colour picker writes them; the chart knows them too. In a theme they can be another shade
-// than CSS's colour of that name, which is only the fallback; for names that CSS does not have, Home Assistant's default.
+// Home Assistant's own colour names, as its colour picker writes them; the chart knows them too. It always has a colour for each of them,
+// which can be another shade than CSS's colour of that name.
 const THEME_COLORS = ['primary', 'accent', 'red', 'pink', 'purple', 'deep-purple', 'indigo', 'blue', 'light-blue', 'cyan', 'teal', 'green', 'light-green', 'lime',
   'yellow', 'amber', 'orange', 'deep-orange', 'brown', 'light-grey', 'grey', 'dark-grey', 'blue-grey', 'black', 'white'];
-const NOT_IN_CSS = { primary: '#03a9f4', accent: '#ff9800', 'deep-purple': '#6e41ab', amber: '#ffc107', 'deep-orange': '#ff6f22', 'blue-grey': '#607d8b' };
-const cssColor = (c) => (THEME_COLORS.includes(c) ? `var(--${c}-color, ${NOT_IN_CSS[c] || c.replace('-', '')})` : typeof c === 'string' && (HEX.test(c) || /^[a-z]{3,30}$/i.test(c) || /^(rgb|hsl)a?\([\d\s.,%/]+\)$/i.test(c)
+const cssColor = (c) => (THEME_COLORS.includes(c) ? `var(--${c}-color)` : typeof c === 'string' && (HEX.test(c) || /^[a-z]{3,30}$/i.test(c) || /^(rgb|hsl)a?\([\d\s.,%/]+\)$/i.test(c)
   || /^var\(--[\w-]+\)$/.test(c)) ? c : 'var(--secondary-text-color)');
 const validStops = (s) => Array.isArray(s) && s.length > 0 && s.every((p) => Array.isArray(p)
   && ['number', 'string'].includes(typeof p[0]) && String(p[0]).trim() !== '' && Number.isFinite(Number(p[0])) && HEX.test(p[1]));
@@ -85,7 +87,7 @@ const tickStep = (span, n = 6) => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 200
 // 5-minute statistics are kept for 10 days by default; longer windows draw daily, past 90 days weekly means (smooth lines)
 const chartPeriod = (hours) => (hours <= 240 ? '5minute' : hours <= 2160 ? 'day' : 'week');
 const SENSOR_TYPES = ['temperature', 'humidity', ...Object.keys(PROFILES)];
-const profile = (kind) => (Object.hasOwn(PROFILES, kind) ? PROFILES[kind] : undefined);
+const profile = (kind) => own(PROFILES, kind);
 // Numbers as Home Assistant's own cards show them: the user's number format (profile), fixed decimals when given.
 const NUMBER_LOCALES = { comma_decimal: ['en-US', 'en'], decimal_comma: ['de', 'es', 'it'], space_comma: ['fr', 'sv', 'cs'], quote_decimal: ['de-CH'], system: undefined };
 const numberFormats = new Map();
@@ -281,7 +283,6 @@ const I18N = {
       err_entity: 'entities[{i}]: entity fehlt',
       err_bare: 'Der visuelle Editor braucht jeden Sensor als "- entity: sensor.x" statt "- sensor.x"',
       err_chart: 'Der visuelle Editor braucht "show_chart: false" statt "chart: false"',
-      picker_name: 'Temperature Range Card*',
       picker_description: 'Alle Räume auf einer Skala: ein Diagramm und pro Raum ein Balken von Min bis Max mit dem aktuellen Wert. *Auch für Luftfeuchtigkeit, Batterie, CO2, PM2.5 und andere Sensoren.',
     },
   },
@@ -290,7 +291,6 @@ const langOf = (l) => {
   const x = String(l || globalThis.document?.documentElement?.lang || 'en').split('-')[0].toLowerCase();
   return Object.hasOwn(I18N, x) ? x : 'en';
 };
-const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
 const tx = (l, sec, k, vars) => {
   const v = own(I18N[langOf(l)][sec], k) ?? own(I18N.en[sec], k);
   return typeof v === 'string' && vars ? v.replace(/\{(\w+)\}/g, (_, n) => vars[n]) : v;
@@ -499,9 +499,8 @@ class TempRangeCard extends HTMLElement {
     this._fails = 0; // statistics requests in a row
     this._resolvedFor = null;
     this._modeKey = `temp-range-card:mode:${config.title || ''}:${this._explicit.map((r) => r.entity).join(',')}${inc != null ? `:${JSON.stringify(inc)}` : ''}`;
-    let saved;
-    try { saved = window.localStorage.getItem(this._modeKey); } catch (e) { /* no storage */ }
-    this._wantMode = saved === 'hum' || saved === 'temp' ? saved : config.chart_mode === 'humidity' ? 'hum' : 'temp';
+    const saved = stored(this._modeKey);
+    this._wantMode = ['hum', 'temp'].includes(saved) ? saved : config.chart_mode === 'humidity' ? 'hum' : 'temp';
     this._html = null;
     this._build();
     this._resetData();
@@ -522,7 +521,7 @@ class TempRangeCard extends HTMLElement {
 
   connectedCallback() {
     this._timer = setInterval(() => this._update(), 60000);
-    if (this._resize && this._rowsEl) this._resize.observe(this._rowsEl);
+    this._resize?.observe(this._rowsEl);
   }
 
   disconnectedCallback() {
@@ -571,7 +570,7 @@ class TempRangeCard extends HTMLElement {
     this._pick = this._pick === i || !this._hasHistory(this._rows[i]) ? null : i;
     if (this._pick !== null && !picked) {
       picked = true;
-      try { window.localStorage.setItem(TAPPED, '1'); } catch (e) { /* no storage */ }
+      stored(TAPPED, '1');
     }
     this._showActivity();
   }
@@ -667,7 +666,7 @@ class TempRangeCard extends HTMLElement {
   _setMode(mode) {
     if (mode === this._mode) return;
     this._mode = this._wantMode = mode;
-    try { window.localStorage.setItem(this._modeKey, mode); } catch (e) { /* no storage */ }
+    stored(this._modeKey, mode);
     if (this._charts[mode]) this._charts[mode].hass = this._hass;
     else if (this._hass && !this._chartPending[mode]) this._makeChart(mode);
     this._syncMode();
@@ -713,7 +712,7 @@ class TempRangeCard extends HTMLElement {
       this._syncMode();
     } catch (e) {
       if (token !== this._token) return;
-      const count = (this._chartFails[mode]?.count || 0) + 1, wait = Math.min(REFRESH_MS, RETRY_MS * 2 ** (count - 1));
+      const count = (this._chartFails[mode]?.count || 0) + 1, wait = pause(count);
       this._chartFails[mode] = { count, next: Date.now() + wait };
       console.warn(`temp-range-card: chart failed, next try in ${wait / 1000} s`, e);
     } finally {
@@ -795,14 +794,14 @@ class TempRangeCard extends HTMLElement {
           ...(['°C', '°F', 'K'].includes(unit) ? { units: { temperature: unit } } : {}),
         }, (stats, asked) => {
           this._stats[id] = stats;
-          const keep = Math.min(BEHIND_MS, this._hours() * 3600000);
+          const keep = Math.min(1, this._hours()) * HOUR_MS;
           this._live[id] = this._live[id]?.filter((x) => (x.period + 1) * PERIOD_MS + keep > asked); // the rest is in the statistics now
           if (!this._fetching) this._render(); // a late one
         });
       }));
       if (token !== this._token) return;
       this._fails = res.includes(null) ? this._fails + 1 : 0;
-      if (this._fails) this._fetchedAt = Date.now() - REFRESH_MS + Math.min(REFRESH_MS, RETRY_MS * 2 ** (this._fails - 1));
+      if (this._fails) this._fetchedAt = Date.now() - REFRESH_MS + pause(this._fails);
       this._rowsEl.classList.remove('loading');
       this._render();
     } finally {
@@ -816,7 +815,7 @@ class TempRangeCard extends HTMLElement {
     this._activityAt = Date.now();
     const ids = [...new Set(this._rows.map((r) => r.activity_entity).filter((id) => id && this._hass.states[id]))];
     if (!ids.length) return;
-    const token = this._token, now = Date.now(), start = now - Math.min(ACTIVITY_HOURS, this._hours() + 1) * 3600000; // the chart starts an hour early
+    const token = this._token, now = Date.now(), start = now - Math.min(ACTIVITY_HOURS, this._hours() + 1) * HOUR_MS; // the chart starts an hour early
     const from = ids.every((id) => this._activityIds.includes(id)) ? Math.max(start, this._activityTo - ACTIVITY_OVERLAP) : start;
     const res = await this._ask('history', {
       type: 'history/history_during_period', entity_ids: ids, minimal_response: true, no_attributes: !ids.some(isClimate),
@@ -861,7 +860,7 @@ class TempRangeCard extends HTMLElement {
 
   // stretches [from, to, kind] in which the row's activity_entity was active
   _runs(r, hours = ACTIVITY_HOURS) {
-    const now = Date.now(), start = now - hours * 3600000, runs = [];
+    const now = Date.now(), start = now - hours * HOUR_MS, runs = [];
     (this._activity[r.activity_entity] || []).forEach(([t, state], i, log) => {
       const kind = activityKind(state, r.activeStates);
       const a = Math.max(t, start), b = Math.min(log[i + 1]?.[0] ?? now, now), last = runs.at(-1);
@@ -918,7 +917,7 @@ class TempRangeCard extends HTMLElement {
       el.append(icon, word, amount);
       return el;
     }));
-    if (strip?.box && this._pick === null && !everPicked() && this._rows.some((x) => this._hasHistory(x))) {
+    if (strip?.box && this._pick === null && !(picked ||= !!stored(TAPPED)) && this._rows.some((x) => this._hasHistory(x))) {
       const el = document.createElement('span');
       el.className = 'word hint'; // word: gone when there is no room
       el.textContent = this._text(this._config.row_label === 'icon' ? 'tap_icon' : 'tap_name');
@@ -987,7 +986,7 @@ class TempRangeCard extends HTMLElement {
   _stripOption(strip, mode) {
     const css = getComputedStyle(this), { top, line, gap, rest, pill, inset } = STRIP, picked = this._pick;
     const min = this._config.activity_dot, limit = (min >= 0 ? min : this._hours() * 1.25) * 60000; // shorter times are a dot: activity_dot in minutes, else 1/48 of the window (30 min of 24 h)
-    const color = (c) => { const v = /^var\((--[\w-]+)(?:, (\w+))?\)$/.exec(c); return (v ? css.getPropertyValue(v[1]).trim() || v[2] : c) || '#898781'; }; // ECharts knows no var()
+    const color = (c) => (c.startsWith('var(') ? css.getPropertyValue(c.slice(4, -1)).trim() || '#898781' : c); // ECharts knows no var()
     const fade = (i) => (picked != null && picked !== i ? 0.3 : 1), meaning = (kind, r) => color(this._meaning(kind, r));
     const rows = this._rows.map((r, i) => ({ r, i, color: color(cssColor(r.color)), runs: r.activity_entity ? this._runs(r) : [] }));
     const lines = this._order.map((i) => rows[i]).filter(({ r }) => this._hasLine(r));
@@ -1075,7 +1074,7 @@ class TempRangeCard extends HTMLElement {
     if (v === null) return;
     const period = Math.floor(Date.now() / PERIOD_MS), log = (this._live[id] ||= []);
     if (log.at(-1)?.period !== period) log.push({ period, min: v, max: v });
-    while (log[0].period < period - (Math.min(24, this._hours()) * 3600000) / PERIOD_MS) log.shift(); // no statistics for a day
+    while (log[0].period < period - (Math.min(24, this._hours()) * HOUR_MS) / PERIOD_MS) log.shift(); // no statistics for a day
     const last = log.at(-1);
     last.min = Math.min(last.min, v);
     last.max = Math.max(last.max, v);
@@ -1152,10 +1151,7 @@ class TempRangeCard extends HTMLElement {
       const tick = (t) => formatNum(t, loc);
       html += `<div class="axis">${T.labels(suffix === ' %' ? suffix : '', tick)}</div>${H ? `<div class="axis haxis">${H.labels(' %', tick)}</div>` : ''}`;
     }
-    this._rowsEl.classList.toggle('hum', !!H);
-    this._rowsEl.classList.toggle('start', start);
-    this._rowsEl.classList.toggle('bare', bare);
-    this._rowsEl.classList.toggle('picked', strip && this._pick != null);
+    for (const [k, on] of Object.entries({ hum: !!H, start, bare, picked: strip && this._pick != null })) this._rowsEl.classList.toggle(k, on);
     this._modeEl.classList.toggle('on', !!(c.chartOn && H));
     this._modeEl.querySelector('[data-mode="temp"]').textContent = unit && unit !== '%' ? unit : '°C';
     this._modeEl.setAttribute('aria-label', this._text('chart'));
@@ -1198,7 +1194,7 @@ class TempRangeCard extends HTMLElement {
     const marks = [];
     for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9 && marks.length < MAX_TICKS; t += step) {
       const m = +t.toFixed(6);
-      if (m === marks[marks.length - 1]) break; // numbers too large for the step to move them
+      if (m === marks.at(-1)) break; // numbers too large for the step to move them
       marks.push(m);
     }
     return {

@@ -137,6 +137,9 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   await picked('climate drying', { activity_entity: 'climate.living', activity_state: 'drying' });
   c = await make({ entities: rows }); c.style.setProperty('--primary-text-color', '#e1e1e1'); names(c)[1].click();
   console.log("theme's text colour: filling", kids(bases.at(-1).chart, 'trc-strip').filter((k) => k.startsWith('full')).at(-1), '| back', kids(bases.at(-1).chart, 'trc-back')[0]); c.remove();
+  c = w.document.createElement('temp-range-card'); c.style.setProperty('--deep-purple-color', '#6e41ab'); w.document.body.appendChild(c); // the chart knows no var()
+  c.setConfig({ entities: ['deep-purple', 'amber', 'salmon'].map((color) => ({ ...rows[0], color })) }); c.hass = hass; await sleep(40);
+  console.log('named colours, amber not in the theme:', [...new Set(kids(bases.at(-1).chart, 'trc-strip').filter((k) => k.startsWith('border')).map((k) => /\S+$/.exec(k)[0]))].join(' ')); c.remove();
 
   // a set chart.height grows by the lines that are drawn
   const tall = async (label, config, h = hass) => { c = await make({ entities: rows, ...config }, h); const el = c.shadowRoot.querySelector('.chart');

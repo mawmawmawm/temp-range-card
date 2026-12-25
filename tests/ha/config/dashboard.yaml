@@ -10,7 +10,7 @@ views:
             chart: { height: 248 }
             entities:
               - { entity: sensor.living_room_temperature, name: Living room, activity_entity: climate.living_room, humidity_entity: sensor.living_room_humidity }
-              - { entity: sensor.kitchen_temperature, name: Kitchen, activity_entity: climate.kitchen }
+              - { entity: sensor.kitchen_temperature, name: Kitchen, color: deep-purple, activity_entity: climate.kitchen }
               - { entity: sensor.bedroom_temperature, name: Bedroom, activity_entity: binary_sensor.bedroom_window }
               - { entity: sensor.office_temperature, name: Office }
       - cards:
