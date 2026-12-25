@@ -4,6 +4,9 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 
 ## Unreleased
 
+### Docs
+- 13 new looks in [STYLES.md](STYLES.md), 54 in all. At the top now three for any dashboard: Compact, Tile look and High contrast. Themes in the colours of Catppuccin, Nord, Dracula and Solarized. Makeovers: thermal camera, notebook, handheld, patient monitor, Bauhaus and New Year's Eve. They work with 0.8.0.
+
 ## [0.8.0](https://github.com/mawmawmawm/temp-range-card/releases/tag/v0.8.0) - 2026-12-25
 
 ### New

@@ -1,8 +1,16 @@
 # Styles
 
-Forty-one looks: the card in other colours, for other things than rooms, as a window from 2001, as an aquarium. It is always the same card with the same rows. All pictures show demo data and are taken from the code below them.
+Fifty-four looks: the card in other colours, for other things than rooms, as a window from 2001, as an aquarium. It is always the same card with the same rows. All pictures show demo data and are taken from the code below them. Click one for its code.
 
-There are three places to change the look, from simple to fiddly. Click a picture for its code.
+**[For any dashboard](#for-any-dashboard):** three to start with. Small, like Home Assistant's tiles, or easy to read from a distance.
+
+<p>
+<a href="#compact"><img src="images/style-compact.png" width="38.6%" alt="Compact"></a>
+<a href="#tile-look"><img src="images/style-tile.png" width="29.3%" alt="Tile look"></a>
+<a href="#high-contrast"><img src="images/style-contrast.png" width="16.4%" alt="High contrast"></a>
+</p>
+
+There are three places to change the look, from simple to fiddly.
 
 **[The card's options](#options):** bar colours (`stops`), row colours, icons, what is shown at all.
 
@@ -22,6 +30,11 @@ There are three places to change the look, from simple to fiddly. Click a pictur
 <a href="#terminal"><img src="images/style-terminal.png" width="13.5%" alt="Terminal"></a>
 <a href="#soft"><img src="images/style-soft.png" width="10.9%" alt="Soft"></a>
 <a href="#pastel"><img src="images/style-pastel.png" width="11.7%" alt="Pastel"></a>
+<br>
+<a href="#catppuccin"><img src="images/style-catppuccin.png" width="12.5%" alt="Catppuccin"></a>
+<a href="#nord"><img src="images/style-nord.png" width="12.5%" alt="Nord"></a>
+<a href="#dracula"><img src="images/style-dracula.png" width="12.5%" alt="Dracula"></a>
+<a href="#solarized"><img src="images/style-solarized.png" width="12.5%" alt="Solarized"></a>
 </p>
 
 **[card-mod](#card-mod):** CSS for this one card, for everything that has neither an option nor a theme variable.
@@ -60,16 +73,214 @@ There are three places to change the look, from simple to fiddly. Click a pictur
 <a href="#knitted"><img src="images/show-knitted.png" width="19.3%" alt="Knitted"></a>
 <a href="#blueprint"><img src="images/show-blueprint.png" width="12.9%" alt="Blueprint"></a>
 <br>
-<a href="#race-track"><img src="images/show-race-track.png" width="14.2%" alt="Race track"></a>
-<a href="#zen-garden"><img src="images/show-zen-garden.png" width="14.9%" alt="Zen garden"></a>
-<a href="#receipt"><img src="images/show-receipt.png" width="12.7%" alt="Receipt"></a>
-<a href="#windows-xp"><img src="images/style-xp.png" width="11.0%" alt="Windows XP"></a>
-<a href="#windows-2000"><img src="images/style-2000.png" width="11.3%" alt="Windows 2000"></a>
-<a href="#aqua"><img src="images/style-aqua.png" width="11.2%" alt="Aqua"></a>
-<a href="#christmas"><img src="images/style-christmas-snow.png" width="11.3%" alt="Christmas"></a>
+<a href="#race-track"><img src="images/show-race-track.png" width="14.7%" alt="Race track"></a>
+<a href="#zen-garden"><img src="images/show-zen-garden.png" width="15.4%" alt="Zen garden"></a>
+<a href="#receipt"><img src="images/show-receipt.png" width="13.1%" alt="Receipt"></a>
+<a href="#thermal-camera"><img src="images/show-thermal.png" width="19.2%" alt="Thermal camera"></a>
+<a href="#notebook"><img src="images/show-notebook.png" width="11.2%" alt="Notebook"></a>
+<a href="#handheld-1989"><img src="images/show-handheld.png" width="15.3%" alt="Handheld 1989"></a>
+<br>
+<a href="#patient-monitor"><img src="images/show-monitor.png" width="13.7%" alt="Patient monitor"></a>
+<a href="#bauhaus"><img src="images/show-bauhaus.png" width="12.4%" alt="Bauhaus"></a>
+<a href="#windows-xp"><img src="images/style-xp.png" width="11.3%" alt="Windows XP"></a>
+<a href="#windows-2000"><img src="images/style-2000.png" width="11.6%" alt="Windows 2000"></a>
+<a href="#aqua"><img src="images/style-aqua.png" width="11.5%" alt="Aqua"></a>
+<a href="#christmas"><img src="images/style-christmas-snow.png" width="11.6%" alt="Christmas"></a>
+<a href="#new-years-eve"><img src="images/show-fireworks.png" width="14.7%" alt="New Year's Eve"></a>
 </p>
 
 To use one, open *Code* below its picture, copy all of it into a manual card and put in your own sensors. Themes go somewhere else, see [there](#themes).
+
+## For any dashboard
+
+All three are CSS for [card-mod](#card-mod), which has to be installed first.
+
+### Compact
+
+Seven rooms in 161 px, 266 without the style. The bars have no background, so the scale lines run through all rows.
+
+<img width="392" alt="Seven rooms in thin rows with small bars on one common grid" src="images/style-compact.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: style-compact.png -->
+```yaml
+type: custom:temp-range-card
+show_chart: false
+humidity: false
+name_width: 84
+entities:
+  - sensor.living_room_temperature
+  - sensor.dining_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+  - sensor.office_temperature
+  - sensor.hall_temperature
+card_mod:
+  style: |
+    ha-card { padding: 6px 0; }
+    .rows { row-gap: 0; padding: 0 12px; font-size: 12px; line-height: 19px; }
+    .now { font-size: 13px; }
+    /* no bars but one grid through all rows */
+    .bar { height: 19px; border-radius: 0; background: none; }
+    .seg { top: 7px; bottom: 7px; border-radius: 3px; }
+    .dot { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; }
+    .axis { margin-top: 0; }
+```
+
+</details>
+
+### Tile look
+
+Icon, name and numbers sit where Home Assistant's tile card has them, the range fills the rest of the row. The icons take their colours from `color`.
+
+<img width="392" alt="Four rooms with round coloured icons, name and numbers in two lines and a high bar for the range" src="images/style-tile.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: style-tile.png -->
+```yaml
+type: custom:temp-range-card
+row_label: both
+show_chart: false
+humidity: false
+reading_position: start
+entities:
+  - entity: sensor.living_room_temperature
+    icon: mdi:sofa
+    color: '#2196f3'
+  - entity: sensor.kitchen_temperature
+    icon: mdi:silverware-fork-knife
+    color: '#ff9800'
+  - entity: sensor.bedroom_temperature
+    icon: mdi:bed
+    color: '#ab47bc'
+  - entity: sensor.kids_temperature
+    icon: mdi:teddy-bear
+    color: '#4caf50'
+card_mod:
+  style: |
+    ha-card { padding: 6px 0 10px; }
+    /* two lines per room: name above reading, min and max; the bar is as high as both */
+    .rows {
+      grid-template-columns: 36px auto auto auto 1fr !important;
+      grid-auto-flow: dense;
+      gap: 0 8px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+    .name {
+      grid-column: 1 / 5;
+      align-self: end;
+      align-items: flex-start !important;
+      gap: 8px !important;
+      width: 0;
+      min-width: 100%;
+      height: 20px;
+      overflow: visible;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+    }
+    .name ha-icon {
+      --mdc-icon-size: 24px;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: color-mix(in srgb, currentColor 20%, transparent);
+    }
+    .now, .mn, .mx { align-self: start; line-height: 16px; }
+    .now { grid-column: 2; padding: 0 !important; text-align: left; font-size: 12px; font-weight: 500; }
+    .mn { grid-column: 3; }
+    .mx { grid-column: 4; margin-right: 8px; }
+    .mn::before { content: '↓ '; }
+    .mx::before { content: '↑ '; }
+    .bar {
+      grid-column: 5;
+      grid-row: span 2;
+      height: 36px;
+      margin: 5px 0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .tick { display: none; }
+    .seg { border-radius: 8px; }
+    .dot {
+      width: 4px;
+      height: 20px;
+      margin: -10px 0 0 -2px;
+      border-radius: 2px;
+      box-shadow: 0 0 3px rgba(0, 0, 0, .5);
+    }
+    .axis { grid-column: 5 !important; margin-top: 0; }
+```
+
+</details>
+
+### High contrast
+
+White on black, thick lines, and a gap on both sides of the reading, so that it stands out on every bar colour. For black on white swap the first two colours of the CSS.
+
+<img width="392" alt="Black card with a white border, large white numbers and outlined bars" src="images/style-contrast.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: style-contrast.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+reading_position: start
+stops: [[18, '#5cc8ff'], [21, '#ffffff'], [24, '#ffb000']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      /* swap these two for black on white */
+      --ink: #fff;
+      --paper: #000;
+      --ha-card-background: var(--paper);
+      --primary-text-color: var(--ink);
+      --secondary-text-color: var(--ink);
+      --ha-card-border-color: var(--ink);
+      --ha-card-border-width: 3px;
+      --ha-card-border-radius: 8px;
+      padding-bottom: 14px;
+    }
+    .header { padding: 12px 14px 10px; border-bottom: 3px solid var(--ink); font-size: 22px; font-weight: 700; }
+    /* two lines per room: name and reading, then the bar between min and max */
+    .rows { grid-template-columns: auto 1fr auto !important; gap: 6px 10px; padding: 12px 14px 0; font-size: 17px; font-weight: 600; }
+    .name { grid-column: 1 / 3; font-size: 20px; }
+    .now { grid-column: 3; padding: 0 !important; font-size: 28px; font-weight: 700; line-height: 1; }
+    .mn { grid-column: 1; margin-bottom: 14px; }
+    .mx { grid-column: 3; margin-bottom: 14px; text-align: right; }
+    .bar { height: 20px; margin-bottom: 14px; border-radius: 0; background: var(--paper); box-shadow: 0 0 0 2px var(--ink); }
+    .tick { display: none; }
+    .seg { border-radius: 0; box-shadow: 0 0 0 2px var(--ink); }
+    /* the reading: a bar in ink with a gap in paper on both sides, so it is seen on any colour */
+    .dot {
+      width: 6px;
+      height: 32px;
+      margin: -16px 0 0 -3px;
+      border-radius: 0;
+      background: var(--ink);
+      box-shadow: 0 0 0 3px var(--paper);
+    }
+    .axis { grid-column: 2 !important; margin-top: -8px; height: 18px; font-size: 14px; }
+```
+
+</details>
 
 ## Options
 
@@ -432,6 +643,167 @@ pastel:
 
 </details>
 
+### Catppuccin
+
+Four colour schemes from code editors, for people who already have the rest of their screen in one of them. This is the Mocha version of [Catppuccin](https://catppuccin.com). The theme sets background, text and switch; bars and curves belong to the card, so it gets matching `stops` and row colours.
+
+<img width="380" alt="Dark blue-grey card with pastel curves and bars" src="images/style-catppuccin.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: style-catppuccin.png bg=1 -->
+```yaml
+# theme
+catppuccin:
+  lovelace-background: '#11111b'
+  ha-card-background: '#1e1e2e'
+  card-background-color: '#1e1e2e'
+  ha-card-border-color: '#313244'
+  primary-color: '#cba6f7'
+  text-primary-color: '#11111b'
+  primary-text-color: '#cdd6f4'
+  secondary-text-color: '#a6adc8'
+  secondary-background-color: '#313244'
+  divider-color: '#45475a'
+  trc-dot-color: '#f5e0dc'
+---
+# card
+type: custom:temp-range-card
+title: Catppuccin
+stops: [[18, '#89b4fa'], [20, '#a6e3a1'], [22, '#fab387'], [24, '#f38ba8']]
+entities:
+  - entity: sensor.living_room_temperature
+    color: '#89b4fa'
+  - entity: sensor.kitchen_temperature
+    color: '#fab387'
+  - entity: sensor.bedroom_temperature
+    color: '#cba6f7'
+```
+
+</details>
+
+### Nord
+
+[Nord](https://www.nordtheme.com), blue-grey with muted colours.
+
+<img width="380" alt="Blue-grey card with muted curves and bars" src="images/style-nord.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: style-nord.png bg=1 -->
+```yaml
+# theme
+nord:
+  lovelace-background: '#2e3440'
+  ha-card-background: '#3b4252'
+  card-background-color: '#3b4252'
+  ha-card-border-color: '#434c5e'
+  primary-color: '#88c0d0'
+  text-primary-color: '#2e3440'
+  primary-text-color: '#eceff4'
+  secondary-text-color: '#d8dee9'
+  secondary-background-color: '#4c566a'
+  divider-color: '#4c566a'
+  trc-dot-color: '#eceff4'
+---
+# card
+type: custom:temp-range-card
+title: Nord
+stops: [[18, '#81a1c1'], [20, '#a3be8c'], [22, '#d08770'], [24, '#bf616a']]
+entities:
+  - entity: sensor.living_room_temperature
+    color: '#88c0d0'
+  - entity: sensor.kitchen_temperature
+    color: '#ebcb8b'
+  - entity: sensor.bedroom_temperature
+    color: '#b48ead'
+```
+
+</details>
+
+### Dracula
+
+[Dracula](https://draculatheme.com), the loudest of the four.
+
+<img width="380" alt="Dark grey card with cyan, pink and purple curves" src="images/style-dracula.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: style-dracula.png bg=1 -->
+```yaml
+# theme
+dracula:
+  lovelace-background: '#1e1f29'
+  ha-card-background: '#282a36'
+  card-background-color: '#282a36'
+  ha-card-border-color: '#44475a'
+  primary-color: '#bd93f9'
+  text-primary-color: '#282a36'
+  primary-text-color: '#f8f8f2'
+  secondary-text-color: '#b4bad6'
+  secondary-background-color: '#44475a'
+  divider-color: '#44475a'
+  trc-dot-color: '#f8f8f2'
+---
+# card
+type: custom:temp-range-card
+title: Dracula
+stops: [[18, '#8be9fd'], [20, '#50fa7b'], [22, '#ffb86c'], [24, '#ff5555']]
+entities:
+  - entity: sensor.living_room_temperature
+    color: '#8be9fd'
+  - entity: sensor.kitchen_temperature
+    color: '#ff79c6'
+  - entity: sensor.bedroom_temperature
+    color: '#bd93f9'
+```
+
+</details>
+
+### Solarized
+
+The light version of [Solarized](https://ethanschoonover.com/solarized/).
+
+<img width="380" alt="Cream-coloured card with blue, orange and violet curves" src="images/style-solarized.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: style-solarized.png theme=light bg=1 -->
+```yaml
+# theme
+solarized:
+  lovelace-background: '#eee8d5'
+  ha-card-background: '#fdf6e3'
+  card-background-color: '#fdf6e3'
+  ha-card-border-color: '#d9d2bd'
+  primary-color: '#268bd2'
+  text-primary-color: '#fdf6e3'
+  primary-text-color: '#073642'
+  secondary-text-color: '#586e75'
+  secondary-background-color: '#eee8d5'
+  divider-color: '#d9d2bd'
+  trc-dot-color: '#fdf6e3'
+  trc-dot-ring-color: '#073642'
+---
+# card
+type: custom:temp-range-card
+title: Solarized
+stops: [[18, '#268bd2'], [20, '#859900'], [22, '#cb4b16'], [24, '#dc322f']]
+entities:
+  - entity: sensor.living_room_temperature
+    color: '#268bd2'
+  - entity: sensor.kitchen_temperature
+    color: '#cb4b16'
+  - entity: sensor.bedroom_temperature
+    color: '#6c71c4'
+```
+
+</details>
+
 ## card-mod
 
 [card-mod](https://github.com/thomasloven/lovelace-card-mod) adds your own CSS to a single card. Install it from the Marketplace (HACS before Home Assistant 2026.11), then write the CSS under `card_mod: style:` in the card's YAML. These are the parts you can use:
@@ -747,7 +1119,7 @@ card_mod:
 
 ## Makeovers
 
-[Aquarium](#aquarium) · [Cockpit](#cockpit) · [Skyline](#skyline) · [Mixing desk](#mixing-desk) · [Synthwave](#synthwave) · [Nixie tubes](#nixie-tubes) · [Toy bricks](#toy-bricks) · [Candles](#candles) · [Tuner](#tuner) · [Metro map](#metro-map) · [Departure board](#departure-board) · [Arcade](#arcade) · [Comic](#comic) · [Starship](#starship) · [Enamel sign](#enamel-sign) · [Knitted](#knitted) · [Blueprint](#blueprint) · [Race track](#race-track) · [Zen garden](#zen-garden) · [Receipt](#receipt) · [Windows XP](#windows-xp) · [Windows 2000](#windows-2000) · [Aqua](#aqua) · [Christmas](#christmas)
+[Aquarium](#aquarium) · [Cockpit](#cockpit) · [Skyline](#skyline) · [Mixing desk](#mixing-desk) · [Synthwave](#synthwave) · [Nixie tubes](#nixie-tubes) · [Toy bricks](#toy-bricks) · [Candles](#candles) · [Tuner](#tuner) · [Metro map](#metro-map) · [Departure board](#departure-board) · [Arcade](#arcade) · [Comic](#comic) · [Starship](#starship) · [Enamel sign](#enamel-sign) · [Knitted](#knitted) · [Blueprint](#blueprint) · [Race track](#race-track) · [Zen garden](#zen-garden) · [Receipt](#receipt) · [Thermal camera](#thermal-camera) · [Notebook](#notebook) · [Handheld 1989](#handheld-1989) · [Patient monitor](#patient-monitor) · [Bauhaus](#bauhaus) · [Windows XP](#windows-xp) · [Windows 2000](#windows-2000) · [Aqua](#aqua) · [Christmas](#christmas) · [New Year's Eve](#new-years-eve)
 
 Plain CSS for one card, installed like any other [card-mod](#card-mod) style. No pictures, no extra fonts, nothing is loaded from elsewhere. Some things to know:
 
@@ -2675,6 +3047,472 @@ card_mod:
 
 </details>
 
+### Thermal camera
+
+The crosshair is the reading, the bars use the camera's colours. The warm spots behind them are only decoration.
+
+<img width="392" alt="Violet infrared picture with blurred warm spots, a colour scale at the edge and crosshairs on the bars" src="images/show-thermal.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-thermal.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+reading_position: start
+scale_min: 17
+scale_max: 25
+stops: [[17, '#1a0b52'], [18.5, '#6a14a8'], [20, '#d42a6b'], [21.5, '#ff7a1a'], [23, '#ffd23c'], [25, '#fffbe6']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #fff;
+      --secondary-text-color: #e9dcff;
+      position: relative;
+      isolation: isolate;
+      padding: 4px 46px 14px 0;
+      border: 5px solid #17171b;
+      border-radius: 14px;
+      background: #1a0b52;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      text-shadow: 0 0 3px #000, 0 1px 2px #000;
+    }
+    /* what the camera sees: somebody warm, a radiator, a cold window */
+    ha-card::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -20px;
+      background:
+        radial-gradient(ellipse 34px 42px at 72% 27%, #fffbe6 20%, #ffd23c 55%, #ff7a1a 80%, transparent),
+        radial-gradient(ellipse 88px 120px at 72% 82%, #ffd23c 10%, #ff7a1a 45%, #d42a6b 75%, transparent),
+        repeating-linear-gradient(90deg, #ff7a1a 0 13px, #d42a6b 13px 21px) 8% 96% / 104px 74px no-repeat,
+        linear-gradient(#12063f, #2b0d74) 10% 16% / 110px 92px no-repeat,
+        linear-gradient(#4a1190, #7a1a9c);
+      filter: blur(13px) brightness(.62);
+    }
+    /* the colour scale at the edge, from scale_max down to scale_min */
+    ha-card::after {
+      content: '';
+      position: absolute;
+      right: 14px;
+      top: 48px;
+      bottom: 20px;
+      width: 11px;
+      border: 1px solid #fff;
+      background: linear-gradient(#fffbe6, #ffd23c 25%, #ff7a1a 43.75%, #d42a6b 62.5%, #6a14a8 81.25%, #1a0b52);
+    }
+    .header { padding: 8px 12px 6px; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
+    .header::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: #ff3b30; }
+    .header::after { content: 'ε 0.95'; margin-left: auto; margin-right: -34px; letter-spacing: 0; font-weight: 400; text-transform: none; }
+    .rows { grid-template-columns: auto 1fr auto !important; gap: 3px 8px; padding: 8px 12px 0; }
+    .name { grid-column: 1 / 3; font-size: 13px; }
+    .now { grid-column: 3; padding: 0 !important; font-size: 17px; }
+    .mn { grid-column: 1; margin-bottom: 12px; }
+    .mx { grid-column: 3; margin-bottom: 12px; }
+    .bar {
+      height: 14px;
+      margin-bottom: 12px;
+      border-radius: 0;
+      background: rgba(10, 4, 40, .6);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .55);
+    }
+    .tick, .axis { display: none; }
+    .seg { border-radius: 0; }
+    /* crosshair */
+    .dot {
+      width: 27px;
+      height: 27px;
+      margin: -13.5px 0 0 -13.5px;
+      border-radius: 0;
+      box-shadow: none;
+      background:
+        linear-gradient(#fff, #fff) 0 13px / 9px 1.5px,
+        linear-gradient(#fff, #fff) 18px 13px / 9px 1.5px,
+        linear-gradient(#fff, #fff) 13px 0 / 1.5px 9px,
+        linear-gradient(#fff, #fff) 13px 18px / 1.5px 9px,
+        radial-gradient(circle at 13.5px 13.5px, transparent 6px, #fff 6.5px 7.5px, transparent 8px);
+      background-repeat: no-repeat;
+      filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
+    }
+```
+
+</details>
+
+### Notebook
+
+Squared paper, a highlighter for the range, the reading circled in red.
+
+<img width="392" alt="Squared paper with holes and a margin line, handwriting, highlighter on the bars and red circles" src="images/show-notebook.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-notebook.png theme=light -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+humidity: false
+name_width: 114
+stops: [[18, '#7fd4ff'], [20, '#fff25c'], [22, '#ffb45c'], [24, '#ff8fb8']]
+entities:
+  - entity: sensor.living_room_temperature
+    color: '#1f3f9e'
+  - entity: sensor.kitchen_temperature
+    color: '#c62828'
+  - entity: sensor.bedroom_temperature
+    color: '#23803a'
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #1f3080;
+      --secondary-text-color: #4b5aa6;
+      --divider-color: rgba(31, 48, 128, .28);
+      padding: 14px 6px 18px 46px;
+      border: 0;
+      border-radius: 4px 12px 12px 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 6px 16px rgba(0, 0, 0, .2);
+      /* holes, margin line, squares of 14 px */
+      background:
+        radial-gradient(circle at 17px 50%, #8d8a83 0 6px, #cfcac0 6.5px 7.5px, transparent 8px) 0 0 / 100% 33.4%,
+        linear-gradient(#e58a8a, #e58a8a) 38px 0 / 1.5px 100% no-repeat,
+        linear-gradient(rgba(90, 140, 200, .3) 1px, transparent 1px) 0 0 / 14px 14px,
+        linear-gradient(90deg, rgba(90, 140, 200, .3) 1px, transparent 1px) 0 0 / 14px 14px,
+        #fdfcf5;
+    }
+    .header, .rows { font-family: 'Bradley Hand', 'Segoe Print', 'Comic Neue', cursive; font-weight: 700; }
+    .header { font-size: 25px; rotate: -1.5deg; text-decoration: underline wavy 1.5px #c62828; text-underline-offset: 6px; }
+    .chart { --ha-card-background: none; --ha-card-border-width: 0; --ha-card-box-shadow: none; }
+    .rows { font-size: 14px; row-gap: 18px; column-gap: 5px; padding: 12px 6px 0 8px; }
+    .now { font-size: 18px; font-weight: 700; }
+    .bar { height: 18px; border-radius: 0; background: linear-gradient(#1f3080, #1f3080) 0 50% / 100% 1.5px no-repeat; }
+    .tick { top: 5px; bottom: 5px; width: 1.5px; background: #1f3080; rotate: 6deg; }
+    /* one stroke with the highlighter */
+    .seg {
+      top: 1px;
+      bottom: 1px;
+      border-radius: 3px 7px 4px 8px / 8px 4px 9px 3px;
+      rotate: -1deg;
+      mix-blend-mode: multiply;
+    }
+    /* the reading, circled twice in red */
+    .dot {
+      width: 17px;
+      height: 15px;
+      margin: -8.5px 0 0 -9.5px;
+      border: 2px solid #c62828;
+      border-radius: 48% 52% 60% 40% / 55% 45% 55% 45%;
+      background: none;
+      box-shadow: none;
+      rotate: -12deg;
+    }
+    .dot::after {
+      content: '';
+      position: absolute;
+      inset: -3px -1px 0 -3px;
+      border: 1.5px solid #c62828;
+      border-radius: 55% 45% 42% 58% / 45% 58% 42% 55%;
+      border-left-color: transparent;
+      rotate: 25deg;
+    }
+```
+
+</details>
+
+### Handheld 1989
+
+Four shades of green. The hero is 8 x 8 pixels and stands at the reading. More rooms make the screen higher.
+
+<img width="392" alt="Grey handheld console with a green screen, a cross, two red buttons and a small pixel figure on every bar" src="images/show-handheld.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-handheld.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+show_chart: false
+humidity: false
+reading_position: start
+stops: [[18, '#8bac0f'], [20, '#4c7a22'], [23, '#0f380f']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #0f380f;
+      --secondary-text-color: #306230;
+      position: relative;
+      padding: 16px 18px 132px;
+      border: 0;
+      border-radius: 14px 14px 54px 14px;
+      background: linear-gradient(100deg, #d3d0c9, #bfbcb4);
+      box-shadow: inset 0 2px 1px #efede8, inset -3px -4px 5px rgba(0, 0, 0, .3);
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+    }
+    /* the frame around the screen: its upper edge is the title, the rest a thick border */
+    .header {
+      justify-content: center;
+      padding: 7px 0;
+      border-radius: 10px 10px 0 0;
+      background:
+        linear-gradient(#8f2a56, #8f2a56) 16px 11px / 60px 2px,
+        linear-gradient(#8f2a56, #8f2a56) calc(100% - 16px) 11px / 60px 2px,
+        linear-gradient(#2f3f8f, #2f3f8f) 16px 16px / 60px 2px,
+        linear-gradient(#2f3f8f, #2f3f8f) calc(100% - 16px) 16px / 60px 2px,
+        #5d5c68;
+      background-repeat: no-repeat;
+      color: #dcdbe4;
+      font: 600 11px sans-serif;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .rows {
+      grid-template-columns: auto 1fr auto !important;
+      gap: 2px 8px;
+      padding: 10px 10px 8px;
+      border: solid #5d5c68;
+      border-width: 0 26px 18px;
+      border-radius: 0 0 40px 10px;
+      background:
+        repeating-linear-gradient(rgba(15, 56, 15, .09) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(15, 56, 15, .09) 0 1px, transparent 1px 3px),
+        #9bbc0f;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .name { grid-column: 1 / 3; font-size: 13px; }
+    .now { grid-column: 3; padding: 0 !important; font-size: 15px; font-weight: 800; }
+    .mn { grid-column: 1; margin-bottom: 9px; }
+    .mx { grid-column: 3; margin-bottom: 9px; }
+    .axis, .tick { display: none; }
+    .bar {
+      height: 15px;
+      margin-bottom: 9px;
+      border-radius: 0;
+      background: repeating-linear-gradient(90deg, #306230 0 3px, transparent 3px 9px) 0 6px / 100% 3px no-repeat;
+    }
+    /* blocks of 6 pixels */
+    .seg { top: 3px; bottom: 3px; border-radius: 0; box-shadow: 0 0 0 1.5px #0f380f; }
+    .seg::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 6px, #9bbc0f 6px 7.5px); }
+    /* the hero: 8 x 8 pixels of 2.5 */
+    .dot {
+      width: 20px;
+      height: 20px;
+      margin: -11px 0 0 -10px;
+      border-radius: 0;
+      box-shadow: none;
+      background:
+        linear-gradient(#0f380f, #0f380f) 5px 0 / 10px 2.5px,
+        linear-gradient(#0f380f, #0f380f) 2.5px 2.5px / 15px 2.5px,
+        linear-gradient(#9bbc0f, #9bbc0f) 5px 5px / 2.5px 5px,
+        linear-gradient(#9bbc0f, #9bbc0f) 12.5px 5px / 2.5px 5px,
+        linear-gradient(#0f380f, #0f380f) 0 5px / 20px 7.5px,
+        linear-gradient(#0f380f, #0f380f) 2.5px 12.5px / 15px 2.5px,
+        linear-gradient(#0f380f, #0f380f) 2.5px 15px / 5px 5px,
+        linear-gradient(#0f380f, #0f380f) 12.5px 15px / 5px 5px;
+      background-repeat: no-repeat;
+      filter: drop-shadow(2px 0 0 #9bbc0f) drop-shadow(-2px 0 0 #9bbc0f);
+    }
+    /* cross, two buttons, loudspeaker */
+    ha-card::before {
+      content: '';
+      position: absolute;
+      left: 30px;
+      bottom: 28px;
+      width: 78px;
+      height: 78px;
+      background: radial-gradient(circle, #14141a 9px, #2b2b33 10px 12px, transparent 13px), linear-gradient(#33333c, #1b1b21);
+      clip-path: polygon(34% 0, 66% 0, 66% 34%, 100% 34%, 100% 66%, 66% 66%, 66% 100%, 34% 100%, 34% 66%, 0 66%, 0 34%, 34% 34%);
+    }
+    ha-card::after {
+      content: '';
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      width: 150px;
+      height: 104px;
+      background:
+        radial-gradient(circle at 38px 52px, #c2487f, #8f2a56 17px, #6d1c3f 18px 19px, transparent 20px),
+        radial-gradient(circle at 92px 32px, #c2487f, #8f2a56 17px, #6d1c3f 18px 19px, transparent 20px),
+        repeating-linear-gradient(118deg, rgba(0, 0, 0, .42) 0 4px, transparent 4px 11px) 84px 66px / 52px 32px no-repeat;
+    }
+```
+
+</details>
+
+### Patient monitor
+
+One heartbeat per room, at the reading. The thicker part of the line is the range of the day. The first five rows have a colour in the CSS; keep it the same as `color`, which the chart uses.
+
+<img width="392" alt="Black monitor with a grey frame, coloured curves, a heartbeat per room and large numbers" src="images/show-monitor.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-monitor.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+icon: mdi:heart-pulse
+humidity: false
+reading_position: end
+show_scale: false
+chart:
+  height: 170
+entities:
+  - entity: sensor.living_room_temperature
+    color: '#3dff7a'
+  - entity: sensor.kitchen_temperature
+    color: '#ffe14a'
+  - entity: sensor.bedroom_temperature
+    color: '#4ad9ff'
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #e8f4f4;
+      --secondary-text-color: #8fa5a8;
+      --divider-color: rgba(120, 170, 175, .16);
+      --room: #3dff7a;
+      padding: 0 0 6px;
+      border: 9px solid #d7dcdc;
+      border-radius: 18px;
+      background: #04090a;
+      box-shadow: inset 0 0 0 2px #7d8787, 0 3px 10px rgba(0, 0, 0, .4);
+    }
+    /* one colour per room, the same as in the list above */
+    .rows > :nth-child(2) { --room: #ffe14a; }
+    .rows > :nth-child(3) { --room: #4ad9ff; }
+    .rows > :nth-child(4) { --room: #ff6fd0; }
+    .rows > :nth-child(5) { --room: #ffffff; }
+    .header { padding: 9px 14px 7px; background: #12282c; font: 600 14px sans-serif; letter-spacing: 1px; text-transform: uppercase; }
+    .header ha-icon { color: #ff4d5e; animation: beat 1s ease-in-out infinite; }
+    .chart {
+      --ha-card-background: none;
+      --ha-card-border-width: 0;
+      filter: drop-shadow(0 0 3px rgba(120, 255, 200, .45));
+    }
+    /* name and limits on the left, the trace, the number on the right */
+    .rows { grid-template-columns: 26px auto 1fr auto !important; grid-auto-flow: dense; gap: 0 5px; padding: 0 12px; }
+    .name { grid-column: 1 / 3; align-self: end; color: var(--room); font-weight: 600; }
+    .mn { grid-column: 1; align-self: start; text-align: left; }
+    .mx { grid-column: 2; align-self: start; }
+    .mn, .mx { font-size: 12px; padding-bottom: 9px; }
+    .mx::before { content: '– '; }
+    .bar { grid-column: 3; grid-row: span 2; height: 44px; margin: 0 4px 4px 8px; border-radius: 0; background: linear-gradient(var(--room), var(--room)) 0 22px / 100% 1px no-repeat; }
+    .now {
+      grid-column: 4;
+      grid-row: span 2;
+      min-width: 92px;
+      color: var(--room);
+      font: 600 36px/1 'Helvetica Neue', Arial, sans-serif;
+      letter-spacing: -1px;
+    }
+    .tick { display: none; }
+    .seg { top: 20px; bottom: 21px; border-radius: 2px; background: var(--room) !important; box-shadow: 0 0 6px var(--room); }
+    /* one heartbeat at the reading */
+    .dot {
+      width: 44px;
+      height: 40px;
+      margin: -20px 0 0 -22px;
+      border-radius: 0;
+      box-shadow: none;
+      background: var(--room);
+      clip-path: polygon(0 47%, 16% 47%, 22% 38%, 28% 47%, 36% 47%, 40% 58%, 48% 2%, 57% 96%, 62% 47%, 72% 47%, 80% 34%, 88% 47%, 100% 47%, 100% 53%, 86% 53%, 80% 42%, 74% 53%, 65% 53%, 57% 100%, 54% 100%, 48% 24%, 42% 72%, 38% 72%, 34% 53%, 26% 53%, 22% 46%, 18% 53%, 0 53%);
+    }
+    @keyframes beat { 0%, 40%, 100% { scale: 1; } 15% { scale: 1.25; } }
+    @media (prefers-reduced-motion: reduce) {
+      .header ha-icon { animation: none; }
+    }
+```
+
+</details>
+
+### Bauhaus
+
+Blue up to 20 °C, yellow up to 22, red above, without a gradient: every limit is in `stops` twice.
+
+<img width="392" alt="Cream-coloured poster with a red circle, blue quarter circle, yellow square and black triangle, bars in the same colours" src="images/show-bauhaus.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-bauhaus.png theme=light -->
+```yaml
+type: custom:temp-range-card
+title: indoor
+show_chart: false
+humidity: false
+reading_position: start
+stops: [[20, '#1d4e9e'], [20, '#f0b41c'], [22, '#f0b41c'], [22, '#d5301f']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #1a1a1a;
+      --secondary-text-color: #1a1a1a;
+      padding: 0 0 18px;
+      border: 0;
+      border-radius: 0;
+      background: #f1e7d2;
+      font-family: Futura, 'Century Gothic', 'Josefin Sans', sans-serif;
+    }
+    /* the poster */
+    .header {
+      align-items: flex-end;
+      height: 150px;
+      box-sizing: border-box;
+      padding: 0 18px 12px;
+      border-bottom: 10px solid #1a1a1a;
+      font: 700 46px/1 Futura, 'Century Gothic', 'Josefin Sans', sans-serif;
+      letter-spacing: -2px;
+      text-transform: lowercase;
+      background:
+        linear-gradient(135deg, transparent 50%, #1a1a1a 50%) 100% 100% / 52px 52px,
+        radial-gradient(circle at 100% 0, #1d4e9e 87px, transparent 88px),
+        radial-gradient(circle at calc(100% - 128px) 58px, #d5301f 43px, transparent 44px),
+        linear-gradient(#f0b41c, #f0b41c) calc(100% - 52px) 100% / 76px 52px,
+        linear-gradient(#1a1a1a, #1a1a1a) 18px 26px / 96px 5px,
+        linear-gradient(#1a1a1a, #1a1a1a) 18px 39px / 62px 5px;
+      background-repeat: no-repeat;
+    }
+    .rows { grid-template-columns: auto 1fr auto !important; gap: 0 10px; padding: 16px 18px 0; text-transform: lowercase; }
+    .name { grid-column: 1 / 3; font-size: 17px; font-weight: 700; }
+    .now { grid-column: 3; padding: 0 !important; font: 700 23px/1 Futura, 'Century Gothic', 'Josefin Sans', sans-serif; }
+    .mn { grid-column: 1; margin-bottom: 8px; }
+    .mx { grid-column: 3; margin-bottom: 8px; }
+    .axis, .tick { display: none; }
+    .bar { height: 30px; margin-bottom: 8px; border-radius: 0; background: linear-gradient(#1a1a1a, #1a1a1a) 0 50% / 100% 2px no-repeat; }
+    .seg { top: 9px; bottom: 9px; border-radius: 0; }
+    .dot {
+      width: 26px;
+      height: 26px;
+      margin: -13px 0 0 -13px;
+      box-shadow: none;
+      background: linear-gradient(90deg, #1a1a1a 50%, #f1e7d2 50%);
+      border: 2px solid #1a1a1a;
+      box-sizing: border-box;
+    }
+```
+
+</details>
+
 ### Windows XP
 
 The blue window with the green progress bars. The bars keep their meaning: blue is cold, green is fine, orange is warm.
@@ -3098,6 +3936,102 @@ card_mod:
     }
     @media (prefers-reduced-motion: reduce) {
       ha-card::after { animation: none; }
+    }
+```
+
+</details>
+
+### New Year's Eve
+
+A rocket per room, it goes off at the reading. The trail is the range of the day. The bursts stand still if you turned animations off.
+
+<img width="392" alt="Night sky over a town with lit windows, a firework burst on every bar and the title Happy New Year" src="images/show-fireworks.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: show-fireworks.png -->
+```yaml
+type: custom:temp-range-card
+title: Happy New Year
+show_chart: false
+humidity: false
+reading_position: start
+stops: [[18, '#4aa8ff'], [20, '#b07cff'], [22, '#ff5fa2'], [24, '#ffc93f']]
+entities:
+  - sensor.living_room_temperature
+  - sensor.kitchen_temperature
+  - sensor.bedroom_temperature
+  - sensor.kids_temperature
+card_mod:
+  style: |
+    ha-card {
+      --primary-text-color: #fff6df;
+      --secondary-text-color: #a9b2dc;
+      position: relative;
+      isolation: isolate;
+      padding-bottom: 74px;
+      border: 1px solid #39407a;
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 23px 41px, rgba(255, 255, 255, .8) .8px, transparent 1.3px) 0 0 / 131px 173px,
+        radial-gradient(circle at 97px 12px, rgba(255, 255, 255, .6) .7px, transparent 1.2px) 0 0 / 173px 109px,
+        radial-gradient(circle at 61px 83px, rgba(255, 255, 255, .5) .6px, transparent 1.1px) 0 0 / 89px 127px,
+        linear-gradient(#070a24, #171c4d 60%, #4a2a66);
+    }
+    /* the town: roofs, a church, some windows still lit */
+    ha-card::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: auto 0 0;
+      height: 62px;
+      background:
+        linear-gradient(90deg, #ffd76a 3px, transparent 3px) 14px 40px / 47px 4px repeat-x,
+        linear-gradient(90deg, #ffd76a 3px, transparent 3px) 31px 49px / 73px 4px repeat-x,
+        linear-gradient(90deg, #ffb74a 3px, transparent 3px) 52px 44px / 101px 4px repeat-x,
+        #060716;
+      clip-path: polygon(0 45%, 5% 30%, 10% 45%, 10% 55%, 15% 55%, 15% 38%, 22% 38%, 22% 50%, 27% 34%, 32% 50%, 38% 50%, 38% 28%, 40.5% 0, 43% 28%, 43% 44%, 48% 32%, 55% 44%, 55% 58%, 60% 58%, 60% 26%, 68% 26%, 68% 48%, 73% 35%, 78% 48%, 84% 48%, 84% 36%, 91% 36%, 91% 50%, 96% 38%, 100% 46%, 100% 100%, 0 100%);
+    }
+    .header { justify-content: center; padding: 18px 12px 14px; font: italic 24px Georgia, serif; text-shadow: 0 0 14px #ffc93f; }
+    .rows { grid-template-columns: auto 1fr auto !important; gap: 0 10px; padding: 0 16px; }
+    .name { grid-column: 1 / 3; font-size: 14px; }
+    .now { grid-column: 3; padding: 0 !important; font-size: 17px; }
+    .mn { grid-column: 1; }
+    .mx { grid-column: 3; }
+    .axis, .tick { display: none; }
+    .bar { height: 34px; background: none; }
+    /* the rocket's trail */
+    .seg {
+      top: 15.5px;
+      bottom: 15.5px;
+      border-radius: 2px;
+      filter: drop-shadow(0 0 4px rgba(255, 190, 120, .9));
+    }
+    /* long and short rays, every second room in other colours */
+    .rows { --one: #ffe08a; --two: #ff6fb5; }
+    .rows > :nth-child(even) { --one: #9fffd0; --two: #6fb8ff; }
+    .dot {
+      width: 56px;
+      height: 56px;
+      margin: -28px 0 0 -28px;
+      box-shadow: none;
+      background:
+        radial-gradient(circle, #fff 2.5px, rgba(255, 246, 214, .8) 4px, transparent 9px),
+        repeating-conic-gradient(from 11deg, var(--two) 0 5deg, transparent 5deg 24deg) 50% 50% / 34px 34px no-repeat,
+        repeating-conic-gradient(from -2.5deg, var(--one) 0 5deg, transparent 5deg 24deg);
+      -webkit-mask: radial-gradient(circle, #000 6px, rgba(0, 0, 0, .55) 11px, #000 22px, transparent 27px);
+      mask: radial-gradient(circle, #000 6px, rgba(0, 0, 0, .55) 11px, #000 22px, transparent 27px);
+      filter: brightness(1.2) drop-shadow(0 0 3px var(--one));
+      animation: burst 2.8s ease-out infinite;
+    }
+    @keyframes burst {
+      0% { scale: .25; opacity: 1; }
+      35%, 70% { scale: 1; opacity: 1; }
+      100% { scale: 1.08; opacity: .6; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .dot { animation: none; }
     }
 ```
 
