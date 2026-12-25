@@ -453,6 +453,7 @@ pastel:
 - The colours in `.seg` and `.name` are set on the element, so replacing them needs `!important`.
 - `.row` has no box of its own (the cells sit directly in the grid), so a background or border on it does nothing. Style the cells.
 - The curves are drawn on a canvas, so CSS cannot pick a single one; use `color` per row and the `chart` options. A `filter` on `.chart` works on all of it.
+- Style missing, or only there after some reloads? card-mod was loaded after the card. Load it with `frontend: extra_module_url:` in `configuration.yaml`, as its README describes.
 - Card gone after a typo in the YAML? The CSS needs the `|` after `style:` and has to be indented.
 - These names are part of the card's public side from v0.8 on: like options, they are not renamed. All looks below use only them, and a test checks that.
 

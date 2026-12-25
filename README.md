@@ -806,6 +806,8 @@ A chart with a set `chart.height` grows by its lines (11 px each, plus 6 px), so
 | `binary_sensor`, `switch`, `input_boolean`, `light`, `fan` | on (a window or door sensor: open) |
 | anything else | the row's `activity_state` |
 
+A row takes one `activity_entity`. For a room with several windows, put them in a group helper (Settings → Devices & services → Helpers → Group → Binary sensor group): it is on as long as one of them is open.
+
 `activity_state` takes one state or several (`washing, rinsing` or a YAML list), written as Home Assistant stores them (Developer tools → States), e.g. `cleaning` for a vacuum. It replaces the table above for that row: `drying` on a `climate` entity shows only the drying times.
 
 Tap a line or the row's name (or press Enter on the name) to see its times behind the curve and the total above the chart, e.g. `Heating 4.3 h (5×)`; on a narrow chart only the icon and the time. Tap again to go back. The rest of the row still opens the sensor. Until your first tap a line above the chart says that you can; each browser remembers that you did.
@@ -882,6 +884,7 @@ my-theme:
 - **Min and max show `–`.** The sensor has no statistics. If its `state_class` is missing, the card says so under the rows: give it `state_class: measurement`, or set `min_entity`/`max_entity`. New sensors need a few minutes for their first 5-minute statistics. When the recorder takes longer than 10 seconds to answer, the row starts with `–` and fills in as soon as the answer is there.
 - **"Custom element doesn't exist: temp-range-card".** The browser still has the old resource list: reload, or reset the frontend cache in the Companion app.
 - **Values differ by 0.1 from a Statistics helper.** The card reads 5-minute statistics and rounds to `decimals`; helpers round when they store.
+- **The temperature is only an attribute of a thermostat** (`current_temperature` of a `climate` entity). Home Assistant keeps no statistics for attributes. Make a template sensor of it, with device class temperature and `state_class: measurement`; min and max start from then on.
 - **No humidity bar.** The humidity sensor is not on the temperature sensor's device: set `humidity_entity`. It also needs `state_class: measurement`.
 - **No activity strip.** It needs Home Assistant 2026.11 and the chart. A single missing line: Home Assistant has no history for that entity (wrong id, excluded from the recorder, or unavailable the whole time). A line without marks: the entity was never active in the window, or it has its own states, like `running`, and needs `activity_state`.
 - **A humidity bar where none belongs** (floor-heating thermostats like to report humidity): `humidity: false` on that row.

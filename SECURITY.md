@@ -15,7 +15,7 @@ Like every dashboard card, it runs in the browser inside the Home Assistant fron
 - **Reads** sensor states and the entity, device and area registries that the frontend already holds, and, only for rows with `activity_entity`, the history of those entities.
 - **Asks Home Assistant** through the frontend's own connection: `recorder/statistic_during_period` for min and max and, only for rows with `activity_entity`, `history/history_during_period`.
 - **Draws the chart** with Home Assistant's own `statistics-graph` card.
-- **Stores** one value per card in the browser's local storage: the last °C / % chart choice.
+- **Stores** in the browser's local storage: per card the last °C / % chart choice, and once per browser that a row's name has been tapped (so that the hint about it stays away).
 
 ## What it does not do
 
