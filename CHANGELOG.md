@@ -27,7 +27,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 
 ### Docs
 - README rewritten. Every example has its code and a picture taken from that code (`demo/readme.js`).
-- New: [STYLES.md](STYLES.md) with 40 looks, from other colours and themes to card-mod styles that rebuild the card: aquarium, cockpit, skyline, mixing desk, Windows XP and more. It also lists the class names for card-mod. They are not renamed from now on.
+- New: [STYLES.md](STYLES.md) with 41 looks, from other colours and themes to card-mod styles that put the chart next to the rows or rebuild the whole card: aquarium, cockpit, skyline, mixing desk, Windows XP and more. It also lists the class names for card-mod. They are not renamed from now on.
 
 ### Editor
 - New fields: Activity, Active state and Activity colour (per sensor), Activity dot up to (under Chart), Order.

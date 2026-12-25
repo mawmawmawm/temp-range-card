@@ -1,6 +1,6 @@
 # Styles
 
-Forty looks: the card in other colours, for other things than rooms, as a window from 2001, as an aquarium. It is always the same card with the same rows. All pictures show demo data and are taken from the code below them.
+Forty-one looks: the card in other colours, for other things than rooms, as a window from 2001, as an aquarium. It is always the same card with the same rows. All pictures show demo data and are taken from the code below them.
 
 There are three places to change the look, from simple to fiddly. Click a picture for its code.
 
@@ -27,13 +27,14 @@ There are three places to change the look, from simple to fiddly. Click a pictur
 **[card-mod](#card-mod):** CSS for this one card, for everything that has neither an option nor a theme variable.
 
 <p>
-<a href="#gel"><img src="images/style-gel.png" width="31.3%" alt="Gel"></a>
-<a href="#led-bars"><img src="images/style-led.png" width="41.7%" alt="LED bars"></a>
-<a href="#glow"><img src="images/style-glow.png" width="15.0%" alt="Glow"></a>
+<a href="#gel"><img src="images/style-gel.png" width="26.7%" alt="Gel"></a>
+<a href="#led-bars"><img src="images/style-led.png" width="35.5%" alt="LED bars"></a>
+<a href="#glow"><img src="images/style-glow.png" width="12.8%" alt="Glow"></a>
+<a href="#chart-without-its-box"><img src="images/style-open-chart.png" width="12.0%" alt="Chart without its box"></a>
 <br>
-<a href="#large-numbers-for-the-wall"><img src="images/style-large.png" width="28.2%" alt="Large numbers for the wall"></a>
-<a href="#chart-without-its-box"><img src="images/style-open-chart.png" width="14.1%" alt="Chart without its box"></a>
-<a href="#a-card-that-raises-its-hand"><img src="images/style-alert.png" width="37.2%" alt="A card that raises its hand"></a>
+<a href="#large-numbers-for-the-wall"><img src="images/style-large.png" width="24.1%" alt="Large numbers for the wall"></a>
+<a href="#side-by-side"><img src="images/style-side-by-side.png" width="36.9%" alt="Side by side"></a>
+<a href="#a-card-that-raises-its-hand"><img src="images/style-alert.png" width="31.8%" alt="A card that raises its hand"></a>
 </p>
 
 **[Makeovers](#makeovers):** card-mod again, but nothing stays where it was. Bars become faders, candles or buildings, the reading's dot becomes a fish.
@@ -623,6 +624,50 @@ card_mod:
     .seg { border-radius: 6px; }
     .dot { width: 14px; height: 14px; margin: -7px 0 0 -7px; }
     .now { font-size: 34px; font-weight: 300; line-height: 1; }
+```
+
+</details>
+
+### Side by side
+
+For landscape displays: the chart on the left, the rows on the right. With five rooms the card is 322 px high instead of 555.
+
+What counts is the width of the card, not of the screen: below 700 px the rows go back under the chart, so the same card works on a phone. In a sections view it only gets that wide in a section that spans several columns.
+
+<img width="820" alt="Wide card with the chart on the left and five rooms with their bars on the right" src="images/style-side-by-side.png">
+
+<details>
+<summary>Code</summary>
+
+<!-- picture: style-side-by-side.png width=820 -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+icon: mdi:home-thermometer
+grid_options:
+  columns: full
+entities:
+  - entity: sensor.living_room_temperature
+    activity_entity: climate.living_room
+  - entity: sensor.dining_temperature
+    activity_entity: climate.dining
+  - entity: sensor.kitchen_temperature
+    activity_entity: climate.kitchen
+  - entity: sensor.bedroom_temperature
+    activity_entity: binary_sensor.bedroom_window
+  - entity: sensor.kids_temperature
+    activity_entity: binary_sensor.kids_window
+card_mod:
+  style: |
+    :host { display: block; container-type: inline-size; }
+    @container (min-width: 700px) {
+      ha-card {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr);
+        align-items: center;
+      }
+      .header { grid-column: 1 / -1; }
+    }
 ```
 
 </details>
