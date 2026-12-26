@@ -252,6 +252,15 @@
     history[act] = [row(null, times[0] - 36e5), ...Object.entries(on).flatMap(([v, runs]) => runs.flatMap(([a, b]) => [row(v, at(a)), row(null, at(b))]))].sort((a, b) => a.lu - b.lu);
     states[act] = { entity_id: act, state: climate ? 'auto' : 'off', last_updated: new Date(end).toISOString(), attributes: climate ? { hvac_action: 'idle' } : act.startsWith('binary_sensor.') ? { device_class: act.endsWith('_window') ? 'window' : 'door' } : act.startsWith('switch.') ? { friendly_name: act } : { icon: 'mdi:tumble-dryer' } };
   }
+  // the same radiators with a valve that opens for 35 seconds once a week, and a door that never stays open for long
+  for (const room of ['living_room', 'dining']) {
+    const id = `climate.${room}`, t = new Date(end).setHours(9, 30, 0, 0) / 1000, act = (hvac_action, lu) => ({ s: 'auto', a: { hvac_action }, lu });
+    history[`${id}_radiator`] = [...history[id], act('heating', t), act('idle', t + 35)].sort((a, b) => a.lu - b.lu);
+    states[`${id}_radiator`] = { ...states[id], entity_id: `${id}_radiator` };
+  }
+  const opened = [[7.4, 20], [12.1, 45], [13.3, 15], [18.2, 30]].flatMap(([h, sec]) => { const t = new Date(end).setHours(0, 0, 0, 0) / 1000 + h * 3600, lu = t * 1000 > end ? t - 86400 : t; return [{ s: 'on', lu }, { s: 'off', lu: lu + sec }]; });
+  history['binary_sensor.kitchen_door'] = [{ s: 'off', a: {}, lu: times[0] / 1000 - 3600 }, ...opened.sort((a, b) => a.lu - b.lu)];
+  states['binary_sensor.kitchen_door'] = { entity_id: 'binary_sensor.kitchen_door', state: 'off', last_updated: new Date(end).toISOString(), attributes: { device_class: 'door' } };
   Date.now = () => end; // the strip measures up to now, the invented day ends here
 
   // stand-in for HA's statistics-graph (ECharts)

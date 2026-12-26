@@ -44,6 +44,11 @@ const activityKind = (state, states) => {
   const v = states && String(state).startsWith('mode ') ? MODES[state.slice(5)] : state; // activity_state: heat takes the mode's word for it
   return states && !states.includes(String(v).toLowerCase()) ? null : own(ACTIVE, v) ?? (states ? 'on' : null);
 };
+// a number typed in YAML, also as text; undefined when it is none
+const toNumber = (v) => {
+  const n = typeof v === 'number' || (typeof v === 'string' && v.trim() !== '') ? Number(v) : NaN;
+  return Number.isFinite(n) ? n : undefined;
+};
 // activity_state: one state, "a, b" or a list; unquoted on/off arrive as booleans in YAML dashboards
 const activityStates = (r) => {
   const list = [r.activity_state ?? []].flat().flatMap((x) => (x === true ? 'on' : x === false ? 'off' : String(x ?? '').split(',')))
@@ -170,6 +175,7 @@ const I18N = {
       activity_entity: ['Activity', 'A thermostat, window, door or switch, e.g. the radiator in this room.'],
       activity_state: ['Active state', 'Only for entities with other states, e.g. running. Several: separated by commas.'],
       activity_color: ['Activity colour', 'For open or on, instead of the text colour. Heating stays red, cooling blue.'],
+      activity_ignore: ['Ignore shorter than', 'Shorter times are neither drawn nor counted. Default: every time shows.'],
       humidity_note: ['HUMIDITY (temperature cards): a second bar in the row.'],
       humidity_entity: ['Humidity sensor', 'Default: the one of the same device.'], humidity: ['Show humidity'],
       min_max_note: ["MIN AND MAX (optional): the card takes both from Home Assistant's statistics. Fill these in only if you have your own sensors for them."],
@@ -250,6 +256,7 @@ const I18N = {
       activity_entity: ['Aktivität', 'Thermostat, Fenster, Tür oder Schalter, z. B. der Heizkörper in diesem Raum.'],
       activity_state: ['Aktiver Zustand', 'Nur für Entitäten mit anderen Zuständen, z. B. running. Mehrere mit Komma trennen.'],
       activity_color: ['Aktivitätsfarbe', 'Für offen oder an, statt der Textfarbe. Heizen bleibt rot, Kühlen blau.'],
+      activity_ignore: ['Ignorieren unter', 'Kürzere Zeiten werden weder gezeichnet noch gezählt. Standard: Jede Zeit erscheint.'],
       humidity_note: ['LUFTFEUCHTIGKEIT (Temperatur-Karten): ein zweiter Balken in der Zeile.'],
       humidity_entity: ['Feuchtesensor', 'Standard: der desselben Geräts.'], humidity: ['Luftfeuchtigkeit zeigen'],
       min_max_note: ['MIN UND MAX (optional): Die Karte nimmt beide aus der Statistik von Home Assistant. Nur ausfüllen, wenn du eigene Sensoren dafür hast.'],
@@ -313,6 +320,7 @@ const formSchema = (l) => {
   const rowFields = {
     entity: { required: true, selector: sensor }, name: text, icon: { icon: {} }, color: colour,
     activity_note: note, activity_entity: { entity: {} }, activity_state: text, activity_color: colour,
+    activity_ignore: box({ min: 0, max: 1440, step: 'any', unit_of_measurement: 'min' }),
     humidity_note: note, humidity: { default: true, selector: bool }, humidity_entity: { entity: { filter: { domain: 'sensor', device_class: 'humidity' } } },
     min_max_note: note, min_entity: sensor, max_entity: sensor,
   };
@@ -476,6 +484,7 @@ class TempRangeCard extends HTMLElement {
       o.hum = null;
       o.activity_entity = String(o.activity_entity ?? '').includes('.') ? String(o.activity_entity) : undefined;
       o.activeStates = activityStates(o);
+      o.activity_ignore = toNumber(o.activity_ignore) ?? 0;
       return o;
     });
     this._rows = this._explicit;
@@ -487,8 +496,8 @@ class TempRangeCard extends HTMLElement {
     for (const k of ['scale_min', 'scale_max', 'humidity_scale_min', 'humidity_scale_max', 'hours', 'decimals', 'activity_dot']) {
       const v = config[k];
       if (v == null) continue;
-      const n = typeof v === 'number' || (typeof v === 'string' && v.trim() !== '') ? Number(v) : NaN;
-      this._config[k] = Number.isFinite(n) && (k !== 'hours' || n > 0) ? n : undefined;
+      const n = toNumber(v);
+      this._config[k] = k !== 'hours' || n > 0 ? n : undefined;
     }
     for (const k of ['', 'humidity_']) { // the wrong way round: from the data
       const lo = `${k}scale_min`, hi = `${k}scale_max`;
@@ -860,17 +869,18 @@ class TempRangeCard extends HTMLElement {
     return changed;
   }
 
-  // stretches [from, to, kind] in which the row's activity_entity was active
+  // stretches [from, to, kind] in which the row's activity_entity was active; not those shorter than activity_ignore (minutes),
+  // measured before the window cuts them. One that is still running shows once it is long enough.
   _runs(r, hours = ACTIVITY_HOURS) {
     const now = Date.now(), start = now - hours * HOUR_MS, runs = [];
     (this._activity[r.activity_entity] || []).forEach(([t, state], i, log) => {
       const kind = activityKind(state, r.activeStates);
-      const a = Math.max(t, start), b = Math.min(log[i + 1]?.[0] ?? now, now), last = runs.at(-1);
-      if (!kind || b <= a) return;
-      if (last && last[2] === kind && last[1] >= a) last[1] = b;
-      else runs.push([a, b, kind]);
+      const b = Math.min(log[i + 1]?.[0] ?? now, now), last = runs.at(-1);
+      if (!kind || b <= t) return;
+      if (last && last[2] === kind && last[1] >= t) last[1] = b;
+      else runs.push([t, b, kind]);
     });
-    return runs;
+    return runs.filter(([a, b]) => b > start && b - a >= r.activity_ignore * 60000).map(([a, b, kind]) => [Math.max(a, start), b, kind]);
   }
 
   // totals within the card's window, e.g. [{ kind: 'heat', raw: 'heating', label: 'Heating', amount: '4.3 h (5×)', text: both }]; words in Home Assistant's language

@@ -188,6 +188,30 @@ chart:
 
 <br clear="right">
 
+Some radiator thermostats open their valve once a week so that it doesn't seize up, and report half a minute of heating. A dot is a dot, so it looks like up to half an hour. `activity_ignore: 2` leaves out everything shorter than 2 minutes. Below, both radiators did it at 9:30 and only the living room ignores it. The kitchen door was never open for longer than 45 seconds and keeps its dots, because the setting belongs to the row.
+
+<img align="right" width="372" alt="Living room, dining room and kitchen: the dining room's line has a red dot in the morning, the living room's has none" src="images/activity-ignore.png">
+
+<!-- picture: activity-ignore.png -->
+```yaml
+type: custom:temp-range-card
+title: Radiators & door
+entities:
+  - entity: sensor.living_room_temperature
+    activity_entity: climate.living_room_radiator
+    activity_ignore: 2           # minutes
+  - entity: sensor.dining_temperature
+    activity_entity: climate.dining_radiator
+  - entity: sensor.kitchen_temperature
+    activity_entity: binary_sensor.kitchen_door
+chart:
+  min_y_axis: 18
+  max_y_axis: 24
+  height: 248
+```
+
+<br clear="right">
+
 ### Names, icons and colours
 
 Without further settings a row has the sensor's name and a colour from the built-in palette. All three can be set per row. `name_width` is the width of the name column in px, for names that need more than the usual 100; two cards with the same width line up.
@@ -751,6 +775,7 @@ Only `entities` or `include` is required. The visual editor has similar groups. 
 | `activity_entity` | – | thermostat, window, door, switch, …: shows in the chart when it was active, see [Activity strip](#activity-strip) |
 | `activity_state` | heating, cooling, open, on | the state that counts as active, for entities with other states, e.g. `running` |
 | `activity_color` | text colour | colour of the activity, written like `color`; heating stays red, cooling blue |
+| `activity_ignore` | – | minutes: shorter times are neither drawn nor counted, e.g. `2`, or `0.5` for 30 seconds |
 
 ### Include
 
@@ -821,6 +846,8 @@ A row with an `activity_entity` gets a line between the chart and the hours. The
 | several fillings in one border | several times, too close together for a border each. The gaps are pauses; tap it for the real total |
 
 The limit between dot and pill grows with `hours`: 30 minutes on 24 h, 1.5 hours on 3 days, 3.5 hours on a week. `activity_dot` sets it to a fixed number of minutes; `0` draws pills only.
+
+`activity_ignore` on a row leaves short times out: on the line, behind the curve and in the total with its count. One that is still running appears once it is long enough. Pauses are not bridged, so a valve that opens for a minute every other minute disappears completely with `activity_ignore: 2`, although it heats. Without the option every time shows, a window that was open for five seconds included.
 
 A chart with a set `chart.height` grows by its lines (11 px each, plus 6 px), so the curves keep their room. Without `chart.height` the chart keeps its own height and the lines take their room from the curves; set one if you have many.
 

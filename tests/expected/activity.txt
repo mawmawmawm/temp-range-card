@@ -47,6 +47,18 @@ activity_dot 0: 76+12 117+12 159+12 200+20 | fillings 78+8 119+8 161+8 202+16
 activity_dot not a number: 78+8 117+12 159+12 200+20 | fillings 80+4 119+8 161+8 202+16
 activity_dot negative: 78+8 117+12 159+12 200+20 | fillings 80+4 119+8 161+8 202+16
 activity_dot bursts too close share a border: 77+18 177+12 | fillings 79+4 84+4 89+4 179+8
+activity_ignore unset: 6 marks, 6 behind | Heating 9 min (6×) | [mdi:fire rgb(198, 47, 47)] Heating 9 min (6×) | line true
+activity_ignore 0: 6 marks, 6 behind | Heating 9 min (6×) | [mdi:fire rgb(198, 47, 47)] Heating 9 min (6×) | line true
+activity_ignore 0.5: 6 marks, 6 behind | Heating 9 min (6×) | [mdi:fire rgb(198, 47, 47)] Heating 9 min (6×) | line true
+activity_ignore "1": 5 marks, 5 behind | Heating 9 min (5×) | [mdi:fire rgb(198, 47, 47)] Heating 9 min (5×) | line true
+activity_ignore 2: 3 marks, 3 behind | Heating 6 min (3×) | [mdi:fire rgb(198, 47, 47)] Heating 6 min (3×) | line true
+activity_ignore 2, the entity has other states: 1 marks, 1 behind | Rinsing 30 min (1×) | [own icon of sensor.washer when rinsing var(--primary-text-color)] Rinsing 30 min (1×) | line true
+activity_ignore 100, all of them: 0 marks, 0 behind | Heating 0 min | [mdi:fire rgb(198, 47, 47)] Heating 0 min | line true
+activity_ignore not a number: 6 marks, 6 behind | Heating 9 min (6×) | [mdi:fire rgb(198, 47, 47)] Heating 9 min (6×) | line true
+activity_ignore negative: 6 marks, 6 behind | Heating 9 min (6×) | [mdi:fire rgb(198, 47, 47)] Heating 9 min (6×) | line true
+activity_ignore 2, before: 3 marks, 3 behind | Heating 6 min (3×) | [mdi:fire rgb(198, 47, 47)] Heating 6 min (3×) | line true
+  … and when the running one is 2.5 min old: Heating 8 min (3×)
+one entity, only the first row ignores: Heating 6 min (3×) / Heating 9 min (6×)
 activity_state unset, other states: Heating 1.0 h (1×) | 1 marks
 activity_state washing (any case): Washing 1.0 h (1×) | 1 marks
 activity_state "Washing, rinsing": Active 1.5 h (1×) | 1 marks

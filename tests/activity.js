@@ -111,6 +111,27 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   await dots('negative', { activity_dot: -5 });
   await dots('bursts too close share a border', {}, 'sensor.burst');
 
+  // activity_ignore: shorter times are gone from line, background, total and count; 35 s, 2 min, 1 min of a run cut by the window, two of 90 s, one running for a minute
+  const m = 1 / 60;
+  states['climate.valve'] = s('climate.valve', 'auto', { hvac_action: 'heating' }, NOW - H * m);
+  history['climate.valve'] = [act(25, 'heating'), act(24 - m, 'idle'), act(20, 'heating'), act(20 - 35 / 3600, 'idle'), act(16, 'heating'), act(16 - 2 * m, 'idle'),
+    act(12, 'preheating'), act(12 - 1.5 * m, 'heating'), act(12 - 3 * m, 'idle'), act(8, 'heating'), act(8 - 1.5 * m, 'idle'), act(m, 'heating')];
+  const ignore = async (label, activity_ignore, more = {}) => { c = await make({ entities: [{ entity: 'sensor.bath', activity_entity: 'climate.valve', activity_ignore, ...more }] }); const ec = bases.at(-1).chart; names(c)[0].click();
+    console.log(`activity_ignore ${label}:`, kids(ec, 'trc-strip').filter((k) => k.startsWith('border')).length, 'marks,', kids(ec, 'trc-back').length, 'behind |', names(c)[0].getAttribute('aria-label').split('23.0, ')[1], '|', total(c), '| line', kids(ec, 'trc-strip').some((k) => k.startsWith('rest'))); return c; };
+  (await ignore('unset')).remove();
+  (await ignore('0', 0)).remove();
+  (await ignore('0.5', 0.5)).remove();
+  (await ignore('"1"', '1')).remove();
+  (await ignore('2', 2)).remove();
+  (await ignore('2, the entity has other states', 2, { activity_entity: 'sensor.washer', activity_state: 'rinsing' })).remove();
+  (await ignore('100, all of them', 100)).remove();
+  (await ignore('not a number', 'x')).remove();
+  (await ignore('negative', -5)).remove();
+  c = await ignore('2, before', 2); w.eval(`Date.now = () => ${NOW + 90000}`); c.hass = { ...hass, states: { ...states, 'sensor.bath': s('sensor.bath', '22.1', T) } }; c._showActivity();
+  console.log('  … and when the running one is 2.5 min old:', names(c)[0].getAttribute('aria-label').split('23.0, ')[1]); w.eval(`Date.now = () => ${NOW}`); c.remove();
+  c = await make({ entities: [{ entity: 'sensor.bath', activity_entity: 'climate.valve', activity_ignore: 2 }, { entity: 'sensor.plain', activity_entity: 'climate.valve' }] });
+  console.log('one entity, only the first row ignores:', names(c).map((x) => x.getAttribute('aria-label').split('23.0, ')[1]).join(' / ')); c.remove();
+
   const said = async (label, activity_entity, activity_state) => { c = await make({ entities: [{ entity: 'sensor.bath', activity_entity, activity_state }] });
     console.log(`activity_state ${label}:`, names(c)[0].getAttribute('aria-label').split('23.0, ')[1], '|', kids(bases.at(-1).chart, 'trc-strip').filter((k) => k.startsWith('border')).length, 'marks'); c.remove(); };
   await said('unset, other states', 'sensor.washer');

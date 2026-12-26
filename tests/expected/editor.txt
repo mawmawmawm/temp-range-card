@@ -3,7 +3,7 @@ objects: accepted
 chart:false: rejected -> The visual editor needs "show_chart: false" instead of "chart: false"
 chart:true + show_chart:false: accepted
 plain ids: rejected -> The visual editor needs each sensor as "- entity: sensor.x" instead of "- sensor.x"
-entity fields: entity, name, icon, color, activity_note, activity_entity, activity_state, activity_color, humidity_note, humidity, humidity_entity, min_max_note, min_entity, max_entity | label_field entity
+entity fields: entity, name, icon, color, activity_note, activity_entity, activity_state, activity_color, activity_ignore, humidity_note, humidity, humidity_entity, min_max_note, min_entity, max_entity | label_field entity
 stub: {"entities":[{"entity":"sensor.t"}]}
 labels: Card background | undefined | helper: Default: the chart decides. 4 section rows = 248 px.
 defaults: {"frame":true,"row_label":"name","reading_position":"end","show_min_max":true,"show_scale":true,"show_chart":true,"fit_y_data":true,"humidity":true,"min_y_axis":30,"max_y_axis":70,"chart_mode":"temperature"}

@@ -197,12 +197,13 @@ const api = async (route, body, form) => {
   await until('sensor dialog', () => page.evaluate(() => all('dialog-form').some((d) => all('ha-selector', d.shadowRoot).length > 5)));
   await sleep(800);
   await page.locator('dialog-form').getByRole('textbox', { name: /^Name/ }).first().fill('Lounge');
+  await page.locator('dialog-form').getByRole('spinbutton', { name: /^Ignore shorter than/ }).first().fill('1.5');
   await sleep(300);
   await page.locator('dialog-form').getByRole('button', { name: /^(Save|Submit|OK|Update)$/ }).last().click();
   await until('closed sensor dialog', () => page.evaluate(() => !all('dialog-form').some((d) => all('ha-selector', d.shadowRoot).length))).catch(() => {});
   await sleep(500);
   await save();
-  check('a sensor renamed in its dialog', same(await stored(), { ...after, show_min_max: true, entities: [{ entity: id, name: 'Lounge' }, before.entities[1]] }), JSON.stringify(await stored()));
+  check('a sensor changed in its dialog', same(await stored(), { ...after, show_min_max: true, entities: [{ entity: id, name: 'Lounge', activity_ignore: 1.5 }, before.entities[1]] }), JSON.stringify(await stored()));
   const ours = errors.filter((e) => /temp-range-card/.test(e));
   check('no errors from the card in the editor', !ours.length, `\n${ours.join('\n')}`);
   console.log(failed ? `CARD: ${failed} failed` : 'all ok');

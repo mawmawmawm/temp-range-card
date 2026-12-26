@@ -6,6 +6,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 
 ### New
 - **`show_min_max: false`** leaves out the min and max numbers. The row is name, bar and current reading, and the bar gets the room: 198 instead of 128 px on a 380 px card ([#7](https://github.com/mawmawmawm/temp-range-card/issues/7)). Default `true`, as before.
+- **`activity_ignore`** on a row leaves short times out of the [activity strip](README.md#activity-strip) and its total, e.g. `activity_ignore: 2` for everything under 2 minutes. Meant for radiator thermostats that report heating while they only exercise their valve. Default: every time shows, as before.
 - `color` and `activity_color` take the names of Home Assistant's colour picker, e.g. `teal` or `deep-purple`.
 - Home Assistant suggests the card when you add one by entity and pick a temperature sensor: the sensor alone, or with the other rooms. Needs a Home Assistant version that has these suggestions.
 
@@ -28,7 +29,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - With the chart off, its settings are hidden (Home Assistant 2026.10 or newer).
 - Every label and help text rewritten, in English and German. Each says what the default is.
 - The dialog has a help button that leads to the README.
-- New field: Min and max.
+- New fields: Min and max, and Ignore shorter than in the dialog of a sensor.
 - Card picker name: Temperature Range Card*. The description says what the * stands for.
 
 ### Docs
