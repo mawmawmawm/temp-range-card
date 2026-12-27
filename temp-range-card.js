@@ -191,6 +191,7 @@ const I18N = {
       warn: '{names}: not a {type} sensor. One sensor type per card (sensor_type).',
       units: '{names}: not in {unit}. One unit per card.',
       none: 'No sensors match include.',
+      empty: 'No sensors.',
       no_stats: '{names}: no min and max, the sensor has no state_class.',
       tap_name: 'Tap a name for its times',
       tap_icon: 'Tap an icon for its times',
@@ -272,6 +273,7 @@ const I18N = {
       warn: '{names}: kein Sensor vom Typ {type}. Ein Sensortyp pro Karte (sensor_type).',
       units: '{names}: nicht in {unit}. Eine Einheit pro Karte.',
       none: 'Keine Sensoren passen zu include.',
+      empty: 'Keine Sensoren.',
       no_stats: '{names}: kein Min. und Max., dem Sensor fehlt state_class.',
       tap_name: 'Namen antippen für die Zeiten',
       tap_icon: 'Symbol antippen für die Zeiten',
@@ -474,7 +476,7 @@ class TempRangeCard extends HTMLElement {
     const fail = (key, vars) => { throw new Error(this._text(key, vars)); };
     const inc = config?.include;
     if (inc != null && (typeof inc !== 'object' || Array.isArray(inc))) fail('err_include');
-    if (!config || !Array.isArray(config.entities ?? []) || (!config.entities?.length && inc == null)) fail('err_entities');
+    if (!config || !Array.isArray(config.entities ?? (inc == null ? null : []))) fail('err_entities'); // an empty list is fine: auto-entities starts with one
     if (config.sensor_type != null && !SENSOR_TYPES.includes(config.sensor_type)) fail('err_sensor_type', { list: SENSOR_TYPES.join(', ') });
     if (config.stops != null && !validStops(config.stops)) fail('err_stops');
     this._explicit = (config.entities || []).map((e, i) => {
@@ -1158,7 +1160,7 @@ class TempRangeCard extends HTMLElement {
     warn('warn', other, { type: tx(this._hass.language, 'types', this._kind) ?? this._kind });
     warn('units', odd.filter((x) => !other.includes(x)), { unit });
     warn('no_stats', rows.filter((x) => x.now !== null && !x.s.attributes.state_class && x.mn === null && x.mx === null && !(x.r.min_entity && x.r.max_entity)).map((x) => x.r));
-    if (!rows.length) html = `<div class="warn">${esc(this._text('none'))}</div>`;
+    if (!rows.length) html = `<div class="warn">${esc(this._text(c.include == null ? 'empty' : 'none'))}</div>`;
     else if (c.show_scale) {
       const tick = (t) => formatNum(t, loc);
       html += `<div class="axis">${T.labels(suffix === ' %' ? suffix : '', tick)}</div>${H ? `<div class="axis haxis">${H.labels(' %', tick)}</div>` : ''}`;

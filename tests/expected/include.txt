@@ -21,7 +21,10 @@ no registry (old HA): sensor.lonely_temperature=lonely_temperature
 {"include":"eg"}: rejected -> include: areas, floors, labels, devices or entities, e.g. include: { floor_id: upstairs }
 {"include":["eg"]}: rejected -> include: areas, floors, labels, devices or entities, e.g. include: { floor_id: upstairs }
 {}: rejected -> entities: list at least one sensor, or set include
-{"entities":[]}: rejected -> entities: list at least one sensor, or set include
+{"entities":null}: rejected -> entities: list at least one sensor, or set include
 {"entities":"sensor.a"}: rejected -> entities: list at least one sensor, or set include
 include only, empty entities ok: sensor.wohn_temperature=Wohnzimmer | twin: sensor.wohn_humidity (expect sensor.wohn_humidity)
+empty list:  | warn: No sensors. | chart made: false | size 6
+  then a row: sensor.keller_temperature=keller_temperature 12.0° | hidden: false | charts made: 1
+  empty again:  | warn: No sensors. | German:  | warn: Keine Sensoren.
 expect: union like an action target, hidden/diagnostic/no-statistics left out for areas/devices/labels, exclude works, entities first and once, area names unless shared, palette continues, rebuild only on registry change

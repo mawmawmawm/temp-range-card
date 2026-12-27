@@ -24,7 +24,7 @@ const states = {
     let bare;
     try { f.assertConfig({ entities: ['sensor.a'] }); } catch (e) { bare = e.message; }
     let err;
-    try { w.document.createElement('temp-range-card').setConfig({ entities: [] }); } catch (e) { err = e.message; }
+    try { w.document.createElement('temp-range-card').setConfig({}); } catch (e) { err = e.message; }
     console.log(`editor ${lang}: ${f.computeLabel({ name: 'hours' })} | ${f.computeHelper({ name: 'decimals' })} | unknown label: ${f.computeLabel({ name: 'nope' })}`);
     console.log(`  options: ${sel('sensor_type').selector.select.options.map((o) => o.label).join(', ')} | ${sel('period').selector.select.options.map((o) => o.label).join(', ')}`);
     console.log(`  titles: ${titles} | field: ${fields.humidity_entity.label} – ${fields.humidity_entity.description} | entity: ${fields.entity.label}, required ${fields.entity.required}`);

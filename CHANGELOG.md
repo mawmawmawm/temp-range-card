@@ -18,6 +18,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - When Home Assistant's recorder was some minutes behind, a peak could disappear from min and max until it caught up. The card now keeps its own readings for an hour, and for up to a day while there are no statistics at all.
 - An answer from the recorder that took more than 15 minutes could replace a newer one until the next refresh.
 - A new language or number format shows at once. Until now it took the next reading.
+- An empty list of sensors (`entities: []`) is no longer an error, the card says "No sensors." `auto-entities` hands over an empty list when nothing matches, and always at first when it works with a template. The card then stayed on its error, even after sensors arrived, or kept showing the last one.
 
 ### Editor
 - Every option sits in a group with an icon: Add sensors by area, floor or label (right under the list), Card, Rows, Chart, Humidity. Scale is part of Rows.

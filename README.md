@@ -494,7 +494,7 @@ cards:
 
 ### Rows by themselves
 
-`include` works like the target of an action: areas, floors, labels, devices. A new sensor in the room shows up without editing the card. In a real house it also finds the temperature sensor of the radiator valve, the fridge and the 3D printer, hence `exclude`.
+`include` works like the target of an action: areas, floors, labels, devices. A new sensor in the room shows up without editing the card. In a real house it also finds the temperature sensor of the radiator valve, the fridge and the 3D printer, hence `exclude`. For rows by their reading, e.g. every battery under 20 %, let [auto-entities](https://github.com/thomasloven/lovelace-auto-entities) fill the card's `entities`.
 
 <img align="right" width="372" alt="Card filled from a floor: office, bedroom and kids" src="images/include.png">
 

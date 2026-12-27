@@ -70,11 +70,18 @@ const rows = (card) => [...card.shadowRoot.querySelectorAll('.row')].map((r) => 
   console.log('state change only: no rebuild:', charts.length === n2, '| now:', c2.shadowRoot.querySelector('.now').textContent);
 
   console.log('no registry (old HA):', rows(await mk({ entities: ['sensor.lonely_temperature'], include: { label_id: 'climate' } }, { states, callWS: hass.callWS })));
-  for (const bad of [{ include: 'eg' }, { include: ['eg'] }, {}, { entities: [] }, { entities: 'sensor.a' }]) {
+  for (const bad of [{ include: 'eg' }, { include: ['eg'] }, {}, { entities: null }, { entities: 'sensor.a' }]) {
     try { await mk(bad); console.log('FAIL accepted', JSON.stringify(bad)); } catch (e) { console.log(`${JSON.stringify(bad)}: rejected ->`, e.message); }
   }
   const c3 = await mk({ entities: [], include: { device_id: 'd1' } });
   console.log('include only, empty entities ok:', rows(c3), '| twin:', c3.shadowRoot.querySelector('.hbar')?.dataset.entity, '(expect sensor.wohn_humidity)');
+  // auto-entities: an empty list first, the rows later, sometimes empty again, all on the same card
+  const c4 = await mk({ entities: [] }), n4 = charts.length;
+  console.log('empty list:', rows(c4), '| chart made:', charts.length > n4, '| size', c4.getCardSize());
+  c4.setConfig({ entities: [{ entity: 'sensor.keller_temperature' }] }); await sleep(30);
+  console.log('  then a row:', rows(c4), c4.shadowRoot.querySelector('.now').textContent, '| hidden:', c4._rowsEl.classList.contains('loading'), '| charts made:', charts.length - n4);
+  c4.setConfig({ entities: [] }); await sleep(30);
+  console.log('  empty again:', rows(c4), '| German:', rows(await mk({ entities: [] }, { ...hass, language: 'de' })));
   console.log('expect: union like an action target, hidden/diagnostic/no-statistics left out for areas/devices/labels, exclude works, entities first and once, area names unless shared, palette continues, rebuild only on registry change');
   process.exit(0);
 })();
