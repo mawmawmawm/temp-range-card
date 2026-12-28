@@ -4,12 +4,15 @@ const { JSDOM } = require('jsdom');
 const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
 w.loadCardHelpers = async () => ({ createCardElement: () => w.document.createElement('div') });
-const timeout = w.setTimeout.bind(w); // the card's 10 s are 40 ms here
-w.setTimeout = (f, ms) => timeout(f, ms === 10000 ? 40 : ms);
+// Nothing here waits for real time: the card's only timer (10 s without an answer) goes off in later(), whatever the computer is doing.
+const timers = new Map(); let timer = 0;
+w.setTimeout = (f, ms) => { if (ms !== 10000) throw new Error(`a timer of ${ms} ms, this test knows only the one of 10 s`); timers.set(timer += 1, f); return timer; };
+w.clearTimeout = (id) => timers.delete(id);
 let clock = Date.UTC(2026, 0, 1, 12, 1);
 w.Date.now = () => clock;
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = async () => { for (let i = 0; i < 20; i += 1) await new Promise(setImmediate); }; // every answer that is there has been used
+const later = async () => { const due = [...timers.values()]; timers.clear(); due.forEach((f) => f()); await settle(); };
 const MIN = 60000;
 const s = (id, v, more) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], device_class: 'temperature', state_class: 'measurement', unit_of_measurement: '°C', ...more } });
 let asked = [], answers = {};
@@ -20,12 +23,12 @@ const hass = (a, b = 21) => ({
 const mount = async (config, h) => {
   asked = [];
   const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
-  card.setConfig({ show_chart: false, ...config }); card.hass = h; await sleep(10);
+  card.setConfig({ show_chart: false, ...config }); card.hass = h; await settle();
   return card;
 };
 const text = (c, k) => [...c.shadowRoot.querySelectorAll(`.${k}`)].map((x) => x.textContent).join(' ');
 const shown = (c) => (c.shadowRoot.querySelector('.rows.loading') ? 'rows hidden' : `min ${text(c, 'mn')} | max ${text(c, 'mx')}`);
-const set = async (c, h) => { c.hass = h; await sleep(10); };
+const set = async (c, h) => { c.hass = h; await settle(); };
 
 (async () => {
   // one of two sensors gets no answer
@@ -33,26 +36,26 @@ const set = async (c, h) => { c.hass = h; await sleep(10); };
   answers = { 'sensor.b': () => new Promise((yes, no) => waiting.push({ yes, no })) };
   let c = await mount({ entities: ['sensor.a', 'sensor.b'] }, hass(20));
   console.log('at once                 |', shown(c));
-  await sleep(60);
+  await later();
   console.log('after 10 s              |', shown(c), '| now', text(c, 'now'));
   asked = []; clock += 6 * MIN; await set(c, hass(20));
   console.log('6 min later, asked      |', asked.join(', '));
-  waiting[0].yes({ min: 15, max: 25 }); await sleep(10);
+  waiting[0].yes({ min: 15, max: 25 }); await settle();
   console.log('the late answer         |', shown(c));
-  await sleep(40); asked = []; clock += 6 * MIN; await set(c, hass(20));
+  await later(); asked = []; clock += 6 * MIN; await set(c, hass(20));
   console.log('6 min later, asked      |', asked.join(', '));
-  await sleep(60); asked = []; clock += 16 * MIN; await set(c, hass(20));
+  await later(); asked = []; clock += 16 * MIN; await set(c, hass(20));
   console.log('lost for 16 min, asked  |', asked.join(', '), '|', shown(c));
-  waiting.at(-1).yes({ min: 16, max: 24 }); await sleep(10); const newer = shown(c);
-  waiting.at(-2).yes({ min: 1, max: 99 }); await sleep(10);
+  waiting.at(-1).yes({ min: 16, max: 24 }); await settle(); const newer = shown(c);
+  waiting.at(-2).yes({ min: 1, max: 99 }); await settle();
   console.log('answers swapped         |', newer, '| then the older one:', shown(c));
-  await sleep(60); c.remove();
+  await later(); c.remove();
 
   // the answer to a config that is gone
   waiting.length = 0;
   c = await mount({ entities: ['sensor.b'] }, hass(20));
-  answers = {}; c.setConfig({ show_chart: false, entities: ['sensor.b', 'sensor.a'] }); await sleep(60);
-  waiting[0].yes({ min: 1, max: 99 }); await sleep(10);
+  answers = {}; c.setConfig({ show_chart: false, entities: ['sensor.b', 'sensor.a'] }); await later();
+  waiting[0].yes({ min: 1, max: 99 }); await settle();
   console.log('answer to an old config |', shown(c)); c.remove();
 
   // a peak between two statistics
@@ -75,8 +78,8 @@ const set = async (c, h) => { c.hass = h; await sleep(10); };
     callWS: (m) => (m.type.startsWith('history') ? (log.push(Math.round(since(m))), new Promise((r) => { late = r; })) : Promise.resolve({ min: 18, max: 22 })) });
   const start = clock / 1000 - 3600;
   c = await mount({ show_chart: true, hours: 24, entities: [{ entity: 'sensor.a', activity_entity: 'binary_sensor.door' }] }, door('off'));
-  await sleep(60); clock += 7 * MIN; await set(c, door('off')); const open = log.length;
-  late({ 'binary_sensor.door': [{ s: 'on', lu: start }, { s: 'off', lu: start + 600 }] }); await sleep(10);
+  await later(); clock += 7 * MIN; await set(c, door('off')); const open = log.length;
+  late({ 'binary_sensor.door': [{ s: 'on', lu: start }, { s: 'off', lu: start + 600 }] }); await settle();
   const known = c._activity['binary_sensor.door'].map(([, state]) => state).join(' '); clock += 1000; await set(c, door('off'));
   console.log('late history            | open', open, '| then known:', known, '| asked again, minutes back:', log.slice(1).join(' ')); c.remove();
 

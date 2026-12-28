@@ -506,10 +506,13 @@ class TempRangeCard extends HTMLElement {
       const n = toNumber(v);
       this._config[k] = k !== 'hours' || n > 0 ? n : undefined;
     }
-    for (const k of ['', 'humidity_']) { // the wrong way round: from the data
+    for (const k of ['', 'humidity_']) { // equal or the wrong way round: from the data
       const lo = `${k}scale_min`, hi = `${k}scale_max`;
-      if (this._config[lo] > this._config[hi]) this._config[lo] = this._config[hi] = undefined;
+      if (this._config[lo] >= this._config[hi]) this._config[lo] = this._config[hi] = undefined;
     }
+    const [dry, wet, ...more] = [].concat(config.humidity_comfort).map(toNumber);
+    this._config.humidity_comfort = dry >= 0 && dry < wet && wet <= 100 && !more.length ? [dry, wet] : HUM_COMFORT;
+    if (config.stops) this._config.stops = [...config.stops].sort(([a], [b]) => a - b); // the same value twice stays as listed: a hard edge
     if (this._config.decimals != null) this._config.decimals = Math.min(20, Math.max(0, Math.trunc(this._config.decimals)));
     this._config.chartOn = config.chart !== false && config.show_chart !== false;
     this._stats = {};
@@ -701,7 +704,7 @@ class TempRangeCard extends HTMLElement {
     const token = this._token;
     this._chartPending[mode] = true;
     try {
-      const c = this._config, hours = this._hours(), P = profile(this._kind) || {}, band = c.humidity_comfort || HUM_COMFORT;
+      const c = this._config, hours = this._hours(), P = profile(this._kind) || {}, band = c.humidity_comfort;
       const { height, ...opts } = typeof c.chart === 'object' ? c.chart : {};
       if (!opts.period) delete opts.period; // cleared in the editor: back to the window's own period
       const { height: _h, ...humOpts } = typeof c.humidity_chart === 'object' ? c.humidity_chart : {};
@@ -1114,7 +1117,7 @@ class TempRangeCard extends HTMLElement {
     });
     const { unit, other, odd } = this._misfits(), scaled = rows.filter((x) => !odd.includes(x.r));
     const isHum = this._kind === 'humidity', isTemp = this._kind === 'temperature', P = profile(this._kind);
-    const band = c.humidity_comfort || HUM_COMFORT, loc = this._hass.locale || { language: this._hass.language };
+    const band = c.humidity_comfort, loc = this._hass.locale || { language: this._hass.language };
     // decimals: the card's option, else the sensor's display precision (entity settings), else 1 (0 on humidity and presets)
     const fmt = (v, id) => (v === null ? '–' : formatNum(v, loc, c.decimals ?? ents[id]?.display_precision ?? (isHum || P ? 0 : 1)));
     const fmtH = (v, id) => (v === null ? '–' : formatNum(v, loc, ents[id]?.display_precision ?? 0));

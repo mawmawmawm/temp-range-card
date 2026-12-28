@@ -1,0 +1,11 @@
+requests of its own              | none
+code at runtime                  | none
+service calls                    | none
+sign-in and tokens               | none
+other storage, leaving the page  | none
+files from CSS                   | none
+callWS, times                    | 1
+asks Home Assistant for          | history/history_during_period, recorder/statistic_during_period
+addresses                        | https://github.com/mawmawmawm/temp-range-card
+localStorage, times              | 2
+expect: none six times; only the two requests SECURITY.md names; only the repository as an address

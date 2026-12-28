@@ -20,6 +20,9 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - An answer from the recorder that took more than 15 minutes could replace a newer one until the next refresh.
 - A new language or number format shows at once. Until now it took the next reading.
 - An empty list of sensors (`entities: []`) is no longer an error, the card says "No sensors." `auto-entities` hands over an empty list when nothing matches, and always at first when it works with a template. The card then stayed on its error, even after sensors arrived, or kept showing the last one.
+- `humidity_comfort` with a single number, e.g. `50`, broke the card, and `[60, 40]` drew no band and wrong colours. Anything but two rising numbers from 0 to 100 now gives the default, 40 to 60.
+- `stops` that were not listed from low to high gave wrong bar colours. The card now sorts them.
+- `scale_min` equal to `scale_max` left a scale with a single number. It now comes from the data, as it does when min is above max.
 
 ### Editor
 - Every option sits in a group with an icon: Add sensors by area, floor or label (right under the list), Card, Rows, Chart, Humidity. Scale is part of Rows.
@@ -37,7 +40,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 ### Docs
 - 13 new looks in [STYLES.md](STYLES.md), 54 in all. At the top now three for any dashboard: Compact, Tile look and High contrast. Themes in the colours of Catppuccin, Nord, Dracula and Solarized. Makeovers: thermal camera, notebook, handheld, patient monitor, Bauhaus and New Year's Eve.
 - Installation from the Marketplace, which HACS became in Home Assistant 2026.11. The steps for older versions are still there.
-- `SECURITY.md`: problems can also be reported privately on GitHub, and it says which colour values the card accepts.
+- `SECURITY.md`: problems can also be reported privately on GitHub, and it says which colour values the card accepts. A test now checks in the code what it promises: no requests of its own, no code loaded at runtime, no service calls.
 
 ### Upgrading
 - No config change needed.

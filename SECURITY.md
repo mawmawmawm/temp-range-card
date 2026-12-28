@@ -25,6 +25,8 @@ Like every dashboard card, it runs in the browser inside the Home Assistant fron
 - No service calls: it changes nothing in Home Assistant.
 - No cookies, no tracking.
 
+`tests/promises.js` looks for all of this in the card's code, before every release and on every push.
+
 Text that comes from sensors or the config (names, units, device classes, ids, icons, colours) is escaped before it goes into the page. Row and activity colours must be a hex value, a colour name, `rgb()`/`hsl()` with numbers or a single `var(--…)`; anything else is dropped. Colours in `stops` must be hex values; the card writes only the colours it computes from them. `tests/hardening.js` and `tests/robustness.js` check this.
 
 ## Past reports

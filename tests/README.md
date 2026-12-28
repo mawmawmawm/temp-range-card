@@ -9,6 +9,10 @@ tests/run.sh --update   # accept the current output as the new expectation
 
 Each script prints its results; `tests/expected/<name>.txt` holds the reviewed output. After a change, run `--update` and read the diff (`git diff tests/expected`) before committing: every changed line should be one you meant. Needs Node; the script installs jsdom once into `~/.cache/temp-range-card-tests` (`TRC_DEPS` overrides).
 
+`promises.js` reads the card's code instead of running it: no requests of its own, no code loaded at runtime, no service calls, as [SECURITY.md](../SECURITY.md) says.
+
+A test that depends on time brings its own clock (`min-max.js`); one that waits a few milliseconds and looks can fail on a busy computer.
+
 GitHub runs them for every push and pull request (`.github/workflows/tests.yml`).
 
 A single test by hand:

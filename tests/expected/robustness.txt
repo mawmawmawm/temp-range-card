@@ -1,6 +1,6 @@
 humidity card, humidity_scale_min -1e9   | max ticks per bar: 2 | fast: true
 humidity row, humidity_scale_min -1e9    | max ticks per bar: 6 | fast: true
-scale_min = scale_max = 1e20             | max ticks per bar: 1 | fast: true
+scale_min = scale_max = 1e20             | max ticks per bar: 6 | fast: true
 scale 1e20 .. 1e20 + 1e6                 | max ticks per bar: 2 | fast: true
 scale -1e300 .. 1e300                    | max ticks per bar: 3 | fast: true
 requests: sensor.a, sensor.b, sensor.h

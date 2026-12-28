@@ -18,6 +18,9 @@ const cases = {
   'empty list': [],
   '#rgb, #rrggbb, #rrggbbaa': [[0, '#15a'], [15, '#898781'], [30, '#c62f2fff']],
   'numeric strings as positions': [['0', '#1c5cab'], ['30', '#c62f2f']],
+  'low to high': [[8, '#1c5cab'], [20, '#898781'], [30, '#c62f2f']],
+  'the same, any order': [[30, '#c62f2f'], [8, '#1c5cab'], [20, '#898781']],
+  'the same value twice': [[25, '#c62f2f'], [10, '#1c5cab'], [10, '#898781']],
 };
 (async () => {
   for (const [k, stops] of Object.entries(cases)) {
@@ -30,6 +33,6 @@ const cases = {
     } catch (e) { console.log(k.padEnd(32), '| rejected:', e.message); }
   }
   console.log('pwned:', !!w.pwned);
-  console.log('expect: evil, names, missing, non-number, not a list, empty -> rejected; hex forms and numeric strings accepted; never img, raw stop text or pwned');
+  console.log('expect: evil, names, missing, non-number, not a list, empty -> rejected; hex forms and numeric strings accepted; any order gives the colours of low to high, the same value twice a hard edge; never img, raw stop text or pwned');
   process.exit(0);
 })();
