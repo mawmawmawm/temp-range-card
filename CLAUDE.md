@@ -1,8 +1,8 @@
 # temp-range-card — Claude Context
 
-Code notes only. Maintainer status, release steps and art scripts live in a private companion repo.
+How the code works. For contributing see `CONTRIBUTING.md`.
 
-- Dashboard card for Home Assistant's Marketplace (HACS before 2026.11), one file `temp-range-card.js`, no build step, no dependencies. Forgejo `maw/temp-range-card` is the source; GitHub is the public mirror (the Marketplace only reads GitHub).
+- Dashboard card for Home Assistant's Marketplace (HACS before 2026.11), one file `temp-range-card.js`, no build step, no dependencies. GitHub is a mirror, never commit there (`CONTRIBUTING.md` → Pull requests).
 - Bump `VERSION` in the JS and tag `vX.Y.Z` per release; the Marketplace offers tagged releases. Test drives: tag `vX.Y.Z-beta.N`, published as a GitHub **pre-release** (offered only with the repository's Pre-release switch on); final tag after the test.
 - Test before pushing: `tests/run.sh` (syntax check + jsdom tests, output compared with `tests/expected/`; `--update` after an intended change, then review `git diff tests/expected`). The chart is HA's own `statistics-graph` via `loadCardHelpers`: `tests/ha/run.sh` checks the card in an empty HA (Docker + Playwright; reads `_strips`, `_charts`, `_rows`, `_pick`, `_hitEl`, `_totalEl`, `_chartEl`: rename them there too).
 - README pictures (`images/`) come from the README's own YAML: `node demo/readme.js <dir with node_modules/{playwright,js-yaml}> [name.png …]` renders every block that has a `<!-- picture: name.png theme=dark pick=1 -->` line before it (options = the demo page's parameters) and tries all others. After changing an example or the card's look, run it and look at the pictures. Every option needs an example with a picture (`tests/readme.js` checks it); ids that work alike (`area_id`, `floor_id`) share one. Layout: `<img align="right" width="372">` before the code, `<br clear="right">` after it (side by side when wide, stacked on a phone; a table hides the pictures on phones). `TRC_CHROME` = browser binary.
