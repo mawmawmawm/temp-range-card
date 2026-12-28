@@ -1,4 +1,4 @@
-options found: 50
+options found: 52
 without a picture: none
 pictures not taken: none | on no page: none
 lines of pictures: 13 | too wide for a phone: none

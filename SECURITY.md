@@ -13,7 +13,7 @@ The latest release and the latest beta. Fixes ship as a new version; older versi
 Like every dashboard card, it runs in the browser inside the Home Assistant frontend, with the rights of whoever is signed in.
 
 - **Reads** the states of its entities, the entity, device and area registries and your language and number format, all of which the frontend already holds, and, only for rows with `activity_entity`, the history of those entities.
-- **Asks Home Assistant** through the frontend's own connection: `recorder/statistic_during_period` for min and max and, only for rows with `activity_entity`, `history/history_during_period`.
+- **Asks Home Assistant** through the frontend's own connection: `recorder/statistic_during_period` for min, max and average and, only for rows with `activity_entity`, `history/history_during_period`.
 - **Draws the chart** with Home Assistant's own `statistics-graph` card, and the activity lines into that chart.
 - **Opens** Home Assistant's own dialog of a sensor when you tap its row.
 - **Stores** in the browser's local storage: per card the last °C / % chart choice, and once per browser that a row's name has been tapped (so that the hint about it stays away).
@@ -27,7 +27,7 @@ Like every dashboard card, it runs in the browser inside the Home Assistant fron
 
 `tests/promises.js` looks for all of this in the card's code, before every release and on every push.
 
-Text that comes from sensors or the config (names, units, device classes, ids, icons, colours) is escaped before it goes into the page. Row and activity colours must be a hex value, a colour name, `rgb()`/`hsl()` with numbers or a single `var(--…)`; anything else is dropped. Colours in `stops` must be hex values; the card writes only the colours it computes from them. `tests/hardening.js` and `tests/robustness.js` check this.
+Text that comes from sensors or the config (names, units, device classes, ids, icons, colours) is escaped before it goes into the page. Row, activity and ring colours must be a hex value, a colour name, `rgb()`/`hsl()` with numbers or a single `var(--…)`; anything else is dropped. Colours in `stops` must be hex values; the card writes only the colours it computes from them. `tests/hardening.js` and `tests/robustness.js` check this.
 
 ## Past reports
 

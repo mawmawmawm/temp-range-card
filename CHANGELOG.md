@@ -8,6 +8,8 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - **`show_min_max: false`** leaves out the min and max numbers. The row is name, bar and current reading, and the bar gets the room: 198 instead of 128 px on a 380 px card ([#7](https://github.com/mawmawmawm/temp-range-card/issues/7)). Default `true`, as before.
 - **`activity_ignore`** on a row leaves short times out of the [activity strip](README.md#activity-strip) and its total, e.g. `activity_ignore: 2` for everything under 2 minutes. Meant for radiator thermostats that report heating while they only exercise their valve. Default: every time shows, as before.
 - **`scale_reverse: true`** turns the bars around: high values on the left, low ones on the right, e.g. for a list of low batteries. Works for every kind of sensor and also on the humidity bars; the chart stays as it is ([#8](https://github.com/mawmawmawm/temp-range-card/issues/8)). Default `false`, as before.
+- **`show_mean: true`** marks the average over the card's time window on every bar, a small triangle with `Ø 20.3` next to it. For values with peaks, such as CO2 or a radiator valve, and for long windows; over a day of room temperatures it is close to the middle of the bar. With humidity it moves with the °C / % switch. No extra request to Home Assistant ([#9](https://github.com/mawmawmawm/temp-range-card/issues/9)). Default `false`, as before.
+- **`dot_ring_color`** sets the colour of the ring around the reading's dot for one card, e.g. `blue`, `'#2a78d6'` or `transparent` for none. Default: black, or the theme's `trc-dot-ring-color`.
 - `color` and `activity_color` take the names of Home Assistant's colour picker, e.g. `teal` or `deep-purple`.
 - Home Assistant suggests the card when you add one by entity and pick a temperature sensor: the sensor alone, or with the other rooms. Needs a Home Assistant version that has these suggestions.
 
@@ -22,6 +24,11 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - An empty list of sensors (`entities: []`) is no longer an error, the card says "No sensors." `auto-entities` hands over an empty list when nothing matches, and always at first when it works with a template. The card then stayed on its error, even after sensors arrived, or kept showing the last one.
 - `humidity_comfort` with a single number, e.g. `50`, broke the card, and `[60, 40]` drew no band and wrong colours. Anything but two rising numbers from 0 to 100 now gives the default, 40 to 60.
 - `stops` that were not listed from low to high gave wrong bar colours. The card now sorts them.
+- Small details of the bars that show when you look closely:
+  - The ring around the reading's dot is solid black, so the dot is easier to spot on dark cards. It was black at 45 % and got lost there. A theme's `trc-dot-ring-color` still counts.
+  - No more scale lines in the round ends of a bar. The right one was even outside of it.
+  - Scale lines sit exactly on their value, no longer up to a pixel to the right. The humidity comfort zone now ends where they do; it looked too short on the right.
+  - A comfort zone that reaches the end of the scale is round there, like the bar.
 - `scale_min` equal to `scale_max` left a scale with a single number. It now comes from the data, as it does when min is above max.
 
 ### Editor
@@ -34,11 +41,12 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - With the chart off, its settings are hidden (Home Assistant 2026.10 or newer).
 - Every label and help text rewritten, in English and German. Each says what the default is.
 - The dialog has a help button that leads to the README.
-- New fields: Min and max, Reverse the bars, and Ignore shorter than in the dialog of a sensor.
+- New fields: Min and max, Average, Reverse the bars, Ring colour, and Ignore shorter than in the dialog of a sensor.
 - Card picker name: Temperature Range Card*. The description says what the * stands for.
 
 ### Docs
 - 13 new looks in [STYLES.md](STYLES.md), 54 in all. At the top now three for any dashboard: Compact, Tile look and High contrast. Themes in the colours of Catppuccin, Nord, Dracula and Solarized. Makeovers: thermal camera, notebook, handheld, patient monitor, Bauhaus and New Year's Eve.
+- All looks work with the average. Copied a card-mod look earlier? Copy it again if you turn the average on.
 - Installation from the Marketplace, which HACS became in Home Assistant 2026.11. The steps for older versions are still there.
 - `SECURITY.md`: problems can also be reported privately on GitHub, and it says which colour values the card accepts. A test now checks in the code what it promises: no requests of its own, no code loaded at runtime, no service calls.
 

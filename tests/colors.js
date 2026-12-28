@@ -14,5 +14,9 @@ const states = { 'sensor.p': { entity_id: 'sensor.p', state: '20', attributes: {
     const html = (sel) => card.shadowRoot.querySelector(sel).outerHTML.match(/background:([^"]*)"/)[1];
     console.log(color.padEnd(22), '| swatch', html('.sw').padEnd(36), '| bar', html('.seg').padEnd(36), '| chart', chart.entities[0].color);
   }
+  for (const dot_ring_color of [undefined, '', '#2a78d6', 'teal', 'transparent', 'rgb(1, 2, 3)', 'no-such-color', 5, 'red;background:url(x)']) {
+    const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
+    card.setConfig({ entities: ['sensor.p'], dot_ring_color }); console.log('ring', String(dot_ring_color).padEnd(22), '|', card.shadowRoot.querySelector('.rows').getAttribute('style'));
+  }
   process.exit(0);
 })();

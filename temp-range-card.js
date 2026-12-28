@@ -136,7 +136,7 @@ const I18N = {
   en: {
     labels: {
       entities: 'Sensors', include: 'Areas, floors, labels or devices', title: 'Title', icon: 'Title icon', hours: 'Time window', sensor_type: 'Sensor type', frame: 'Card background',
-      row_label: 'Label', name_width: 'Label width', reading_position: 'Current reading position', sort: 'Order of values', show_min_max: 'Min and max', decimals: 'Decimals',
+      row_label: 'Label', name_width: 'Label width', reading_position: 'Current reading position', sort: 'Order of values', show_min_max: 'Min and max', show_mean: 'Average', decimals: 'Decimals', dot_ring_color: 'Ring colour',
       show_scale: 'Scale under the bars', scale_min: 'Bars from', scale_max: 'Bars to', scale_reverse: 'Reverse the bars',
       show_chart: 'Show chart', min_y_axis: 'Chart from', max_y_axis: 'Chart to', fit_y_data: 'Extend chart to fit data', height: 'Height', period: 'One point per', activity_dot: 'Activity: dot up to',
       humidity: 'Show humidity', chart_mode: 'Chart starts on', humidity_scale_min: 'Bars from', humidity_scale_max: 'Bars to',
@@ -151,6 +151,8 @@ const I18N = {
       reading_position: 'Default: at the end.',
       sort: 'Default: as listed. Sorted again every 5 minutes.',
       show_min_max: 'Off: more room for the bar.',
+      show_mean: 'Over the time window, marked with Ø on the bar.',
+      dot_ring_color: 'Around the dot of the current reading. Default: black, or what the theme sets.',
       decimals: 'Default: as set for the sensor.',
       show_scale: 'The values below the last row.',
       scale_min: 'The lowest value of the bars. Default: from the data.',
@@ -199,6 +201,7 @@ const I18N = {
       tap_icon: 'Tap an icon for its times',
       humidity: 'Humidity',
       row: '{name}: {now}, min {min}, max {max}',
+      mean: 'average {mean}',
       chart: 'Chart',
       all_rooms: 'All rooms',
       heat: 'Heating',
@@ -219,7 +222,7 @@ const I18N = {
   de: {
     labels: {
       entities: 'Sensoren', include: 'Bereiche, Etagen, Labels oder Geräte', title: 'Titel', icon: 'Titelsymbol', hours: 'Zeitraum', sensor_type: 'Sensortyp', frame: 'Kartenhintergrund',
-      row_label: 'Beschriftung', name_width: 'Breite der Beschriftung', reading_position: 'Position aktueller Wert', sort: 'Reihenfolge der Werte', show_min_max: 'Min und Max', decimals: 'Nachkommastellen',
+      row_label: 'Beschriftung', name_width: 'Breite der Beschriftung', reading_position: 'Position aktueller Wert', sort: 'Reihenfolge der Werte', show_min_max: 'Min und Max', show_mean: 'Durchschnitt', decimals: 'Nachkommastellen', dot_ring_color: 'Ringfarbe',
       show_scale: 'Skala unter den Balken', scale_min: 'Balken von', scale_max: 'Balken bis', scale_reverse: 'Balken umkehren',
       show_chart: 'Diagramm zeigen', min_y_axis: 'Diagramm von', max_y_axis: 'Diagramm bis', fit_y_data: 'An Daten anpassen', height: 'Höhe', period: 'Ein Punkt pro', activity_dot: 'Aktivität: Punkt bis',
       humidity: 'Luftfeuchtigkeit zeigen', chart_mode: 'Diagramm startet mit', humidity_scale_min: 'Balken von', humidity_scale_max: 'Balken bis',
@@ -234,6 +237,8 @@ const I18N = {
       reading_position: 'Standard: am Ende.',
       sort: 'Standard: wie in der Liste. Alle 5 Minuten neu sortiert.',
       show_min_max: 'Aus: mehr Platz für den Balken.',
+      show_mean: 'Über den Zeitraum, mit Ø am Balken markiert.',
+      dot_ring_color: 'Um den Punkt des aktuellen Werts. Standard: Schwarz oder was das Theme vorgibt.',
       decimals: 'Standard: wie beim Sensor eingestellt.',
       show_scale: 'Werte unter der letzten Zeile.',
       scale_min: 'Kleinster Wert der Balken. Standard: aus den Daten.',
@@ -282,6 +287,7 @@ const I18N = {
       tap_icon: 'Symbol antippen für die Zeiten',
       humidity: 'Luftfeuchtigkeit',
       row: '{name}: {now}, Min. {min}, Max. {max}',
+      mean: 'Durchschnitt {mean}',
       chart: 'Diagramm',
       all_rooms: 'Alle Räume',
       heat: 'Heizen',
@@ -341,9 +347,9 @@ const formSchema = (l) => {
       field('hours', box({ min: 1, max: 8760, unit_of_measurement: 'h' })), field('frame', bool, true))), expanded: true },
     fold('rows', 'mdi:view-list', grid('', field('row_label', choice('name', 'icon', 'both'), 'name'), field('name_width', px(16, 300)),
       field('reading_position', choice('end', 'start'), 'end'), field('sort', choice('lowest', 'highest')),
-      field('show_min_max', bool, true), field('show_scale', bool, true),
-      field('scale_min', box({ step: 1 })), field('scale_max', box({ step: 1 })),
-      field('scale_reverse', bool, false), field('decimals', box({ min: 0, max: 2 })))),
+      field('show_min_max', bool, true), field('show_mean', bool, false),
+      field('show_scale', bool, true), field('scale_reverse', bool, false),
+      field('scale_min', box({ step: 1 })), field('scale_max', box({ step: 1 })), field('decimals', box({ min: 0, max: 2 })), field('dot_ring_color', colour))),
     // several grids for the one chart object: activity_dot, which is not in it, sits next to fit_y_data
     fold('chart', 'mdi:chart-line', field('show_chart', bool, true),
       ifChart(grid('chart', field('min_y_axis', box({ step: 'any' })), field('max_y_axis', box({ step: 'any' })))),
@@ -395,19 +401,31 @@ const STYLE = `
   .flip .mn { text-align: left; }
   .now { font-size: 15px; font-weight: 600; color: var(--primary-text-color); }
   .bar { position: relative; height: 8px; border-radius: 4px; background: var(--secondary-background-color); }
-  .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--divider-color); }
+  .tick { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -0.5px; }
+  :where(.tick:not(.end)) { background: var(--divider-color); } /* none in the bar's round ends; a look that colours .tick has them all */
   .seg { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
   .dot { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
-    background: var(--trc-dot-color, #fff); box-shadow: 0 0 0 2px var(--trc-dot-ring-color, rgba(0, 0, 0, 0.45)); }
+    background: var(--trc-dot-color, #fff); box-shadow: 0 0 0 2px var(--trc-dot-ring-color, #000); }
+  .mean { position: absolute; bottom: 100%; width: 0; font-size: 10px; line-height: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
+  .mean::before { content: ''; position: absolute; bottom: 0; left: -4.5px; width: 9px; height: 6px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+  .mean span { position: absolute; bottom: 2px; left: 7px; }
+  .mean.left span { left: auto; right: 7px; }
+  .hbar .mean { bottom: auto; top: 100%; }
+  .hbar .mean::before { bottom: auto; top: 0; transform: scaleY(-1); }
+  .hbar .mean span { bottom: auto; top: 2px; }
+  .rows.hum.means .axis:not(.haxis) { margin-top: -2px; }
   .axis { grid-column: 3; position: relative; height: 14px; font-size: 11px; color: var(--secondary-text-color); margin-top: -6px; }
   .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
   .rows.hum { row-gap: 10px; }
   .bars { display: flex; flex-direction: column; gap: 5px; }
   .hbar { position: relative; height: 4px; border-radius: 2px; background: var(--secondary-background-color); }
   .bar.none, .hbar.none { visibility: hidden; }
-  .hbar .band, .bar .band { position: absolute; top: -1px; bottom: -1px; background: var(--divider-color); }
+  .hbar .band, .bar .band { position: absolute; top: -1px; bottom: -1px; margin-left: -0.5px; padding-right: 1px; background: var(--divider-color); } /* as far as the ticks at its ends */
+  .band.first { margin-left: 0; border-radius: 4px 0 0 4px; }
+  .band.last { padding-right: 0; border-radius: 0 4px 4px 0; }
+  .band.first.last { border-radius: 4px; }
   .hbar .seg { border-radius: 2px; }
-  .hbar .dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; box-shadow: 0 0 0 1.5px var(--trc-dot-ring-color, rgba(0, 0, 0, 0.45)); }
+  .hbar .dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; box-shadow: 0 0 0 1.5px var(--trc-dot-ring-color, #000); }
   .rows.hum .now { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
   .hnow { font-size: 11px; font-weight: 400; color: var(--secondary-text-color); }
   .hnow.dry, .now.dry { color: var(--trc-dry-color, #d08a2e); }
@@ -566,7 +584,7 @@ class TempRangeCard extends HTMLElement {
     const mods = [...root.children].filter((el) => el.localName === 'card-mod'); // card-mod's own element: it is added once, a new config keeps it
     root.innerHTML = `<style>${STYLE}</style><ha-card class="${c.frame === false ? 'frameless' : ''}">${header}`
       + `<div class="chartbox"><div class="chart"></div>${header ? '' : mode}<div class="hit" aria-hidden="true"></div><div class="total" aria-hidden="true"></div></div>`
-      + `<div class="rows" style="--trc-name-width:${c.name_width}px"></div></ha-card>`;
+      + `<div class="rows" style="--trc-name-width:${c.name_width}px${c.dot_ring_color ? `;--trc-dot-ring-color:${esc(cssColor(c.dot_ring_color))}` : ''}"></div></ha-card>`;
     root.append(...mods);
     // hit = over the activity lines (the row's name does the same from the keyboard); total = the picked row's (screen readers get it with the name)
     for (const k of ['chart', 'rows', 'mode', 'total', 'hit']) this[`_${k}El`] = root.querySelector(`.${k}`);
@@ -622,7 +640,7 @@ class TempRangeCard extends HTMLElement {
     this._open = {}; // requests without an answer yet: when they were sent
     this._used = {}; // answers in use: when they were asked for
     this._ids = this._rows.flatMap((r) => [r.entity, r.min_entity, r.max_entity, r.hum]).filter(Boolean);
-    this._needsStats = this._rows.some((r) => !(r.min_entity && r.max_entity) || r.hum);
+    this._needsStats = this._rows.some((r) => this._asks(r) || r.hum);
     this._fetchedAt = 0;
     this._rowsEl.classList.toggle('loading', this._needsStats);
     this._seen = null;
@@ -691,6 +709,7 @@ class TempRangeCard extends HTMLElement {
     if (this._charts[mode]) this._charts[mode].hass = this._hass;
     else if (this._hass && !this._chartPending[mode]) this._makeChart(mode);
     this._syncMode();
+    if (this._hass && this._config.show_mean === true) this._render(); // the mean moves to the other bar
   }
 
   _syncMode() {
@@ -801,17 +820,22 @@ class TempRangeCard extends HTMLElement {
     return Promise.race([answer, new Promise((go) => { timer = setTimeout(go, ANSWER_MS); })]);
   }
 
+  // a row with its own min and max sensors needs no statistics, unless for the mean
+  _asks(r) {
+    return this._config.show_mean === true || !(r.min_entity && r.max_entity);
+  }
+
   async _fetch() {
     if (this._fetching) return;
     this._fetching = true;
     this._fetchedAt = Date.now();
     const token = this._token;
     try {
-      const ids = [...new Set([...this._rows.filter((r) => !(r.min_entity && r.max_entity)).map((r) => r.entity), ...this._rows.map((r) => r.hum)])].filter((id) => this._hass.states[id]);
+      const ids = [...new Set([...this._rows.filter((r) => this._asks(r)).map((r) => r.entity), ...this._rows.map((r) => r.hum)])].filter((id) => this._hass.states[id]);
       const res = await Promise.all(ids.map((id) => {
         const unit = this._hass.states[id].attributes.unit_of_measurement;
         return this._ask(id, {
-          type: 'recorder/statistic_during_period', statistic_id: id, types: ['min', 'max'], rolling_window: { duration: { hours: this._hours() } },
+          type: 'recorder/statistic_during_period', statistic_id: id, types: ['min', 'max', ...(this._config.show_mean === true ? ['mean'] : [])], rolling_window: { duration: { hours: this._hours() } },
           ...(['°C', '°F', 'K'].includes(unit) ? { units: { temperature: unit } } : {}),
         }, (stats, asked) => {
           this._stats[id] = stats;
@@ -1104,9 +1128,9 @@ class TempRangeCard extends HTMLElement {
 
   // live value plus the statistics' min/max, widened by the live value and the readings the statistics do not have yet
   _range(id) {
-    const now = num(this._hass.states[id]), { min, max } = this._stats[id] || {}, live = this._live[id] || [];
+    const now = num(this._hass.states[id]), { min, max, mean } = this._stats[id] || {}, live = this._live[id] || [];
     const widen = (f, v, k) => (Number.isFinite(v) ? f(v, now ?? v, ...live.map((x) => x[k])) : null);
-    return { now, mn: widen(Math.min, min, 'min'), mx: widen(Math.max, max, 'max') };
+    return { now, avg: Number.isFinite(mean) ? mean : null, mn: widen(Math.min, min, 'min'), mx: widen(Math.max, max, 'max') };
   }
 
   _render() {
@@ -1137,7 +1161,7 @@ class TempRangeCard extends HTMLElement {
       suffix = isTemp && ['°C', '°F', undefined].includes(unit) ? '°' : unit ? ` ${unit}` : ''; // raw: esc() where it meets HTML
     }
     const hums = rows.map((x) => x.h).filter(Boolean), H = hums.length ? this._humScale(values(hums), band, c.humidity_scale_min, c.humidity_scale_max) : null;
-    const comfort = ([l, r]) => `<div class="band" style="left:${l}%;width:${r - l}%"></div>`;
+    const comfort = ([l, r]) => `<div class="band${l <= 0 ? ' first' : ''}${r >= 100 ? ' last' : ''}" style="left:${l}%;width:${r - l}%"></div>`; // first, last: round like the bar's end
     const inBar = (S, col, x, color) => (S.band ? comfort(S.ends(...band)) : '')
       + this._seg(S, col, x.mn, x.mx, color) + (x.now !== null ? `<div class="dot" style="left:${S.pos(x.now)}%"></div>` : '');
     const wetness = (v) => (v === null ? '' : v < band[0] ? ' dry' : v > band[1] ? ' wet' : '');
@@ -1145,18 +1169,25 @@ class TempRangeCard extends HTMLElement {
     const tint = (v) => { const t = P && v !== null ? colorAt(stops, v) : null; return t && t !== rgb('#898781') ? ` style="color:${t}"` : ''; };
 
     const start = c.reading_position === 'start', bare = c.show_min_max === false, flip = c.scale_reverse === true, strip = !!this._strips[this._mode]; // names pick their row only while the chart shows a strip
+    // the mean over `hours`: a triangle on the bar, the number right of it, left past 60 %; all of them left when one has to and all have the room
+    // with a °C / % switch: on the bar of the chart's values
+    const means = c.show_mean === true, wet = !!(H && c.chartOn && this._mode === 'hum');
+    const spots = rows.map((x) => (wet ? x.h && [H, x.h.avg] : !odd.includes(x.r) && [T, x.avg])).filter((x) => x && x[1] !== null).map(([S, v]) => S.pos(v));
+    const left = spots.some((at) => at > 60) && spots.every((at) => at >= 40);
+    const mean = (S, { avg }, id, f) => (!means || avg === null || wet !== (S === H) ? '' : `<div class="mean${left || S.pos(avg) > 60 ? ' left' : ''}" style="left:${S.pos(avg)}%"><span>Ø ${f(avg, id)}</span></div>`);
+    const spoken = (avg, id, f) => (means && avg !== null ? `, ${this._text('mean', { mean: f(avg, id) })}` : ''); // for screen readers, whichever bar has the mark
     let html = this._order.map((i) => {
       const x = rows[i], { r, now, h, name } = x, id = r.entity, off = odd.includes(r), active = strip && !!states[r.activity_entity] && this._hasHistory(r);
-      const mn = fmt(x.mn, id), mx = fmt(x.mx, id), reading = now === null ? '–' : fmt(now, id) + (off ? ` ${x.unit}` : suffix), say = this._text('row', { name, now: reading, min: mn, max: mx });
-      let bars = off ? '<div class="bar none"></div>' : `<div class="bar">${T.ticks}${inBar(T, stops, x, r.color)}</div>`, nowCell = esc(reading);
+      const mn = fmt(x.mn, id), mx = fmt(x.mx, id), reading = now === null ? '–' : fmt(now, id) + (off ? ` ${x.unit}` : suffix), say = this._text('row', { name, now: reading, min: mn, max: mx }) + spoken(x.avg, id, fmt);
+      let bars = off ? '<div class="bar none"></div>' : `<div class="bar">${T.ticks}${inBar(T, stops, x, r.color)}${mean(T, x, id, fmt)}</div>`, nowCell = esc(reading);
       // the name picks the row, so the reading is what opens the sensor from the keyboard
       if (active) nowCell = `<span class="val" ${button(`n:${id}`, say)}>${nowCell}</span>`;
       if (H) {
         let hbar = '<div class="hbar none"></div>';
         if (h) {
           const word = this._text('humidity'), hnow = h.now === null ? '–' : `${fmtH(h.now, r.hum)} %`;
-          hbar = `<div class="hbar" data-entity="${esc(r.hum)}" title="${word} ${fmtH(h.mn, r.hum)}–${fmtH(h.mx, r.hum)} %">${inBar(H, H.stops, h)}</div>`;
-          nowCell = `<span>${nowCell}</span><span class="hnow${wetness(h.now)}" data-entity="${esc(r.hum)}" ${button(`h:${r.hum}`, `${word} ${fmtH(h.now, r.hum)} %`)}>${hnow}</span>`;
+          hbar = `<div class="hbar" data-entity="${esc(r.hum)}" title="${word} ${fmtH(h.mn, r.hum)}–${fmtH(h.mx, r.hum)} %">${inBar(H, H.stops, h)}${mean(H, h, r.hum, fmtH)}</div>`;
+          nowCell = `<span>${nowCell}</span><span class="hnow${wetness(h.now)}" data-entity="${esc(r.hum)}" ${button(`h:${r.hum}`, `${word} ${fmtH(h.now, r.hum)} %${spoken(h.avg, r.hum, fmtH)}`)}>${hnow}</span>`;
         }
         bars = `<div class="bars">${bars}${hbar}</div>`;
       }
@@ -1174,7 +1205,7 @@ class TempRangeCard extends HTMLElement {
       const tick = (t) => formatNum(t, loc);
       html += `<div class="axis">${T.labels(suffix === ' %' ? suffix : '', tick)}</div>${H ? `<div class="axis haxis">${H.labels(' %', tick)}</div>` : ''}`;
     }
-    for (const [k, on] of Object.entries({ hum: !!H, start, bare, flip, picked: strip && this._pick != null })) this._rowsEl.classList.toggle(k, on);
+    for (const [k, on] of Object.entries({ hum: !!H, start, bare, flip, means, picked: strip && this._pick != null })) this._rowsEl.classList.toggle(k, on);
     this._modeEl.classList.toggle('on', !!(c.chartOn && H));
     this._modeEl.querySelector('[data-mode="temp"]').textContent = unit && unit !== '%' ? unit : '°C';
     this._modeEl.setAttribute('aria-label', this._text('chart'));
@@ -1225,7 +1256,7 @@ class TempRangeCard extends HTMLElement {
       pos,
       flip,
       ends: (a, b) => turn([pos(a), pos(b)], flip), // of a range: left, right
-      ticks: marks.map((t) => `<div class="tick" style="left:${pos(t)}%"></div>`).join(''),
+      ticks: marks.map((t) => `<div class="tick${pos(t) < 2 || pos(t) > 98 ? ' end' : ''}" style="left:${pos(t)}%"></div>`).join(''),
       labels: (last = '', f = String) => turn(marks.map((t, i) => `<span style="left:${pos(t)}%">${f(t)}${i === marks.length - 1 ? last : ''}</span>`), flip).join(''), // from left to right, for _thinAxis
     };
   }

@@ -654,6 +654,28 @@ chart:
 
 <br clear="right">
 
+### The average
+
+`show_mean: true` marks the average over `hours` on every bar, `Ø` and the number. It says most where a sensor has peaks: the kids' room went up to 2,440 ppm, but averaged 1,211. Home Assistant works it out from its statistics, weighted by time. On a card with humidity it belongs to what the chart shows and moves with the °C / % switch.
+
+<img align="right" width="372" alt="CO2 card with a small triangle and the average above each bar" src="images/average.png">
+
+<!-- picture: average.png -->
+```yaml
+type: custom:temp-range-card
+title: CO2
+icon: mdi:molecule-co2
+show_mean: true
+show_chart: false
+entities:
+  - entity: sensor.bedroom_co2
+  - entity: sensor.kids_co2
+  - entity: sensor.living_room_co2
+  - entity: sensor.office_co2
+```
+
+<br clear="right">
+
 ### High values on the left
 
 `scale_reverse: true` turns the bars around: high values left, low ones right, for any kind of sensor. A battery then drains from left to right, the way time runs in the chart. The two numbers change sides with the bars, so the highest value is the left one.
@@ -723,6 +745,27 @@ stops:
   - [69, '#1baf7a']
   - [72, '#eda100']
   - [75, '#c62f2f']
+```
+
+<br clear="right">
+
+### Another ring around the dot
+
+The dot for the current reading has a black ring. `dot_ring_color` changes it for one card; for all cards at once there is a [theme variable](#theme).
+
+<img align="right" width="372" alt="Card with a blue ring around the white dots" src="images/ring.png">
+
+<!-- picture: ring.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+humidity: false
+show_chart: false
+dot_ring_color: blue
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.bedroom_temperature
 ```
 
 <br clear="right">
@@ -822,9 +865,11 @@ Every sensor that any of the keys reaches, as in the target of an action.
 | `name_width` | `100`, with `icon` `24` | name column in px; cards with the same width line up |
 | `reading_position` | `end` | `start`: the current reading next to the name (name · reading · min · bar · max) |
 | `show_min_max` | `true` | `false`: no min and max numbers, longer bars |
+| `show_mean` | `false` | `true`: the average over `hours` above the bar, `Ø 20.3`; below the humidity bar while the chart shows % |
 | `sort` | as listed | `lowest` or `highest`: rows by their current reading, renewed every 5 minutes; rows without a reading, or in another unit, come last |
 | `hours` | `24`, battery cards `720` (30 days) | window for min/max and the chart, up to a year; past 10 days the chart draws daily, past 90 days weekly means |
 | `decimals` | the sensor's display precision, else `1`; humidity, battery, CO2 and PM2.5 cards `0` | |
+| `dot_ring_color` | black, or the theme's `trc-dot-ring-color` | the ring around the dot of the current reading, written like `color`; `transparent`: no ring |
 | `frame` | `true` | `false` drops the card's background, border and padding |
 
 ### Scale
@@ -921,7 +966,7 @@ Colours follow your theme (`primary-color`, `divider-color`, `secondary-backgrou
 | `trc-dry-color` | `#d08a2e` | humidity reading below the comfort band |
 | `trc-wet-color` | `#3987e5` | humidity reading above it |
 | `trc-dot-color` | `#fff` | the dot for the current reading |
-| `trc-dot-ring-color` | `rgba(0, 0, 0, 0.45)` | the ring around that dot |
+| `trc-dot-ring-color` | `#000` | the ring around that dot; `dot_ring_color` sets it for one card |
 
 Whole themes are in [STYLES.md](STYLES.md#themes). Bar colours come from `stops`. The [comfort band card](#humidity) again, with all four changed:
 

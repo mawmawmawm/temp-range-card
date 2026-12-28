@@ -125,9 +125,15 @@ card_mod:
     .now { font-size: 13px; }
     /* no bars but one grid through all rows */
     .bar { height: 19px; border-radius: 0; background: none; }
+    .tick { background: var(--divider-color); }
     .seg { top: 7px; bottom: 7px; border-radius: 3px; }
     .dot { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; }
     .axis { margin-top: 0; }
+    /* only with show_mean: true */
+    .rows:has(.mean) .bar { height: 25px; }
+    .rows:has(.mean) .seg { top: 10px; bottom: 10px; }
+    .mean { bottom: calc(100% - 10px); }
+    .mean span { bottom: 0; }
 ```
 
 </details>
@@ -218,6 +224,8 @@ card_mod:
       box-shadow: 0 0 3px rgba(0, 0, 0, .5);
     }
     .axis { grid-column: 5 !important; margin-top: 0; }
+    /* only with show_mean: true */
+    .bar:has(.mean) { height: 30px; margin-top: 11px; overflow: visible; }
 ```
 
 </details>
@@ -278,6 +286,10 @@ card_mod:
       box-shadow: 0 0 0 3px var(--paper);
     }
     .axis { grid-column: 2 !important; margin-top: -8px; height: 18px; font-size: 14px; }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 7px); }
+    .mean { font-size: 12px; }
+    .rows:has(.mean) :is(.name, .now) { margin-bottom: 11px; }
 ```
 
 </details>
@@ -437,6 +449,7 @@ Hot water floats on cold, so a tank has layers, and one sensor says little about
 <!-- picture: style-tank.png theme=light -->
 ```yaml
 type: custom:temp-range-card
+show_mean: true
 title: Hot water
 icon: mdi:water-boiler
 humidity: false
@@ -818,12 +831,15 @@ entities:
 | `.name`, `.mn`, `.mx`, `.now` | name, minimum, maximum, reading |
 | `.bar`, `.hbar` | temperature bar, humidity bar |
 | `.seg`, `.dot`, `.tick` | in a bar: the range, the reading's dot, the scale lines |
+| `.mean`, `.mean span` | with `show_mean: true`: the average, a triangle (`.mean::before`) and its number |
 | `.hnow` | humidity reading |
 | `.axis` | scale under the bars |
 | `.total` | total above the chart |
 
 - The colours in `.seg` and `.name` are set on the element, so replacing them needs `!important`.
 - With `scale_reverse: true`, `.mx` comes before `.mn`. Looks that give them a fixed `grid-column` or turn the bar upright are made for the normal direction.
+- The scale lines at the two ends of a bar have no colour of their own. A `background` on `.tick` shows them too.
+- All looks below also have a place for the average. Those rules come last and do nothing without `show_mean: true`.
 - `.row` has no box of its own (the cells sit directly in the grid), so a background or border on it does nothing. Style the cells.
 - The curves are drawn on a canvas, so CSS cannot pick a single one; use `color` per row and the `chart` options. A `filter` on `.chart` works on all of it.
 - Style missing, or only there after some reloads? card-mod was loaded after the card. Load it with `frontend: extra_module_url:` in `configuration.yaml`, as its README describes.
@@ -914,6 +930,14 @@ card_mod:
       margin: -8px 0 0 -3px;
       border-radius: 0;
       box-shadow: none;
+    }
+    /* only with show_mean: true */
+    .bar:has(.mean) { -webkit-mask: none; mask: none; }
+    .bar:has(.mean)::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(90deg, transparent 0 4px, var(--ha-card-background, var(--card-background-color)) 4px 6px);
     }
 ```
 
@@ -1083,6 +1107,11 @@ card_mod:
       box-shadow: 0 0 0 2px var(--card-background-color);
     }
     .hbar .dot { height: 8px; margin-top: -4px; }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 5px); }
+    .hbar .mean { top: calc(100% + 3px); }
+    .rows:has(.mean) .axis { margin-top: 0; }
+    .rows:has(.mean) .axis + .axis { margin-top: -10px; }
 ```
 
 </details>
@@ -1241,6 +1270,9 @@ card_mod:
     @media (prefers-reduced-motion: reduce) {
       ha-card::before, ha-card::after, .bar .dot { animation: none; }
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 8px); }
+    .rows:has(.mean) { row-gap: 24px; }
 ```
 
 </details>
@@ -1257,6 +1289,7 @@ Round instruments with a needle. The coloured arc is the range of the day.
 <!-- picture: show-dials.png -->
 ```yaml
 type: custom:temp-range-card
+show_mean: true
 title: Indoor
 show_chart: false
 humidity: false
@@ -1348,6 +1381,20 @@ card_mod:
       }
     }
     @keyframes turn { from { rotate: 180deg; } to { rotate: 0deg; } }
+    /* only with show_mean: true */
+    .mean { z-index: 2; bottom: 0; width: 1px; view-timeline: --mean inline; }
+    .mean::before {
+      position: fixed;
+      inset: 0;
+      width: auto;
+      height: auto;
+      background: #fff;
+      clip-path: polygon(3px 48px, 12px 53px, 3px 58px);
+      animation: turn linear both;
+      animation-timeline: --mean;
+      animation-range: entry-crossing 0% exit-crossing 0%;
+    }
+    .mean span { position: fixed; inset: auto 0 9px !important; text-align: center; }
 ```
 
 </details>
@@ -1458,6 +1505,9 @@ card_mod:
       border-radius: 2px;
       box-shadow: 0 0 8px 1px rgba(255, 120, 200, .8);
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% - 2px); }
+    .mean span { position: fixed; inset: 18px auto auto calc(100% - 17px) !important; width: 40px; rotate: 90deg; }
 ```
 
 </details>
@@ -1562,6 +1612,10 @@ card_mod:
       background: linear-gradient(100deg, #efe6c8, #e2d6ae);
       box-shadow: 0 1px 2px rgba(0, 0, 0, .5);
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 13px); }
+    .mean span { position: fixed; inset: -3px auto auto calc(100% - 12px) !important; width: 40px; rotate: 90deg; }
+    .bar:has(.mean) { margin-top: 97px; }
 ```
 
 </details>
@@ -1661,6 +1715,9 @@ card_mod:
     @media (prefers-reduced-motion: reduce) {
       ha-card::after { animation: none; }
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 7px); }
+    .rows:has(.mean) { row-gap: 20px; }
 ```
 
 </details>
@@ -1752,6 +1809,8 @@ card_mod:
       background: linear-gradient(160deg, #f2d592, #b98b35 45%, #e6c273 60%, #9a7026);
       box-shadow: 0 1px 2px rgba(0, 0, 0, .6);
     }
+    /* only with show_mean: true */
+    .bar:has(.mean) { margin-top: 6px; overflow: visible; clip-path: inset(-14px -10px -4px 0); }
 ```
 
 </details>
@@ -1856,6 +1915,10 @@ card_mod:
       border-radius: 2px 2px 0 0;
       background: linear-gradient(90deg, #ffdc4a 60%, #e0b000);
     }
+    /* only with show_mean: true */
+    .mean { top: calc(100% + 3px); bottom: auto; }
+    .mean::before { top: 0; bottom: auto; transform: scaleY(-1); }
+    .mean span { top: 2px; bottom: auto; }
 ```
 
 </details>
@@ -1965,6 +2028,10 @@ card_mod:
     @media (prefers-reduced-motion: reduce) {
       .dot::after { animation: none; }
     }
+    /* only with show_mean: true */
+    .mean { bottom: 100%; }
+    /* upright again, Ø above the number */
+    .mean span { inset: auto auto 13px -11px !important; width: 22px; white-space: normal; text-align: right; rotate: 90deg; }
 ```
 
 </details>
@@ -2066,6 +2133,10 @@ card_mod:
       box-shadow: 0 0 0 3px #7c8085, 0 0 0 4px #f4f4f4, 0 5px 9px 3px rgba(0, 0, 0, .45);
     }
     ha-card::after { left: auto; right: 42px; rotate: 65deg; }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 3px); }
+    .rows:has(.mean) .dot { height: 22px; margin-top: -11px; }
+    .rows:has(.mean) { row-gap: 20px; }
 ```
 
 </details>
@@ -2160,6 +2231,11 @@ card_mod:
         linear-gradient(#14213d, #14213d) 28px 4px / 8px 5px no-repeat,
         linear-gradient(#fff 11px, #dc241f 11px 14px, #fff 14px);
     }
+    /* only with show_mean: true */
+    .mean { top: calc(100% + 10px); bottom: auto; }
+    .mean::before { top: 0; bottom: auto; transform: scaleY(-1); }
+    .mean span { top: 2px; bottom: auto; }
+    .rows:has(.mean) .axis { margin-top: 0; }
 ```
 
 </details>
@@ -2243,6 +2319,9 @@ card_mod:
       background: #fff;
       box-shadow: 0 0 0 2px #141516;
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 5px); }
+    .rows:has(.mean) { row-gap: 16px; }
 ```
 
 </details>
@@ -2325,6 +2404,9 @@ card_mod:
     @media (prefers-reduced-motion: reduce) {
       .dot::before, .dot::after { animation: none; }
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 3px); }
+    .rows:has(.mean) :is(.name, .now) { margin-bottom: 6px; }
 ```
 
 </details>
@@ -2419,6 +2501,9 @@ card_mod:
       background: radial-gradient(circle at 65% 35%, #fff 18%, #ffe93b 22%);
       box-shadow: 0 0 0 3px #111;
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 8px); }
+    .rows:has(.mean) { row-gap: 14px; }
 ```
 
 </details>
@@ -2508,6 +2593,9 @@ card_mod:
       background: #fff;
       box-shadow: 0 0 0 2px #000;
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 6px); }
+    .rows:has(.mean) { row-gap: 16px; }
 ```
 
 </details>
@@ -2597,6 +2685,11 @@ card_mod:
       height: 6px;
       background: linear-gradient(#a3160d, #ff6a5c 35%, #d8281c 60%, #9c130b);
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 14px); }
+    /* upright again, Ø above the number */
+    .mean span { inset: auto auto 13px -11px !important; width: 22px; white-space: normal; text-align: right; rotate: 90deg; }
+    .bar:has(.mean) { clip-path: inset(-50px -20px -20px -21px); }
 ```
 
 </details>
@@ -2681,6 +2774,9 @@ card_mod:
         repeating-radial-gradient(ellipse at 20% -40%, #b97f45 0 2px, #a56c36 4px);
       box-shadow: 0 3px 5px rgba(0, 0, 0, .6), inset 0 1px 1px rgba(255, 230, 190, .7);
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 3px); }
+    .rows:has(.mean) { row-gap: 20px; }
 ```
 
 </details>
@@ -2787,6 +2883,9 @@ card_mod:
         linear-gradient(#ffd98a, #ffd98a) 50% / 100% 1px no-repeat,
         radial-gradient(circle, #12458c 5px, #ffd98a 5.5px 7px, transparent 7.5px);
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 10px); }
+    .rows:has(.mean) { row-gap: 26px; }
 ```
 
 </details>
@@ -2879,6 +2978,9 @@ card_mod:
         linear-gradient(#e10b17, #ff4a3d, #e10b17) 18px 6px / 14px 4px;
       background-repeat: no-repeat;
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 1px); }
+    .rows:has(.mean) :is(.name, .now) { margin-bottom: 6px; }
 ```
 
 </details>
@@ -2958,6 +3060,9 @@ card_mod:
       clip-path: polygon(50% 0, 58% 26%, 76% 14%, 71% 37%, 100% 35%, 79% 53%, 88% 68%, 56% 66%, 52% 100%, 48% 100%, 45% 66%, 12% 68%, 21% 53%, 0 35%, 29% 37%, 24% 14%, 42% 26%);
       filter: drop-shadow(1px 2px 1px rgba(50, 38, 20, .5));
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 2px); }
+    .rows:has(.mean) :is(.name, .now) { margin-bottom: 8px; }
 ```
 
 </details>
@@ -3044,6 +3149,9 @@ card_mod:
         repeating-linear-gradient(90deg, #222 0 2px, transparent 2px 5px, #222 5px 6px, transparent 6px 11px, #222 11px 15px, transparent 15px 17px, #222 17px 18px, transparent 18px 23px),
         repeating-linear-gradient(90deg, transparent 0 19px, #222 19px 22px, transparent 22px 41px);
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 6px); }
+    .rows:has(.mean) :is(.name, .now) { margin-bottom: 9px; }
 ```
 
 </details>
@@ -3144,6 +3252,9 @@ card_mod:
       background-repeat: no-repeat;
       filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 7px); }
+    .rows:has(.mean) :is(.name, .now) { margin-bottom: 13px; }
 ```
 
 </details>
@@ -3224,6 +3335,8 @@ card_mod:
       border-left-color: transparent;
       rotate: 25deg;
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 2px); }
 ```
 
 </details>
@@ -3350,6 +3463,9 @@ card_mod:
         radial-gradient(circle at 92px 32px, #c2487f, #8f2a56 17px, #6d1c3f 18px 19px, transparent 20px),
         repeating-linear-gradient(118deg, rgba(0, 0, 0, .42) 0 4px, transparent 4px 11px) 84px 66px / 52px 32px no-repeat;
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 3px); }
+    .rows:has(.mean) :is(.name, .now) { margin-bottom: 12px; }
 ```
 
 </details>
@@ -3437,6 +3553,8 @@ card_mod:
     @media (prefers-reduced-motion: reduce) {
       .header ha-icon { animation: none; }
     }
+    /* only with show_mean: true */
+    .rows:has(.mean) { row-gap: 8px; }
 ```
 
 </details>
@@ -3510,6 +3628,9 @@ card_mod:
       border: 2px solid #1a1a1a;
       box-sizing: border-box;
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 1px); }
+    .rows:has(.mean) :is(.name, .now) { margin-bottom: 12px; }
 ```
 
 </details>
@@ -3620,6 +3741,9 @@ card_mod:
       background: linear-gradient(#21a121 3px, #f3f3ef 3px 15px, #21a121 15px);
       box-shadow: 1px 1px 1px rgba(0, 0, 0, .3);
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 4px); }
+    .rows:has(.mean) { row-gap: 16px; }
 ```
 
 </details>
@@ -3717,6 +3841,9 @@ card_mod:
       background: #d4d0c8;
       box-shadow: inset -1px -1px #404040, inset 1px 1px #fff, inset -2px -2px #808080;
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 3px); }
+    .rows:has(.mean) { row-gap: 16px; }
 ```
 
 </details>
@@ -3823,6 +3950,8 @@ card_mod:
         radial-gradient(circle at 50% 95%, #a5ecff, #2f9df0 55%, #1467cf);
       box-shadow: 0 0 0 1px #0d4a9c, 0 0 0 2px rgba(255, 255, 255, .7), 0 2px 4px rgba(0, 0, 0, .5);
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 2px); }
 ```
 
 </details>
@@ -3908,6 +4037,9 @@ card_mod:
       box-shadow: 0 1px 4px rgba(0, 0, 0, .6);
     }
 
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 3px); }
+    .rows:has(.mean) { row-gap: 16px; }
     /* snow: leave out from here if you want it without */
     .header::before {
       content: '';
@@ -4034,6 +4166,10 @@ card_mod:
     @media (prefers-reduced-motion: reduce) {
       .dot { animation: none; }
     }
+    /* only with show_mean: true */
+    .mean { bottom: calc(100% + 9px); }
+    .rows:has(.mean) .dot { scale: .7; }
+    .rows:has(.mean) :is(.name, .now) { margin-bottom: 19px; }
 ```
 
 </details>

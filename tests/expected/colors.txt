@@ -12,3 +12,12 @@ rgb(1, 2, 3)           | swatch rgb(1, 2, 3)                         | bar rgb(1
 var(--my-color)        | swatch var(--my-color)                      | bar var(--my-color)                      | chart var(--my-color)
 no-such-color          | swatch var(--secondary-text-color)          | bar var(--secondary-text-color)          | chart no-such-color
 red;background:url(x)  | swatch var(--secondary-text-color)          | bar var(--secondary-text-color)          | chart red;background:url(x)
+ring undefined              | --trc-name-width:100px
+ring                        | --trc-name-width:100px
+ring #2a78d6                | --trc-name-width:100px;--trc-dot-ring-color:#2a78d6
+ring teal                   | --trc-name-width:100px;--trc-dot-ring-color:var(--teal-color)
+ring transparent            | --trc-name-width:100px;--trc-dot-ring-color:transparent
+ring rgb(1, 2, 3)           | --trc-name-width:100px;--trc-dot-ring-color:rgb(1, 2, 3)
+ring no-such-color          | --trc-name-width:100px;--trc-dot-ring-color:var(--secondary-text-color)
+ring 5                      | --trc-name-width:100px;--trc-dot-ring-color:var(--secondary-text-color)
+ring red;background:url(x)  | --trc-name-width:100px;--trc-dot-ring-color:var(--secondary-text-color)

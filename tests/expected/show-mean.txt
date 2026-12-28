@@ -1,0 +1,28 @@
+off: kitchen min,max, bath min,max | kitchen: none | bath: none
+false: as before true kitchen min,max, bath min,max
+null: as before true kitchen min,max, bath min,max
+bogus: as before true kitchen min,max, bath min,max
+1: as before true kitchen min,max, bath min,max
+on: kitchen min,max,mean, bath min,max,mean | kitchen: bar Ø 20.0 at 50 %, number right | bath: bar Ø 21.0 at 55.2 %, number right | kitchen: 21.0°, min 11.0, max 29.0, average 20.0
+averages 22 and 21: kitchen: bar Ø 22.0 at 60 %, number right | bath: bar Ø 21.0 at 55 %, number right
+averages 22.1 and 21: kitchen: bar Ø 22.1 at 60.5 %, number left | bath: bar Ø 21.0 at 55 %, number left
+averages 22.1 and 18: kitchen: bar Ø 22.1 at 60.5 %, number left | bath: bar Ø 18.0 at 40 %, number left
+averages 22.1 and 17.9: kitchen: bar Ø 22.1 at 60.5 %, number left | bath: bar Ø 17.9 at 39.5 %, number right
+averages 14 and 13: kitchen: bar Ø 14.0 at 20 %, number right | bath: bar Ø 13.0 at 15 %, number right
+averages 28 and 29: kitchen: bar Ø 28.0 at 90 %, number left | bath: bar Ø 29.0 at 95 %, number left
+turned around: kitchen: bar Ø 12.0 at 90 %, number left | bath: bar Ø 19.0 at 55 %, number left
+without min and max: kitchen: bar Ø 12.0 at 10 %, number right | bath: bar Ø 19.0 at 45 %, number right
+no average: kitchen: none | bath: none
+own min and max, off: asked for 0
+own min and max, on: kitchen min,max,mean | kitchen: bar Ø 21.0 at 55 %, number right | 20.0 22.0
+another unit: kitchen: bar Ø 20.0 at 50 %, number right | porch: none
+humidity, no chart: kitchen: bar Ø 20.0 at 50 %, number right | cellar: bar Ø 12.0 at 10 %, number right
+humidity, °C: kitchen: bar Ø 20.0 at 50 %, number right | cellar: bar Ø 12.0 at 10 %, number right | Humidity 55 %, average 52
+humidity, %: kitchen: hbar Ø 52 at 55 %, number right | cellar: none | asked again: 0 | kitchen: 21.0°, min 11.0, max 29.0, average 20.0
+back to °C: kitchen: bar Ø 20.0 at 50 %, number right | cellar: bar Ø 12.0 at 10 %, number right
+turned off again: kitchen: none | cellar: none rows hum
+scale lines: 0.0 (end), 25.0, 50.0, 75.0, 100.0 (end) | not on whole values: 11.5, 30.8, 50.0, 69.2, 88.5
+comfort zone, scale 30-70: band
+comfort zone, scale 40-70: band first
+comfort zone, scale 30-60: band last
+comfort zone, scale 40-60: band first last
