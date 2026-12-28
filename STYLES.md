@@ -1,16 +1,14 @@
-# Styles
+# Temperature Range Card: styles, themes and card-mod
 
-Fifty-four looks: the card in other colours, for other things than rooms, as a window from 2001, as an aquarium. It is always the same card with the same rows. All pictures show demo data and are taken from the code below them. Click one for its code.
+Fifty-four looks for the card in Home Assistant: other colours, themes such as Catppuccin and Nord, a window from 2001, an aquarium. The pictures are taken from the code below them, with demo data. Click one for its code.
 
-**[For any dashboard](#for-any-dashboard):** three to start with. Small, like Home Assistant's tiles, or easy to read from a distance.
+**[For any dashboard](#for-any-dashboard):** small, like Home Assistant's tiles, or easy to read from a distance.
 
 <p>
 <a href="#compact"><img src="images/style-compact.png" width="38.6%" alt="Compact"></a>
 <a href="#tile-look"><img src="images/style-tile.png" width="29.3%" alt="Tile look"></a>
 <a href="#high-contrast"><img src="images/style-contrast.png" width="16.4%" alt="High contrast"></a>
 </p>
-
-There are three places to change the look, from simple to fiddly.
 
 **[The card's options](#options):** bar colours (`stops`), row colours, icons, what is shown at all.
 
@@ -37,7 +35,7 @@ There are three places to change the look, from simple to fiddly.
 <a href="#solarized"><img src="images/style-solarized.png" width="12.5%" alt="Solarized"></a>
 </p>
 
-**[card-mod](#card-mod):** CSS for this one card, for everything that has neither an option nor a theme variable.
+**[card-mod](#card-mod):** your own CSS for this one card.
 
 <p>
 <a href="#gel"><img src="images/style-gel.png" width="26.7%" alt="Gel"></a>

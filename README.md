@@ -1,8 +1,10 @@
-<p align="center"><img src="art/hero.png" alt="Temperature Range Card*, a Home Assistant dashboard card. *And humidity, batteries, CO2, PM2.5 and most other sensors. Shown: a temperature card with its activity strip and a battery card, both with demo data" width="880"></p>
+# Temperature Range Card for Home Assistant
 
-A chart shows how temperatures moved. It is bad at telling you which room ran warm today, and by how much. This card adds a row per room under Home Assistant's own chart: minimum, maximum and the current reading, all rooms on one scale. It can also show when the heating ran or a window stood open, and what every room had at any moment of the day.
+<p align="center"><img src="art/hero.png" alt="Temperature Range Card for Home Assistant: a chart, and per room a bar with minimum, maximum and current temperature; next to it the same card for batteries. Demo data" width="880"></p>
 
-\*The name stopped being accurate in v0.7. Humidity, batteries, CO2, PM2.5 and most other sensors with statistics work too ([other sensors](#other-sensors)).
+A dashboard (Lovelace) card that shows the minimum, maximum and current temperature of every room on one scale, below Home Assistant's own chart. You see which room ran warm in the last 24 hours, by how much, and when the heating was on or a window open. It reads Home Assistant's statistics, so min and max need no helpers.
+
+The name stopped being accurate in v0.7: humidity, battery, CO2, PM2.5 and most [other sensors](#other-sensors) work too.
 
 [![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-custom_repository-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Release](https://img.shields.io/github/v/release/mawmawmawm/temp-range-card)](https://github.com/mawmawmawm/temp-range-card/releases/latest)
@@ -10,26 +12,22 @@ A chart shows how temperatures moved. It is bad at telling you which room ran wa
 
 [![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=mawmawmawm&repository=temp-range-card&category=plugin)
 
-**Chapters**
+**Contents**
 
-- [What is what](#what-is-what)
-- [Any moment of the day](#any-moment-of-the-day)
-- [Installation](#installation)
-- [Quick start](#quick-start)
-- [Examples](#examples): all of them in [EXAMPLES.md](EXAMPLES.md)
-- [Styles](#styles): 54 looks in [STYLES.md](STYLES.md)
+- [Parts of the card](#parts-of-the-card) · [Any moment of the day](#any-moment-of-the-day)
+- [Installation](#installation) · [Quick start](#quick-start)
+- [Examples](#examples), all in [EXAMPLES.md](EXAMPLES.md) · [Styles](#styles), 54 looks in [STYLES.md](STYLES.md)
 - [Options](#options): [Sensors](#sensors) · [Include](#include) · [Card](#card) · [Scale](#scale) · [Chart](#chart) · [Humidity](#humidity) · [Activity strip](#activity-strip) · [Other sensors](#other-sensors) · [Theme](#theme)
-- [Troubleshooting](#troubleshooting): [Setting it up](#setting-it-up) · [Numbers and rows](#numbers-and-rows) · [Chart and strip](#chart-and-strip)
-- [Project](#project): changes, issues, [how it works](HOW-IT-WORKS.md)
+- [Troubleshooting](#troubleshooting) · [Project](#project) · [How it works](HOW-IT-WORKS.md)
 
-## What is what
+## Parts of the card
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/labelled-dark.png">
   <img alt="The card with every part labelled: °C / % chart switch; the chart, where the rows follow the pointer; under the chart the activity strip, a line per room with marks for heating, cooling, open or on and an own state, dots for times under 30 minutes; per room chart colour, name, 24 h min, temperature range, humidity range, 24 h max, current temperature and humidity; in the kitchen's row also the average" src="images/labelled-light.png" width="580">
 </picture>
 
-All pictures show demo data. The average is off by default, and the picture above shows it in the kitchen's row only, to explain it: `show_mean: true` turns it on for all rows ([example](EXAMPLES.md#the-average)).
+All pictures show demo data. The average is off by default, and the picture above shows it in the kitchen's row only, to explain it: `show_mean: true` turns it on for all rows ([example](EXAMPLES.md#average-per-row)).
 
 <details>
 <summary>The code of the card above</summary>
@@ -67,7 +65,7 @@ chart:
 
 ## Any moment of the day
 
-Drag a finger along the chart, or move the mouse, and the rows show that moment instead of now: reading, dot, colours and humidity. The bars keep the range of the whole window. Here it is 15:30, and somebody is baking.
+Move the mouse along the chart, or drag a finger, and the rows show that moment instead of now: reading, dot, colours and humidity. The bars keep the range of the whole window. Here it is 15:30, and somebody is baking.
 
 <img align="right" width="372" alt="A finger on the chart at 15:30, where the kitchen's curve peaks; the kitchen's row shows 23.6 degrees with its dot at the upper end of the bar" src="images/touch.png">
 
@@ -85,29 +83,29 @@ chart:
   max_y_axis: 24
 ```
 
-There is nothing to set.
+There is nothing to set. On a touchscreen:
 
-- Start on the chart and go sideways. After that the finger can leave the chart, or the card, so that it doesn't cover the curves: only its sideways position counts, and the page stays where it is.
-- Lift the finger and the rows are back to now. A tap shows its moment for 5 seconds.
-- Up and down scrolls the page, as everywhere.
+- Start on the chart and go sideways. The finger can then leave the chart, or the card, so that it doesn't cover the curves.
+- Lift it and the rows are back to now. A tap shows its moment for 5 seconds.
+- Up and down scrolls the page.
 
 <br clear="right">
 
-The readings are the ones the chart draws: means of 5 minutes on 24 hours, of a day on 30 days. `–` means that the sensor has no statistics for that moment. It needs Home Assistant 2026.11; older versions show their tooltip.
+The readings are the ones the chart draws: means of 5 minutes on 24 hours, of a day on 30 days. `–` means that the sensor has no statistics for that moment. Needs Home Assistant 2026.11; older versions show the chart's tooltip.
 
 ## Installation
 
-**Marketplace** (Home Assistant 2026.11 or newer): click the button above, or go to *Settings → Marketplace*, select **Add from link** and paste `https://github.com/mawmawmawm/temp-range-card`. The card is not in the catalog, so Home Assistant wants to be connected to GitHub first. Install it, then reload the browser. The Companion app is more attached to its cache: Settings → Debugging → Reset frontend cache.
+**Marketplace** (Home Assistant 2026.11 or newer): click the button above, or go to *Settings → Marketplace*, select **Add from link** and paste `https://github.com/mawmawmawm/temp-range-card`. The card is not in the catalog, so Home Assistant wants to be connected to GitHub first. Install it, then reload the browser. In the Companion app: Settings → Debugging → Reset frontend cache.
 
 **HACS** (before 2026.11, when it became the Marketplace): the same button, or HACS → ⋮ → **Custom repositories** (type **Dashboard**).
 
 **By hand:** copy `temp-range-card.js` to `/config/www/` and add `/local/temp-range-card.js` as a JavaScript module under *Settings → Dashboards → ⋮ → Resources*.
 
-The card needs Home Assistant 2024.8. The [activity strip](#activity-strip) and the rows that [follow your finger](#any-moment-of-the-day) need 2026.11, the first version that lets a card into its charts. On older versions everything else works; the strip is left out and the chart keeps its tooltip.
+The card needs Home Assistant 2024.8. The [activity strip](#activity-strip) and the rows that [follow the chart](#any-moment-of-the-day) need 2026.11, the first version that lets a card into its charts.
 
 ## Quick start
 
-A list of sensors is a complete config. Humidity comes along by itself when the temperature sensor's device also measures it.
+A list of sensors is a complete config. Humidity is added by itself when the temperature sensor's device also measures it.
 
 <img align="right" width="372" alt="Card with three rooms: chart, and per room a temperature and a humidity bar" src="images/quick-start.png">
 
@@ -124,11 +122,11 @@ entities:
 
 The sensors need `state_class: measurement`; without it Home Assistant keeps no statistics and the row shows `–` for min and max. Most temperature sensors have it.
 
-You don't have to write YAML. The card picker creates a card with one temperature sensor per room, and the visual editor covers every [option](#options) that isn't marked *YAML only*. It wants sensors as `- entity: sensor.x`; the short form `- sensor.x` works in YAML only.
+It also works without YAML: the card picker creates a card with one temperature sensor per room, and the visual editor has every [option](#options) that isn't marked *YAML only*.
 
 ## Examples
 
-[EXAMPLES.md](EXAMPLES.md) has a picture and the code for every option. Click one of these, or pick a topic:
+[EXAMPLES.md](EXAMPLES.md) has a picture and the YAML for every option:
 
 <p align="center">
 <a href="EXAMPLES.md#heating-and-open-windows"><img src="images/activity.png" width="24.2%" alt="Heating and open windows"></a>
@@ -137,18 +135,14 @@ You don't have to write YAML. The card picker creates a card with one temperatur
 <a href="EXAMPLES.md#humidity"><img src="images/humidity-card.png" width="26.5%" alt="Humidity"></a>
 </p>
 
-- **[Over time](EXAMPLES.md#over-time):** [Heating and open windows](EXAMPLES.md#heating-and-open-windows) · [Thermostats that say too little, or too much](EXAMPLES.md#thermostats-that-say-too-little-or-too-much) · [Any moment of the day](EXAMPLES.md#any-moment-of-the-day) · [Since midnight instead of the last 24 hours](EXAMPLES.md#since-midnight-instead-of-the-last-24-hours) · [Chart height and axis](EXAMPLES.md#chart-height-and-axis)
-- **[Rows](EXAMPLES.md#rows):** [Names, icons and colours](EXAMPLES.md#names-icons-and-colours) · [The current reading on the left](EXAMPLES.md#the-current-reading-on-the-left) · [Without the numbers](EXAMPLES.md#without-the-numbers) · [The average](EXAMPLES.md#the-average) · [High values on the left](EXAMPLES.md#high-values-on-the-left) · [Rows by themselves](EXAMPLES.md#rows-by-themselves)
-- **[Layout](EXAMPLES.md#layout):** [On a phone, inside a section](EXAMPLES.md#on-a-phone-inside-a-section) · [On a tablet](EXAMPLES.md#on-a-tablet) · [Less card](EXAMPLES.md#less-card)
-- **[Sensors](EXAMPLES.md#sensors):** [Humidity](EXAMPLES.md#humidity) · [Batteries](EXAMPLES.md#batteries) · [Particles, watts and the rest](EXAMPLES.md#particles-watts-and-the-rest)
-- **[Scale and colours](EXAMPLES.md#scale-and-colours):** [Fixed scale](EXAMPLES.md#fixed-scale) · [Fahrenheit and your own colours](EXAMPLES.md#fahrenheit-and-your-own-colours) · [Another ring around the dot](EXAMPLES.md#another-ring-around-the-dot)
+By topic: [chart and activity](EXAMPLES.md#chart-and-activity) · [rows](EXAMPLES.md#rows) · [layout](EXAMPLES.md#layout) · [sensors](EXAMPLES.md#sensors) · [scale and colours](EXAMPLES.md#scale-and-colours)
 
 ## Styles
 
 > [!CAUTION]
 > 🚨 **Style police. This README has been pulled over.** 👮
 >
-> So far everything here is tasteful: thin lines, calm colours, fits any dashboard. That is what we would like to talk to you about. The following items were seized in this repository: 🐠 one aquarium, 📻 one radio from 1974, 🕯️ four candles left unattended, and 🟡 a yellow individual eating dots in a residential area.
+> Everything so far was tasteful. The following items were seized in this repository: 🐠 one aquarium, 📻 one radio from 1974, 🕯️ four candles left unattended, and 🟡 a yellow individual eating dots in a residential area.
 
 <p align="center">
 <a href="STYLES.md#aquarium"><img src="images/show-aquarium.png" width="10.0%" alt="Aquarium"></a>
@@ -166,13 +160,11 @@ You don't have to write YAML. The card picker creates a card with one temperatur
 <a href="STYLES.md#receipt"><img src="images/show-receipt.png" width="12.4%" alt="Receipt"></a>
 </p>
 
-All of them are the same card, dressed up with [card-mod](https://github.com/thomasloven/lovelace-card-mod). Click one for its code. [STYLES.md](STYLES.md) has all 54, Windows XP included, and calmer ones for people with neighbours. Some of those need only options or a theme.
-
-🚓 You are free to go. The tasteful part continues below.
+The same card, restyled with [card-mod](https://github.com/thomasloven/lovelace-card-mod). [STYLES.md](STYLES.md) has the code of all 54, Windows XP included, and calmer ones for people with neighbours. Some need only options or a theme.
 
 ## Options
 
-Only `entities` or `include` is required. The visual editor has similar groups. Options are never renamed or removed; `tests/compat.js` runs configs from every earlier version to keep me honest.
+Only `entities` or `include` is required. Options are never renamed or removed; `tests/compat.js` runs configs from every earlier version to keep me honest.
 
 ### Sensors
 
@@ -194,14 +186,17 @@ Only `entities` or `include` is required. The visual editor has similar groups. 
 
 ### Include
 
-Every sensor that any of the keys reaches, as in the target of an action.
+Adds every sensor that one of the keys reaches, like the target of an action.
 
 | key | |
 |---|---|
 | `floor_id`, `area_id`, `label_id`, `device_id`, `entity_id` | one id or a list each |
 | `exclude` | same keys; leaves sensors out again, e.g. a radiator valve's own sensor |
 
-`entities` come first, then what `include` finds, by area (`sort` orders them all by reading). It takes sensors of the card's type with `state_class: measurement`; like actions, it leaves hidden and diagnostic sensors out when they are reached through an area, floor, label or device. Rows are named after their area (the sensor's name when an area has more than one), take the area's icon and continue the colour palette. Listing a sensor under `entities` as well gives it its own name, colour, icon or activity. The visual editor's picker fills in the ids; in YAML they are the ids from *Settings → Areas, labels & zones*.
+- It takes sensors of the card's type with `state_class: measurement`. Hidden and diagnostic ones are left out unless named by `entity_id`.
+- `entities` come first, then what `include` finds, by area. `sort` orders them all by reading.
+- Rows get the name and icon of their area; with more than one sensor in an area, the sensor's name. To change a row, list its sensor under `entities` as well.
+- The ids are in *Settings → Areas, labels & zones*; the visual editor has a picker.
 
 ### Card
 
@@ -243,7 +238,7 @@ Default `stops` (°C): `[[14, '#1c5cab'], [17, '#3987e5'], [19, '#898781'], [21,
 
 Rows show humidity when their sensor's device has a humidity sensor, or when `humidity_entity` is set.
 
-A card of humidity sensors (first sensor with `device_class: humidity`, or `sensor_type: humidity`) is a humidity card: the comfort band behind each bar, `%`, the % chart, no second bar and no switch. `humidity_scale_min/max` (else `scale_min/max`), `humidity_comfort`, `humidity_chart` and `stops` apply to it.
+If the card's first sensor measures humidity (`device_class: humidity`, or `sensor_type: humidity` on the card), it is a humidity card: humidity on the main bars, with the comfort band behind them, and no switch. `humidity_scale_min/max` (else `scale_min/max`), `humidity_comfort`, `humidity_chart` and `stops` apply to it.
 
 | option | default | |
 |---|---|---|
@@ -255,7 +250,7 @@ A card of humidity sensors (first sensor with `device_class: humidity`, or `sens
 
 ### Activity strip
 
-A row with an `activity_entity` gets a line between the chart and the hours. The mark's border is the row's colour, its filling says what happened: red for heating, blue for cooling, otherwise the theme's text colour or the row's `activity_color`. A line without marks means that nothing happened in the card's window.
+Shows under the chart when the heating or cooling ran, a window was open or a device was on. A row with an `activity_entity` gets a line there. A mark's border is the row's colour, its filling says what happened: red for heating, blue for cooling, otherwise the theme's text colour or the row's `activity_color`. No marks: nothing happened in the card's window.
 
 | mark | meaning |
 |---|---|
@@ -265,9 +260,9 @@ A row with an `activity_entity` gets a line between the chart and the hours. The
 
 The limit between dot and pill grows with `hours`: 30 minutes on 24 h, 1.5 hours on 3 days, 3.5 hours on a week. `activity_dot` sets it to a fixed number of minutes; `0` draws pills only.
 
-`activity_ignore` on a row leaves short times out: on the line, behind the curve and in the total with its count. One that is still running appears once it is long enough. Pauses are not bridged, so a valve that opens for a minute every other minute disappears completely with `activity_ignore: 2`, although it heats. Without the option every time shows, a window that was open for five seconds included.
+`activity_ignore` on a row leaves short times out, also of the total. Pauses are not bridged: a valve that opens for a minute every other minute disappears completely with `activity_ignore: 2`, although it heats.
 
-A chart with a set `chart.height` grows by its lines (11 px each, plus 6 px), so the curves keep their room. Without `chart.height` the chart keeps its own height and the lines take their room from the curves; set one if you have many.
+With `chart.height` set, the chart grows by its lines (11 px each, plus 6 px). Without it the lines take their room from the curves; set one if you have many.
 
 | entity | counts as active |
 |---|---|
@@ -276,17 +271,17 @@ A chart with a set `chart.height` grows by its lines (11 px each, plus 6 px), so
 | `binary_sensor`, `switch`, `input_boolean`, `light`, `fan` | on (a window or door sensor: open) |
 | anything else | the row's `activity_state` |
 
-A row takes one `activity_entity`. For a room with several windows, put them in a group helper (Settings → Devices & services → Helpers → Group → Binary sensor group): it is on as long as one of them is open.
+A row takes one `activity_entity`. For several windows, use a group helper (Settings → Devices & services → Helpers → Group → Binary sensor group): it is on as long as one of them is open.
 
 `activity_state` takes one state or several (`washing, rinsing` or a YAML list), written as Home Assistant stores them (Settings → Tools → States, in older versions Developer tools → States), e.g. `cleaning` for a vacuum. It replaces the table above for that row: `drying` on a `climate` entity shows only the drying times.
 
-Tap a line or the row's name (or press Enter on the name) to see its times behind the curve and the total above the chart, e.g. `Heating 4.3 h (5×)`; on a narrow chart only the icon and the time. Tap again to go back. The rest of the row still opens the sensor. Until your first tap a line above the chart says that you can; each browser remembers that you did.
+Tap a line or the row's name to see its times behind the curve and the total above the chart, e.g. `Heating 4.3 h (5×)`. Tap again to go back. The rest of the row still opens the sensor.
 
-The word and icon of the total are Home Assistant's own for that entity: a sensor shown as window says `Open`, one without a type says `On`. Change "Show as" or the icon in the entity's settings if you disagree. Several `activity_state` values say `Active`.
+The word and icon of the total are Home Assistant's own for that entity: a sensor shown as window says `Open`, one without a type says `On`. "Show as" in the entity's settings changes it. Several `activity_state` values say `Active`.
 
-The strip needs the chart and Home Assistant 2026.11. Its times come from the recorder, which keeps 10 days by default, so on longer charts strip and total cover the last 10 days. While the entity was unavailable, the line has a gap. Without any history there is no total, and the name opens the sensor.
+The strip needs the chart and Home Assistant 2026.11. Its times come from the recorder, which keeps 10 days by default, so on longer charts strip and total cover only those. A gap in the line: the entity was unavailable.
 
-Thermostats that report too little or too much: [what to do](EXAMPLES.md#thermostats-that-say-too-little-or-too-much).
+Thermostats without `hvac_action`, and Evohome: [what to do](EXAMPLES.md#thermostats-without-hvac_action-and-evohome).
 
 ### Other sensors
 
@@ -301,7 +296,7 @@ Any sensor with `state_class: measurement` works. Its `device_class` decides wha
 
 On the first three the reading takes the bar colour once it leaves the grey. `stops`, `scale_min`/`scale_max`, `hours` and `decimals` override all of it.
 
-Two kinds of sensors make no sense here. The minimum and maximum of a counter (`energy`, `gas`, `water`, `volume`, `monetary`) are the start and the end of the window; use a `utility_meter` or `derivative` helper instead. And `wind_direction` is an angle: 350° and 10° are neighbours, which a bar cannot know.
+Two kinds make no sense here. Minimum and maximum of a counter (`energy`, `gas`, `water`, `volume`, `monetary`) are the start and the end of the window; use a `utility_meter` or `derivative` helper instead. And `wind_direction` is an angle: 350° and 10° are neighbours, which a bar cannot know.
 
 ### Theme
 
@@ -334,17 +329,17 @@ my-theme:
 ### Setting it up
 
 - **"Custom element doesn't exist: temp-range-card".** The browser still has the old resource list: reload, or reset the frontend cache in the Companion app.
-- **The visual editor says the config is not supported.** The sensors are listed as bare ids (`- sensor.x`); write them as `- entity: sensor.x`. Or the card has `chart: false` (still fine in YAML); the editor needs `show_chart: false`.
+- **The visual editor says the config is not supported.** It needs `- entity: sensor.x` instead of `- sensor.x`, and `show_chart: false` instead of `chart: false`. In YAML all of them work.
 - **Config error about `stops`.** Each entry needs a number and a hex colour: `[[14, '#1c5cab'], [26, '#c62f2f']]`. Colour names like `red` don't work there.
 - **`include` brings a sensor you don't want** (a thermostat's or valve's own sensor): add it under `include: exclude:`, or hide the entity in Home Assistant.
 - **`include` misses a sensor.** It needs the card's sensor type and `state_class: measurement`, and is left out when hidden or diagnostic. Or list it under `entities`.
 
 ### Numbers and rows
 
-- **Min and max show `–`.** The sensor has no statistics. If its `state_class` is missing, the card says so under the rows: give it `state_class: measurement`, or set `min_entity`/`max_entity`. New sensors need a few minutes for their first 5-minute statistics. When the recorder takes longer than 10 seconds to answer, the row starts with `–` and fills in as soon as the answer is there.
-- **The temperature is only an attribute of a thermostat** (`current_temperature` of a `climate` entity). Home Assistant keeps no statistics for attributes. Make a template sensor of it, with device class temperature and `state_class: measurement`; min and max start from then on.
+- **Min and max show `–`.** The sensor has no statistics. If its `state_class` is missing, the card says so under the rows: give it `state_class: measurement`, or set `min_entity`/`max_entity`. New sensors need a few minutes for their first statistics. If the recorder is slow, the numbers follow as soon as it answers.
+- **The temperature is only an attribute of a thermostat** (`current_temperature` of a `climate` entity). Home Assistant keeps no statistics for attributes. Make a template sensor of it, with device class temperature and `state_class: measurement`.
 - **Values differ by 0.1 from a Statistics helper.** The card reads 5-minute statistics and rounds to `decimals`; helpers round when they store.
-- **"not a temperature sensor" under the rows.** The card mixes sensor types (e.g. temperature and humidity); use one card per type. The same goes for "not in °C" and units: such a row has no bar, because it is not on the card's scale.
+- **"not a temperature sensor" or "not in °C" under the rows.** One type and one unit per card; make a second card for the others.
 - **No humidity bar.** The humidity sensor is not on the temperature sensor's device: set `humidity_entity`. It also needs `state_class: measurement`.
 - **A humidity bar where none belongs** (floor-heating thermostats like to report humidity): `humidity: false` on that row.
 - **A humidity sensor shows `°`.** It has no device class: set `sensor_type: humidity`.
@@ -360,12 +355,11 @@ my-theme:
 
 ## Project
 
+- Changes: [CHANGELOG.md](CHANGELOG.md). Bugs and ideas: [open an issue](https://github.com/mawmawmawm/temp-range-card/issues/new/choose). Pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).
 - Design decisions, and what the card asks Home Assistant for: [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
-- What changed in each version: [CHANGELOG.md](CHANGELOG.md). Bugs and ideas: [open an issue](https://github.com/mawmawmawm/temp-range-card/issues/new/choose). Pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).
-- The card is one file of about 1,400 lines, German texts included. No build step, no dependencies, not minified: what gets installed is what you can read here.
-- It talks to Home Assistant through the frontend's own connection and to nobody else. No outside requests, no `eval`, no service calls. Details in [SECURITY.md](SECURITY.md).
+- One file of about 1,400 lines, English and German. No build step, no dependencies, not minified: what gets installed is what you can read here.
+- It talks to Home Assistant through the frontend's own connection and to nobody else. No outside requests, no `eval`, no service calls: [SECURITY.md](SECURITY.md).
 - Written with AI assistance (Claude); the commits say so. I decide what goes in, every change runs the tests, and releases run in a real Home Assistant before they go final.
-- `tests/run.sh` runs the card in jsdom ([tests/README.md](tests/README.md)), `tests/ha/` in an empty Home Assistant with its real chart and editor ([tests/ha/README.md](tests/ha/README.md)). `demo/index.html` renders it with demo data and a stand-in chart; `demo/readme.js` takes the pictures from the YAML next to them.
 
 ## License
 

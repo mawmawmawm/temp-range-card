@@ -12,7 +12,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - A sideways drag on the chart moved the page by the small up and down of the finger. The page now stays still until the finger lifts.
 
 ### Docs
-- The README is a third of its length and starts with its chapters. The examples are now in [EXAMPLES.md](EXAMPLES.md), the design decisions and the requests to Home Assistant in [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
+- A shorter README that starts with its contents. The examples are in [EXAMPLES.md](EXAMPLES.md), the design decisions and the requests to Home Assistant in [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
 - `SECURITY.md`: the card now also asks for `recorder/statistics_during_period`, once you point at the chart.
 - [STYLES.md](STYLES.md#card-mod): `.moment`, the time above the chart, can be styled with card-mod.
 

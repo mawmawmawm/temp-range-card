@@ -1,4 +1,4 @@
-# How it works
+# How the Temperature Range Card works
 
 Why the card is built the way it is, and what it asks Home Assistant for. You don't need any of this to use it.
 
@@ -7,17 +7,17 @@ Why the card is built the way it is, and what it asks Home Assistant for. You do
 
 ## Design decisions
 
-**Statistics instead of helpers.** The first version was a button-card template with two Statistics helpers per room. It worked, but it was no fun to set up. The card asks Home Assistant's recorder for minimum and maximum instead (`recorder/statistic_during_period`), which had the numbers all along.
+**Statistics instead of helpers.** The first version was a button-card template with two Statistics helpers per room, which was no fun to set up. Now the card asks Home Assistant's recorder for minimum and maximum (`recorder/statistic_during_period`).
 
 **One scale for all rows.** A bar that is scaled to its own room always looks the same. On a shared scale the thermometer that catches the late-afternoon sun turns into a long red bar.
 
-**Grey means fine.** Between 19 and 21 °C the bars are grey, a full battery is grey, so is 800 ppm of CO2. If everything is coloured, colour says nothing.
+**Grey means fine.** Between 19 and 21 °C the bars are grey, so are a full battery and 800 ppm of CO2.
 
-**Home Assistant's chart, not our own.** The chart is the stock `statistics-graph`. We get its zoom, its updates and its theme for free and pay with having to live in someone else's chart. For the activity strip that was the hard part: Home Assistant replaces all series whenever new data arrives, ours included. In v0.8.0-beta.1 we put them back once the chart had finished its 500 ms animation. New readings restart that animation, so the lines flickered, and with enough sensors they stayed away. Home Assistant also discards charts that are out of view, which the first two betas noticed by replacing the whole card with an error message.
+**Home Assistant's chart, not our own.** The chart is the stock `statistics-graph`, with its zoom, updates and theme. The activity strip was the hard part: Home Assistant replaces all series whenever new data arrives, ours included. In v0.8.0-beta.1 we put them back once the chart had finished its 500 ms animation. New readings restart that animation, so the lines flickered, and with enough sensors they stayed away. Home Assistant also discards charts that are out of view, which the first two betas noticed by replacing the whole card with an error message.
 
-**A strip below the curves.** We first built variants that show heating in the curves themselves: a thicker line, a glow, a filled area, a red background. The background survived, for one room at a time and only after a tap. A separate lane with its own scale was the other candidate, and I didn't want a second scale to read. The strip shares the chart's time axis and needs no scale of its own.
+**A strip below the curves.** We first built variants that show heating in the curves themselves: a thicker line, a glow, a filled area, a red background. The background survived, for one room at a time and only after a tap. A separate lane with its own scale was the other candidate, and I didn't want a second scale to read. The strip shares the chart's time axis.
 
-**The rows are the tooltip.** Home Assistant's tooltip puts a box with every sensor over the curves you are looking at, and this card already has a row for each of them. Since v1.0 the box is off and the rows show the moment. Two things did not survive the prototype: dots where the curves meet the line (with seven rooms they covered each other exactly where the curves are close) and a faint dot that stayed at the current reading (lifting the finger shows the same). It has one weakness: on a phone, a high chart with many rows does not fit on the screen, so some rows change out of sight. A lower `chart.height` helps.
+**The rows are the tooltip.** Home Assistant's tooltip puts a box with every sensor over the curves, and this card already has a row for each of them. Since v1.0 the box is off and the rows show the moment. Two things did not survive the prototype: dots where the curves meet the line (with seven rooms they covered each other exactly where the curves are close) and a faint dot that stayed at the current reading (lifting the finger shows the same). One weakness is left: on a phone, a high chart with many rows does not fit on the screen, so some rows change out of sight. A lower `chart.height` helps.
 
 **Dots for short times.** Drawn to scale, eight minutes are 2 to 4 px on a 24-hour chart. Below 30 minutes every mark is therefore the same dot, and the exact time is in the total. We also tried writing the durations on the marks; on 24 hours they don't fit.
 

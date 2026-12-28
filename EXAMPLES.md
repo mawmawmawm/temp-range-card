@@ -1,18 +1,18 @@
-# Examples
+# Temperature Range Card: examples
 
-Every option at work, each with its code. All pictures show demo data and are taken from the YAML next to them by a script, so if a picture and its code disagree, that is a bug. What the options do in detail: [README](README.md#options). Other looks: [STYLES.md](STYLES.md).
+YAML for Home Assistant dashboards, with a picture for every option. A script takes the pictures from the code next to them, with demo data; if the two disagree, that is a bug. What the options do in detail: [README](README.md#options). Other looks: [STYLES.md](STYLES.md).
 
-- **[Over time](#over-time):** [Heating and open windows](#heating-and-open-windows) · [Thermostats that say too little, or too much](#thermostats-that-say-too-little-or-too-much) · [Any moment of the day](#any-moment-of-the-day) · [Since midnight instead of the last 24 hours](#since-midnight-instead-of-the-last-24-hours) · [Chart height and axis](#chart-height-and-axis)
-- **[Rows](#rows):** [Names, icons and colours](#names-icons-and-colours) · [The current reading on the left](#the-current-reading-on-the-left) · [Without the numbers](#without-the-numbers) · [The average](#the-average) · [High values on the left](#high-values-on-the-left) · [Rows by themselves](#rows-by-themselves)
-- **[Layout](#layout):** [On a phone, inside a section](#on-a-phone-inside-a-section) · [On a tablet](#on-a-tablet) · [Less card](#less-card)
-- **[Sensors](#sensors):** [Humidity](#humidity) · [Batteries](#batteries) · [Particles, watts and the rest](#particles-watts-and-the-rest)
-- **[Scale and colours](#scale-and-colours):** [Fixed scale](#fixed-scale) · [Fahrenheit and your own colours](#fahrenheit-and-your-own-colours) · [Another ring around the dot](#another-ring-around-the-dot)
+- **[Chart and activity](#chart-and-activity):** [Heating and open windows](#heating-and-open-windows) · [CO2 and open windows](#co2-and-open-windows) · [Dryer, washing machine and other states](#dryer-washing-machine-and-other-states) · [Ignore short heating times](#ignore-short-heating-times) · [Thermostats without hvac_action, and Evohome](#thermostats-without-hvac_action-and-evohome) · [Any moment of the day](#any-moment-of-the-day) · [Daily min and max since midnight](#daily-min-and-max-since-midnight) · [Chart height and axis](#chart-height-and-axis)
+- **[Rows](#rows):** [Names, icons and colours](#names-icons-and-colours) · [Current reading on the left](#current-reading-on-the-left) · [Hide the min and max numbers](#hide-the-min-and-max-numbers) · [Average per row](#average-per-row) · [High values on the left](#high-values-on-the-left) · [Sensors by area, floor or label](#sensors-by-area-floor-or-label)
+- **[Layout](#layout):** [On a phone, inside a section](#on-a-phone-inside-a-section) · [On a tablet](#on-a-tablet) · [Without chart, humidity, scale or frame](#without-chart-humidity-scale-or-frame)
+- **[Sensors](#sensors):** [Humidity](#humidity) · [Batteries](#batteries) · [PM2.5, power and other sensors](#pm25-power-and-other-sensors)
+- **[Scale and colours](#scale-and-colours):** [Fixed scale](#fixed-scale) · [Fahrenheit and your own colours](#fahrenheit-and-your-own-colours) · [Ring around the dot](#ring-around-the-dot)
 
-## Over time
+## Chart and activity
 
 ### Heating and open windows
 
-`activity_entity` gives a row a line under the chart, in the row's colour, with a mark for every time the entity was active. Red is heating, blue is cooling, everything else takes the theme's text colour. Tap a line or the row's name and its times appear behind the curve, with the total above. Here the kitchen is picked: the radiator ran once in the morning, and the air conditioning cleaned up after baking and cooking.
+`activity_entity` gives a row a line under the chart, with a mark for every time the entity was active: red for heating, blue for cooling, the theme's text colour for the rest. Tap a line or the row's name and its times appear behind the curve, with the total above. Here the kitchen is picked: the radiator ran once in the morning, and the air conditioning cleaned up after baking and cooking.
 
 <img align="right" width="372" alt="Kitchen picked: its curve stands out, heating and cooling times are shaded behind it, the total is above the chart" src="images/activity.png">
 
@@ -35,7 +35,9 @@ chart:
 
 <br clear="right">
 
-It works for any sensor type. For CO2, a window contact explains most of the curve:
+### CO2 and open windows
+
+The strip works for any sensor type. For CO2, a window contact explains most of the curve:
 
 <img align="right" width="372" alt="CO2 card: readings climb at night and drop when the window marks begin" src="images/co2.png">
 
@@ -59,7 +61,9 @@ chart:
 
 <br clear="right">
 
-An entity that is not simply on or off needs `activity_state`: the dryer below reports `running` among other things. `activity_color` tells it apart from windows and doors. Airing for 15 minutes would be a dot; with `activity_dot: 0` every mark is a pill.
+### Dryer, washing machine and other states
+
+An entity that is not simply on or off needs `activity_state`: the dryer below reports `running` among other things. `activity_color` tells it apart from windows and doors. With `activity_dot: 0` every mark is a pill, also the 15 minutes of airing.
 
 <img align="right" width="372" alt="Hall, bedroom and kids: violet marks for the tumble dryer, short pills for open windows" src="images/activity-own.png">
 
@@ -85,7 +89,9 @@ chart:
 
 <br clear="right">
 
-Some radiator thermostats open their valve once a week so that it doesn't seize up, and report half a minute of heating. A dot is a dot, so it looks like up to half an hour. `activity_ignore: 2` leaves out everything shorter than 2 minutes. Below, both radiators did it at 9:30 and only the living room ignores it. The kitchen door was never open for longer than 45 seconds and keeps its dots, because the setting belongs to the row.
+### Ignore short heating times
+
+Some radiator thermostats open their valve once a week so that it doesn't seize up, and report half a minute of heating. As a dot that looks like up to half an hour. `activity_ignore: 2` leaves out everything shorter than 2 minutes. Below, both radiators did it at 9:30 and only the living room ignores it. The setting belongs to the row, so the kitchen door keeps its dots of 45 seconds and less.
 
 <img align="right" width="372" alt="Living room, dining room and kitchen: the dining room's line has a red dot in the morning, the living room's has none" src="images/activity-ignore.png">
 
@@ -109,15 +115,15 @@ chart:
 
 <br clear="right">
 
-### Thermostats that say too little, or too much
+### Thermostats without hvac_action, and Evohome
 
-Some thermostats have no `hvac_action`. They only report that they are switched on, so the strip says `On` in the neutral colour. Up to v0.8.0-beta.3 it said `Heating`, and one floor heating got credit for 60 minutes when it had drawn power for 34. If the heater has a power sensor, a threshold helper on it is the better `activity_entity`; with `activity_color: '#c62f2f'` it is as red as the others. If your thermostat really heats whenever it is on, `activity_state: heat` takes its word for it.
+Some thermostats have no `hvac_action`. They only report that they are switched on, so the strip says `On` in the neutral colour. That can be far off: one floor heating was on for 60 minutes and drew power for 34. If the heater has a power sensor, a threshold helper on it is the better `activity_entity`; with `activity_color: '#c62f2f'` it is as red as the others. If your thermostat really heats whenever it is on, `activity_state: heat` takes its word for it.
 
-Others report too much. With Evohome (`ramses_cc`), `hvac_action` is `heating` as soon as a zone's heat demand is above 0 %, and radiator valves that modulate sit at 15 to 40 % most of the day, so the line is one long red pill. A template `binary_sensor` that compares the demand with its own 24 h median (Statistics helper) shows when a zone calls for more heat than usual, and works as `activity_entity` like the power helper above. It misses steady heating on a cold day, because the median rises with it. A fixed limit does not have that problem, but each zone has its own resting level.
+With Evohome (`ramses_cc`), `hvac_action` is `heating` as soon as a zone's heat demand is above 0 %. Radiator valves that modulate sit at 15 to 40 % most of the day, so the line is one long red pill. A template `binary_sensor` that compares the demand with its own 24 h median (Statistics helper) shows when a zone calls for more heat than usual. It misses steady heating on a cold day, because the median rises with it. A fixed limit does not have that problem, but each zone has its own resting level.
 
 ### Any moment of the day
 
-With a mouse it is enough to hover. Here it is 18:55: the kids' room has just been aired and is at its lowest, and the kitchen still has 62 % humidity from cooking. How it works with a finger: [README](README.md#any-moment-of-the-day).
+Hover over the chart, or drag a finger along it, and the rows show that moment. Here it is 18:55: the kids' room has just been aired and is at its lowest, and the kitchen still has 62 % humidity from cooking. More: [README](README.md#any-moment-of-the-day).
 
 <img align="right" width="372" alt="A line at 18:55 on the chart with the time above it; the rows show the readings of that moment, the kids' room at the lower end of its bar" src="images/moment.png">
 
@@ -137,9 +143,9 @@ chart:
 
 <br clear="right">
 
-### Since midnight instead of the last 24 hours
+### Daily min and max since midnight
 
-The window rolls. For a calendar day, point the row at your own min and max sensors, e.g. trigger-based template sensors that reset at 00:00. The picture shows the same sensor both ways:
+The card shows the last 24 hours. For today's min and max, point the row at your own sensors, e.g. trigger-based template sensors that reset at 00:00. The picture shows the same sensor both ways:
 
 <img align="right" width="372" alt="Two rows of the same sensor: the range since midnight is shorter than that of the last 24 hours" src="images/since-midnight.png">
 
@@ -189,7 +195,7 @@ chart:
 
 ### Names, icons and colours
 
-Without further settings a row has the sensor's name and a colour from the built-in palette. All three can be set per row. `name_width` is the width of the name column in px, for names that need more than the usual 100; two cards with the same width line up.
+All three can be set per row. `name_width` is the width of the name column in px, for names that need more than the usual 100; two cards with the same width line up.
 
 <img align="right" width="372" alt="Rows with their own names, icons and colours in a wider name column" src="images/names.png">
 
@@ -239,7 +245,7 @@ chart:
 
 <br clear="right">
 
-### The current reading on the left
+### Current reading on the left
 
 `reading_position: start` moves the reading next to the name. The row then reads name, now, min, bar, max.
 
@@ -261,9 +267,9 @@ entities:
 
 <br clear="right">
 
-### Without the numbers
+### Hide the min and max numbers
 
-`show_min_max: false` leaves out the two numbers and gives their room to the bar. On a 380 px card it grows from 128 to 198 px. The bar still covers the range, and the scale below says roughly what it was. Tap a row for the exact history.
+`show_min_max: false` leaves out the two numbers and gives their room to the bar. On a 380 px card it grows from 128 to 198 px. Tap a row for its exact history.
 
 <img align="right" width="372" alt="Rows with name, a longer bar and the current reading, without the min and max numbers" src="images/no-numbers.png">
 
@@ -283,9 +289,9 @@ entities:
 
 <br clear="right">
 
-### The average
+### Average per row
 
-`show_mean: true` marks the average over `hours` on every bar, `Ø` and the number. It says most where a sensor has peaks: the kids' room went up to 2,440 ppm, but averaged 1,211. Home Assistant works it out from its statistics, weighted by time. On a card with humidity it belongs to what the chart shows and moves with the °C / % switch. With `min_entity` and `max_entity` it is still the sensor's own average over `hours`. Give them the same time window, or the average can end up outside of the bar.
+`show_mean: true` marks the average over `hours` on every bar. It says most where a sensor has peaks: the kids' room went up to 2,440 ppm, but averaged 1,211. Home Assistant works it out from its statistics, weighted by time. On a card with humidity it belongs to what the chart shows and moves with the °C / % switch. Without the chart it is the temperature's. With your own `min_entity` and `max_entity` it is still the average over `hours`: use the same time window for them, or it can end up outside of the bar.
 
 <img align="right" width="372" alt="CO2 card with a small triangle and the average above each bar" src="images/average.png">
 
@@ -307,7 +313,7 @@ entities:
 
 ### High values on the left
 
-`scale_reverse: true` turns the bars around: high values left, low ones right, for any kind of sensor. A battery then drains from left to right, the way time runs in the chart. The two numbers change sides with the bars, so the highest value is the left one.
+`scale_reverse: true` turns the bars around, for any kind of sensor. A battery then drains from left to right, the way time runs in the chart. Min and max change sides, too.
 
 <img align="right" width="372" alt="Battery card with 100 % on the left and 0 on the right, lowest level first" src="images/reversed.png">
 
@@ -329,9 +335,9 @@ entities:
 
 <br clear="right">
 
-### Rows by themselves
+### Sensors by area, floor or label
 
-`include` works like the target of an action: areas, floors, labels, devices. A new sensor in the room shows up without editing the card. In a real house it also finds the temperature sensor of the radiator valve, the fridge and the 3D printer, hence `exclude`. For rows by their reading, e.g. every battery under 20 %, let [auto-entities](https://github.com/thomasloven/lovelace-auto-entities) fill the card's `entities`.
+`include` takes areas, floors, labels and devices, like the target of an action. A new sensor in the room shows up without editing the card. In a real house it also finds the temperature sensor of the radiator valve, the fridge and the 3D printer, hence `exclude`. For rows by their reading, e.g. every battery under 20 %, let [auto-entities](https://github.com/thomasloven/lovelace-auto-entities) fill the card's `entities`.
 
 <img align="right" width="372" alt="Card filled from a floor: office, bedroom and kids" src="images/include.png">
 
@@ -354,7 +360,7 @@ chart:
 
 ### On a phone, inside a section
 
-This is the layout I would start with on a phone. Icons instead of names leave the bars about two thirds more room, `frame: false` drops the card's own box so the section's background does the work, and `reading_position: start` puts the reading next to the icon. Both cards use the same name width, so their bars line up, while each keeps its own scale.
+This is the layout I would start with on a phone. Icons instead of names leave the bars about two thirds more room, `frame: false` drops the card's own box, and `reading_position: start` puts the reading next to the icon. The bars of both cards line up, while each keeps its own scale.
 
 A height of 248 px equals four rows of a section (4 × 56 px plus three gaps of 8 px). The icons come from the areas in Home Assistant.
 
@@ -402,7 +408,7 @@ cards:
 
 ### On a tablet
 
-Same options, more pixels. The bars take all of them. On a landscape display the chart can also go [next to the rows](STYLES.md#side-by-side), with a few lines of card-mod.
+The bars take all the extra width. On a landscape display the chart can also go [next to the rows](STYLES.md#side-by-side), with a few lines of card-mod.
 
 <img alt="Wide card with long bars, icons and names" src="images/wide.png" width="820">
 
@@ -428,9 +434,9 @@ chart:
   height: 248
 ```
 
-### Less card
+### Without chart, humidity, scale or frame
 
-Both halves are optional. `humidity: false` removes the second bar and the switch, `show_chart: false` the chart.
+`humidity: false` removes the second bar and the switch, `show_chart: false` the chart.
 
 <img align="right" width="372" alt="Rows only: icon, name, min, bar, max and reading" src="images/rows-only.png">
 
@@ -503,9 +509,9 @@ cards:
 
 ### Humidity
 
-The second, thinner bar is humidity, with the 40–60 % band shaded. The °C / % switch flips the chart; the rows stay. Every browser remembers its last choice per card, `chart_mode` only decides where it starts.
+The second, thinner bar is humidity, with the 40–60 % band shaded. The °C / % switch changes the chart; `chart_mode` decides where it starts.
 
-The humidity sensor is found through the temperature sensor's device. That fails for template sensors, which have no device, and it is unhelpful for floor-heating thermostats, which measure humidity in a place nobody cares about.
+The humidity sensor is found through the temperature sensor's device. Template sensors have no device: set `humidity_entity`. Floor-heating thermostats measure humidity in a place nobody cares about: `humidity: false`.
 
 <img align="right" width="372" alt="Chart switched to humidity; the hall has no humidity bar" src="images/humidity.png">
 
@@ -568,7 +574,7 @@ entities:
 
 ### Batteries
 
-Battery cards look back 30 days and colour low levels. The bars tell you more than the reading alone: the thermometer went from almost empty to full because someone changed its battery, and the picture frame needs charging every nine days.
+Battery cards look back 30 days and colour low levels. Here the thermometer went from almost empty to full because someone changed its battery, and the picture frame needs charging every nine days.
 
 <img align="right" width="372" alt="Battery card over 30 days, low levels in amber and red" src="images/batteries.png">
 
@@ -642,7 +648,7 @@ chart:
 
 <br clear="right">
 
-### Particles, watts and the rest
+### PM2.5, power and other sensors
 
 PM2.5 has its own colours, like CO2. For a type the card has no opinion about, such as power, the bars take the row's colour.
 
@@ -687,7 +693,7 @@ entities:
 
 ### Fixed scale
 
-By default the scale runs from the lowest to the highest value on the card. Outside, a fixed one is easier to compare from day to day.
+By default the scale runs from the lowest to the highest value on the card. A fixed one is easier to compare from day to day.
 
 <img align="right" width="372" alt="Outside and cellar on a fixed scale from -10 to 30 °C" src="images/fixed-scale.png">
 
@@ -734,7 +740,7 @@ stops:
 
 <br clear="right">
 
-### Another ring around the dot
+### Ring around the dot
 
 The dot for the current reading has a black ring. `dot_ring_color` changes it for one card; for all cards at once there is a [theme variable](README.md#theme).
 
