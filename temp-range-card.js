@@ -1,4 +1,4 @@
-const VERSION = '0.9.0-beta.5';
+const VERSION = '0.9.0-beta.6';
 
 const REPO = 'https://github.com/mawmawmawm/temp-range-card';
 
