@@ -1,0 +1,38 @@
+at rest: 21.0°50 % | 19.0° @ now | asked 0 | tooltip box false
+request: {"type":"recorder/statistics_during_period","statistic_ids":["sensor.a","sensor.h","sensor.b"],"types":["mean"],"period":"5minute"} | hours 25
+9.5 h ago: 17.5°40 % | 15.0° @ 3:30 AM | dot 31.25% | time at left: 4px; top: 10px;
+8.5 h ago: 18.0°42 % | 16.0° @ 4:30 AM
+in a gap: –– | – @ 8:00 AM
+newer than the statistics: 21.0°50 % | 19.0° @ 12:54 PM
+100 moves and a new reading: 18.0°42 % | 16.0° @ 4:59 AM | asked 1
+left: 21.0°50 % | 19.4° @ now | asked 1
+average: Ø 19.0 at 50%, Ø 19.0 at 50% | stays: true | 17.5°40 % | 15.0° @ 3:30 AM
+own unit, and a sensor without statistics: 17.5°40 % | 15.0° | 60.0 °F | – @ 3:30 AM
+German: 17,5°40 % | 15,0° @ 3:30
+British: 17.5°40 % | 15.0° @ 3:30
+24 h: 17.5°40 % | 15.0° @ 03:30
+German, 12 h: 17,5°40 % | 15,0° @ 3:30 AM
+3 days: 17.5°40 % | 15.0° @ Thu, Dec 17, 3:30 AM | period 5minute
+30 days: 17.5°40 % | 15.0° @ Thu, Dec 17 | period day
+30 days, hourly: 17.5°40 % | 15.0° @ Thu, Dec 17, 3:30 AM | period hour
+refused, 60 moves: 21.0°50 % | 19.0° @ now | asked 1
+after the next refresh: 18.0°42 % | 16.0° @ 4:30 AM | asked 2
+no answer, 60 moves: 21.0°50 % | 19.0° @ now | asked 1
+before: 17.5°40 % | 15.0° @ 3:30 AM
+chart replaced (theme): 21.0°50 % | 19.0° @ now
+new config: 21.0°50 % | 19.0° @ now
+and again: 17.5°40 % | 15.0° @ 3:30 AM
+°C to °F: 21.0°50 % | 66.2 °F @ now
+and pointed at again: 17.5°40 % | 59.0 °F @ 3:30 AM | asked 2
+late answer in °C, after the new one: 17.5°40 % | 59.0 °F @ 3:30 AM | asked 2
+before it: 21.0°50 % | 66.2 °F @ now
+then the new one: 17.5°40 % | 59.0 °F @ 3:30 AM
+sideways: kept kept kept kept | 185,105 185,105 280,105 40,105 | pointermove held back
+finger below the card: 17.5°40 % | 15.0° @ 3:30 AM
+lifted: 21.0°50 % | 19.0° @ now | leave
+up and down: left left | 0 moves | pointermove passed on
+tap: 17.5°40 % | 15.0° @ 3:30 AM | timers 1
+5 s later: 21.0°50 % | 19.0° @ now
+second finger: left | leave
+finger on a row: left | 0 moves
+chart without the parts we need: 21.0°50 % | 19.0° @ now | tooltip box as it was | finger left | asked 0

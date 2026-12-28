@@ -376,9 +376,11 @@ const STYLE = `
   .mode.on { display: flex; }
   .chartbox > .mode { position: absolute; top: 16px; right: 20px; }
   .header .mode { margin-left: auto; }
-  .hit { position: absolute; display: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .hit { position: absolute; display: none; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
   .total { position: absolute; width: max-content; display: flex; gap: 12px; pointer-events: none; white-space: nowrap; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--primary-text-color); }
-  .total:empty { display: none; }
+  .total:empty, .past .total { display: none; }
+  .moment { position: absolute; transform: translateX(-50%); padding: 1px 8px; border-radius: 9px; font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; pointer-events: none; background: var(--primary-text-color); color: var(--card-background-color, #fff); }
+  .chartbox:not(.past) .moment { display: none; }
   .total > span { display: flex; align-items: center; gap: 4px; }
   .total.short .word { display: none; }
   .total .hint { font-weight: 400; color: var(--secondary-text-color); }
@@ -463,6 +465,9 @@ const perRoom = (h, first) => {
   if (at > 7) rooms.splice(7, at - 7);
   return { ids, rooms: rooms.slice(0, 8) };
 };
+
+const TAP_MS = 5000; // how long a tap on the chart shows its moment
+const plotOf = (ec) => ec.getModel?.().getComponent?.('grid')?.coordinateSystem?.getRect?.(); // not a public part of ECharts: without it the chart stays as it is
 
 class TempRangeCard extends HTMLElement {
   _token = 0; // changes with the rows: answers to older requests are dropped
@@ -584,11 +589,17 @@ class TempRangeCard extends HTMLElement {
     const header = c.title ? `<div class="header">${c.icon ? `<ha-icon icon="${esc(c.icon)}"></ha-icon>` : ''}${esc(c.title)}${mode}</div>` : '';
     const mods = [...root.children].filter((el) => el.localName === 'card-mod'); // card-mod's own element: it is added once, a new config keeps it
     root.innerHTML = `<style>${STYLE}</style><ha-card class="${c.frame === false ? 'frameless' : ''}">${header}`
-      + `<div class="chartbox"><div class="chart"></div>${header ? '' : mode}<div class="hit" aria-hidden="true"></div><div class="total" aria-hidden="true"></div></div>`
+      + `<div class="chartbox"><div class="chart"></div>${header ? '' : mode}<div class="hit" aria-hidden="true"></div><div class="total" aria-hidden="true"></div><div class="moment" aria-hidden="true"></div></div>`
       + `<div class="rows" style="--trc-name-width:${c.name_width}px${c.dot_ring_color ? `;--trc-dot-ring-color:${esc(cssColor(c.dot_ring_color))}` : ''}"></div></ha-card>`;
     root.append(...mods);
     // hit = over the activity lines (the row's name does the same from the keyboard); total = the picked row's (screen readers get it with the name)
-    for (const k of ['chart', 'rows', 'mode', 'total', 'hit']) this[`_${k}El`] = root.querySelector(`.${k}`);
+    for (const k of ['chart', 'rows', 'mode', 'total', 'hit', 'moment']) this[`_${k}El`] = root.querySelector(`.${k}`);
+    const box = this._hitEl.parentNode; // the chart only: scrolling over the rows stays the browser's
+    box.addEventListener('chart-setup', (ev) => this._followable(ev.composedPath()[0]?.chart));
+    box.addEventListener('touchstart', (ev) => this._touch(ev), { passive: true });
+    box.addEventListener('touchmove', (ev) => this._steer(ev), { passive: false });
+    for (const end of ['touchend', 'touchcancel']) box.addEventListener(end, () => this._touch()); // after ECharts, which takes the end of a quick drag for a tap
+    box.addEventListener('pointermove', (ev) => { if (this._drag?.sideways) ev.stopPropagation(); }, true); // Home Assistant drops the line once the finger is above or below the chart
     this._hitEl.addEventListener('click', (ev) => this._tapStrip(ev.clientY - this._hitEl.getBoundingClientRect().top));
     this._resize?.disconnect();
     if (window.ResizeObserver) (this._resize = new ResizeObserver(() => this._thinAxis())).observe(this._rowsEl);
@@ -637,6 +648,8 @@ class TempRangeCard extends HTMLElement {
 
   // Rows changed which sensors they read (config or humidity lookup): start data and charts afresh.
   _resetData() {
+    this._past = this._moment = null;
+    this._pastAsked = false;
     this._token += 1;
     this._open = {}; // requests without an answer yet: when they were sent
     this._used = {}; // answers in use: when they were asked for
@@ -797,9 +810,13 @@ class TempRangeCard extends HTMLElement {
     for (const id of this._ids) {
       const unit = this._hass.states[id]?.attributes.unit_of_measurement, old = this._units[id];
       if (!unit || unit === old) continue;
-      this._units[id] = unit;
-      if (!old) continue;
+      if (!old) { this._units[id] = unit; continue; }
+      this._units = { ...this._units, [id]: unit }; // a new object: _follow sees by it that its answer is in the old unit
       for (const known of [this._stats, this._live, this._open]) delete known[id];
+      delete this._open.past;
+      this._past = this._moment = null; // the rows show now until the pointer moves again
+      this._pastAsked = false;
+      this._momentEl.parentNode.classList.remove('past');
       this._fetchedAt = 0;
     }
   }
@@ -842,6 +859,7 @@ class TempRangeCard extends HTMLElement {
   async _fetch() {
     if (this._fetching) return;
     this._fetching = true;
+    this._pastAsked = false;
     this._fetchedAt = Date.now();
     const token = this._token;
     try {
@@ -1160,7 +1178,81 @@ class TempRangeCard extends HTMLElement {
       const all = [v, now, ...live.map((x) => x[k])].filter(Number.isFinite);
       return (own || Number.isFinite(v)) && all.length ? f(...all) : null;
     };
-    return { now, avg: Number.isFinite(mean) ? mean : null, mn: widen(Math.min, min, 'min'), mx: widen(Math.max, max, 'max') };
+    return { now: this._moment && this._past ? this._then(id, now) : now, avg: Number.isFinite(mean) ? mean : null, mn: widen(Math.min, min, 'min'), mx: widen(Math.max, max, 'max') };
+  }
+
+  // --- the rows follow the pointer on the chart
+  _period() {
+    return this._config.chart?.period || chartPeriod(this._hours());
+  }
+
+  _followable(ec) {
+    if (!ec?.setOption || !plotOf(ec)) return;
+    this._follow(ec, null); // a new chart has no line yet
+    ec.setOption({ tooltip: { showContent: false } }); // the rows say it; Home Assistant's line stays
+    ec.on('updateAxisPointer', (ev) => this._follow(ec, ev.axesInfo?.find((a) => a.axisDim === 'x')?.value));
+  }
+
+  _follow(ec, moment) {
+    this._moment = +moment || null;
+    if (this._moment && !this._pastAsked) { // once per refresh, also when it failed
+      this._pastAsked = true;
+      const units = this._units;
+      this._ask('past', { // no units: each sensor answers in its own, as its row shows it
+        type: 'recorder/statistics_during_period', statistic_ids: [...new Set(this._ids)], types: ['mean'], period: this._period(),
+        start_time: new Date(Date.now() - (this._hours() + 1) * HOUR_MS).toISOString(),
+      }, (log) => { if (units === this._units) { this._past = log; this._follow(ec, this._moment); } });
+    }
+    this._frame ??= requestAnimationFrame(() => {
+      this._frame = null;
+      this._render();
+      const el = this._momentEl, box = el.parentNode, past = !!(this._moment && this._past) && !ec.isDisposed?.();
+      box.classList.toggle('past', past);
+      if (!past) return;
+      el.textContent = this._when(this._moment);
+      const dom = ec.getDom().getBoundingClientRect(), to = box.getBoundingClientRect(), half = el.offsetWidth / 2 + 4;
+      el.style.left = `${Math.max(half, Math.min(to.width - half, dom.left - to.left + ec.convertToPixel({ xAxisIndex: 0 }, this._moment)))}px`;
+      el.style.top = `${dom.top - to.top + plotOf(ec).y - 20}px`;
+    });
+  }
+
+  // the mean of the period the moment lies in, null in a gap; after the last one the reading of now
+  _then(id, now) {
+    const log = this._past[id] || [];
+    return this._moment >= log.at(-1)?.end ? now : log.findLast((x) => x.start <= this._moment && this._moment < x.end)?.mean ?? null;
+  }
+
+  // Home Assistant's rules (format_time.ts, use_am_pm.ts): language, 12 or 24 hours and time zone from the user's profile
+  _when(t) {
+    const { language, time_format: clock, time_zone: zone } = this._hass.locale || { language: this._hass.language }, days = this._hours() > 24, hours = ['5minute', 'hour'].includes(this._period());
+    const half = clock === '12' || (clock !== '24' && new Intl.DateTimeFormat(clock === 'system' ? undefined : language, { hour: 'numeric' }).resolvedOptions().hour12);
+    return new Intl.DateTimeFormat(language, {
+      ...(days || !hours ? { weekday: 'short', day: 'numeric', month: 'short' } : {}),
+      ...(hours ? { hour: 'numeric', minute: '2-digit', hourCycle: half ? 'h12' : 'h23' } : {}),
+      timeZone: zone === 'server' ? this._hass.config.time_zone : undefined,
+    }).format(t);
+  }
+
+  // one finger on the chart, or on the activity lines, whose tap area lies over it; without ev: lifted
+  _touch(ev) {
+    const last = this._drag, leave = () => { if (!last.ec.isDisposed?.()) last.ec.dispatchAction({ type: 'updateAxisPointer', currTrigger: 'leave' }); };
+    clearTimeout(this._tapped);
+    if (last?.sideways) leave();
+    else if (last && !ev) this._tapped = setTimeout(leave, TAP_MS); // a tap: old readings must not stay
+    const path = ev?.composedPath() || [], ec = path.includes(this._hitEl) ? this._liveStrip()?.ec
+      : path.some((el) => el.classList?.contains('touch-scrub')) && path.find((el) => el.localName === 'ha-chart-base').chart;
+    this._drag = ec && ev.touches.length === 1 && ec.getOption().tooltip?.[0]?.showContent === false ? { ec, x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null;
+  }
+
+  // The first move decides: sideways moves the line and keeps the page still, wherever the finger goes; up or down scrolls.
+  _steer(ev) {
+    const drag = this._drag, { clientX: x, clientY: y } = ev.touches[0];
+    if (!drag || (x === drag.x && y === drag.y)) return;
+    drag.sideways ??= Math.abs(x - drag.x) > Math.abs(y - drag.y);
+    if (!drag.sideways || drag.ec.isDisposed?.()) return;
+    if (ev.cancelable) ev.preventDefault();
+    const plot = plotOf(drag.ec), at = x - drag.ec.getDom().getBoundingClientRect().left;
+    drag.ec.dispatchAction({ type: 'showTip', x: Math.max(plot.x, Math.min(plot.x + plot.width, at)), y: plot.y + plot.height / 2 });
   }
 
   _render() {

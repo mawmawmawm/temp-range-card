@@ -16,4 +16,4 @@ console.log('callWS, times'.padEnd(32), '|', code.match(/\bcallWS\b/g).length);
 console.log('asks Home Assistant for'.padEnd(32), '|', all(/type: '(\w+\/\w+)'/g));
 console.log('addresses'.padEnd(32), '|', all(/\bhttps?:\/\/[^\s'"`<>)]+|['"`]\/\/[^\s'"`<>)]+/g));
 console.log('localStorage, times'.padEnd(32), '|', code.match(/\blocalStorage\b/g).length);
-console.log('expect: none six times; only the two requests SECURITY.md names; only the repository as an address');
+console.log('expect: none six times; only the three requests SECURITY.md names; only the repository as an address');

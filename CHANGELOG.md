@@ -4,6 +4,20 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 
 ## Unreleased
 
+### New
+- **The rows follow the chart.** Move the mouse along it, or drag a finger sideways, and every row shows that moment: reading, dot, colours and humidity, with the time above the line ([any moment of the day](README.md#any-moment-of-the-day)). This replaces the tooltip box over the curves. There is nothing to set. Needs Home Assistant 2026.11; older versions keep their tooltip.
+- On a phone the finger can leave the chart, or the card, while it is down: only its sideways position counts. Lift it and the rows are back to now. A tap shows its moment for 5 seconds.
+
+### Fixed
+- A sideways drag on the chart moved the page by the small up and down of the finger. The page now stays still until the finger lifts.
+
+### Docs
+- `SECURITY.md`: the card now also asks for `recorder/statistics_during_period`, once you point at the chart.
+- [STYLES.md](STYLES.md#card-mod): `.moment`, the time above the chart, can be styled with card-mod.
+
+### Upgrading
+No config change needed.
+
 ## [0.9.0](https://github.com/mawmawmawm/temp-range-card/releases/tag/v0.9.0) - 2026-12-29
 
 ### New

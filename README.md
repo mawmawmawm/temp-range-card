@@ -212,6 +212,36 @@ chart:
 
 <br clear="right">
 
+### Any moment of the day
+
+Move the mouse along the chart, or drag a finger sideways, and the rows show that moment instead of now: reading, dot, colours and humidity. The bars keep the range of the whole window. Here it is 18:55: the kids' room has just been aired and is at its lowest, and the kitchen still has 62 % humidity from cooking.
+
+<img align="right" width="372" alt="A line at 18:55 on the chart with the time above it; the rows show the readings of that moment, the kids' room at the lower end of its bar" src="images/moment.png">
+
+<!-- picture: moment.png at=0.368 -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.bedroom_temperature
+  - entity: sensor.kids_temperature
+chart:
+  min_y_axis: 18
+  max_y_axis: 24
+```
+
+<br clear="right">
+
+There is nothing to set. On a phone:
+
+- Start on the chart and go sideways. After that the finger can leave the chart, or the card, so that it doesn't cover the curves: only its sideways position counts, and the page stays where it is.
+- Lift the finger and the rows are back to now. A tap shows its moment for 5 seconds.
+- Up and down scrolls the page, as everywhere.
+
+The readings are the ones the chart draws: means of 5 minutes on 24 hours, of a day on 30 days. `–` means that the sensor has no statistics for that moment. It needs Home Assistant 2026.11; older versions show their tooltip.
+
 ### Names, icons and colours
 
 Without further settings a row has the sensor's name and a colour from the built-in palette. All three can be set per row. `name_width` is the width of the name column in px, for names that need more than the usual 100; two cards with the same width line up.
@@ -991,9 +1021,11 @@ my-theme:
 
 **Grey means fine.** Between 19 and 21 °C the bars are grey, a full battery is grey, so is 800 ppm of CO2. If everything is coloured, colour says nothing.
 
-**Home Assistant's chart, not our own.** The chart is the stock `statistics-graph`. We get its zoom, tooltips and theme for free and pay with having to live in someone else's chart. For the activity strip that was the hard part: Home Assistant replaces all series whenever new data arrives, ours included. In v0.8.0-beta.1 we put them back once the chart had finished its 500 ms animation. New readings restart that animation, so the lines flickered, and with enough sensors they stayed away. Home Assistant also discards charts that are out of view, which the first two betas noticed by replacing the whole card with an error message.
+**Home Assistant's chart, not our own.** The chart is the stock `statistics-graph`. We get its zoom, its updates and its theme for free and pay with having to live in someone else's chart. For the activity strip that was the hard part: Home Assistant replaces all series whenever new data arrives, ours included. In v0.8.0-beta.1 we put them back once the chart had finished its 500 ms animation. New readings restart that animation, so the lines flickered, and with enough sensors they stayed away. Home Assistant also discards charts that are out of view, which the first two betas noticed by replacing the whole card with an error message.
 
 **A strip below the curves.** We first built variants that show heating in the curves themselves: a thicker line, a glow, a filled area, a red background. The background survived, for one room at a time and only after a tap. A separate lane with its own scale was the other candidate, and I didn't want a second scale to read. The strip shares the chart's time axis and needs no scale of its own.
+
+**The rows are the tooltip.** Home Assistant's tooltip puts a box with every sensor over the curves you are looking at, and this card already has a row for each of them. Since v1.0 the box is off and the rows show the moment. Two things did not survive the prototype: dots where the curves meet the line (with seven rooms they covered each other exactly where the curves are close) and a faint dot that stayed at the current reading (lifting the finger shows the same). It has one weakness: on a phone, a high chart with many rows does not fit on the screen, so some rows change out of sight. A lower `chart.height` helps.
 
 **Dots for short times.** Drawn to scale, eight minutes are 2 to 4 px on a 24-hour chart. Below 30 minutes every mark is therefore the same dot, and the exact time is in the total. We also tried writing the durations on the marks; on 24 hours they don't fit.
 
@@ -1008,6 +1040,7 @@ my-theme:
 - **Values differ by 0.1 from a Statistics helper.** The card reads 5-minute statistics and rounds to `decimals`; helpers round when they store.
 - **The temperature is only an attribute of a thermostat** (`current_temperature` of a `climate` entity). Home Assistant keeps no statistics for attributes. Make a template sensor of it, with device class temperature and `state_class: measurement`; min and max start from then on.
 - **No humidity bar.** The humidity sensor is not on the temperature sensor's device: set `humidity_entity`. It also needs `state_class: measurement`.
+- **The chart has no tooltip.** The rows show the values instead, see [any moment of the day](#any-moment-of-the-day). If they stay at now, the recorder did not answer; the card asks again after 5 minutes at the latest.
 - **No activity strip.** It needs Home Assistant 2026.11 and the chart. A single missing line: Home Assistant has no history for that entity (wrong id, excluded from the recorder, or unavailable the whole time). A line without marks: the entity was never active in the window, or it has its own states, like `running`, and needs `activity_state`.
 - **A humidity bar where none belongs** (floor-heating thermostats like to report humidity): `humidity: false` on that row.
 - **A row shows a thermometer instead of the room icon.** The sensor (or its device) has no area, or the area has no icon: set `icon` on the row.
@@ -1025,6 +1058,7 @@ my-theme:
 
 - Min and max: the websocket command `recorder/statistic_during_period` with a rolling window of `hours`, refreshed every 5 minutes. The live state and the readings of the last hour widen it, because the recorder writes its statistics with a delay. Humidity the same way.
 - Activity strip: the websocket command `history/history_during_period` for the `activity_entity` ids, the whole window once, then every 5 minutes what is new, extended by live changes. Drawn into the `statistics-graph` chart as two extra series; if the chart does not take them, the strip is left out and the chart stays.
+- Rows that follow the pointer: `recorder/statistics_during_period` for all sensors of the card, asked for when you first point at the chart, and again at most once per refresh of min and max. The line is the chart's own. The time follows your profile: language, 12 or 24 hours, time zone.
 - Humidity sensor lookup: sensors with `device_class: humidity` on the temperature sensor's device; the one whose id matches with `temperature` → `humidity` wins, then the first that is neither hidden nor diagnostic.
 - Row icons: the row's `icon`, else the icon of the sensor's area (or its device's area), else the sensor's icon, else one for the card's type (thermometer, drop, battery, CO2, dots; others a gauge).
 - `include`: the sensor's own area, else its device's; labels count on the sensor, its device and its area; floors through their areas. Read from Home Assistant's registries, again whenever they change.
@@ -1037,7 +1071,7 @@ my-theme:
 ## Project
 
 - What changed in each version: [CHANGELOG.md](CHANGELOG.md). Bugs and ideas: [open an issue](https://github.com/mawmawmawm/temp-range-card/issues/new/choose). Pull requests: [CONTRIBUTING.md](CONTRIBUTING.md).
-- The card is one file of about 1,200 lines, German texts included. No build step, no dependencies, not minified: what gets installed is what you can read here.
+- The card is one file of about 1,350 lines, German texts included. No build step, no dependencies, not minified: what gets installed is what you can read here.
 - It talks to Home Assistant through the frontend's own connection and to nobody else. No outside requests, no `eval`, no service calls. Details in [SECURITY.md](SECURITY.md).
 - Written with AI assistance (Claude); the commits say so. I decide what goes in, every change runs the tests, and releases run in a real Home Assistant before they go final.
 - `tests/run.sh` runs the card in jsdom ([tests/README.md](tests/README.md)), `tests/ha/` in an empty Home Assistant with its real chart and editor ([tests/ha/README.md](tests/ha/README.md)). `demo/index.html` renders it with demo data and a stand-in chart; `demo/readme.js` takes the pictures on this page from the YAML on this page.

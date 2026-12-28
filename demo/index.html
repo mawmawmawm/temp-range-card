@@ -298,7 +298,8 @@
               rich: { b: { fontWeight: 700, fontSize: 11, color: css('--primary-text-color') } } } },
           yAxis: { type: 'value', min: lo, max: hi, name: states[cfg.entities[0].entity].attributes.unit_of_measurement, nameGap: 12, nameTextStyle: { align: 'right', fontSize: 11 },
             splitLine: { lineStyle: { color: css('--grid') } }, axisLabel: { fontSize: 11 } },
-          series: cfg.entities.map((e) => ({ id: e.entity + '-mean', type: 'line', showSymbol: false, lineStyle: { width: 1.5 }, color: e.color,
+          tooltip: { trigger: 'axis', axisPointer: { type: 'line', animation: false, lineStyle: { color: css('--primary-color'), type: 'dashed' } } },
+          series: cfg.entities.map((e) => ({ id: e.entity + '-mean', type: 'line', symbol: 'none', lineStyle: { width: 1.5 }, color: e.color,
             data: points(e.entity) })),
         });
         card.chart = ch;
@@ -311,7 +312,8 @@
 
   const lang = params.get('lang') || 'en'; // &lang=de: German texts and number format
   document.documentElement.lang = lang;
-  const hass = { config: { version: '2026.12.2' }, states, entities, devices, areas, language: lang, locale: { language: lang, number_format: 'language' }, callWS: async (m) => (m.type === 'history/history_during_period' ? history : stats[m.statistic_id]),
+  const means = (ids) => Object.fromEntries(ids.filter((id) => all[id]).map((id) => { const t = TIMES[id] || times; return [id, t.map((x, i) => ({ start: x, end: x + t[1] - t[0], mean: all[id][1][i] }))]; }));
+  const hass = { config: { version: '2026.12.2' }, states, entities, devices, areas, language: lang, locale: { language: lang, number_format: 'language', time_format: '24' }, callWS: async (m) => (m.type === 'history/history_during_period' ? history : m.type === 'recorder/statistics_during_period' ? means(m.statistic_ids) : stats[m.statistic_id]),
     formatEntityState: (s, v) => (['window', 'door'].includes(s.attributes.device_class) ? { on: lang === 'de' ? 'Offen' : 'Open' }[v] : undefined) };
   const cards = {
     indoor: { title: 'Indoor', icon: 'mdi:home-thermometer', chart: { min_y_axis: 18, max_y_axis: 24 }, entities: Object.keys(R) },
@@ -377,6 +379,10 @@
       el.setConfig(cards[k]); el.hass = hass;
     }
     if (params.get('mode') === 'hum') setTimeout(() => el.shadowRoot.querySelector('[data-mode=hum]').click(), 50);
+    if (params.get('at')) setTimeout(() => { // &at=0.3: the pointer on the chart, 30 % from the left
+      const ch = el.shadowRoot.querySelector('.chart').firstChild.shadowRoot.firstChild.chart, plot = ch.getModel().getComponent('grid').coordinateSystem.getRect();
+      ch.dispatchAction({ type: 'showTip', x: plot.x + plot.width * params.get('at'), y: plot.y + plot.height / 2 });
+    }, 500);
     if (params.get('pick')) setTimeout(() => el.shadowRoot.querySelector(`[data-pick="${params.get('pick')}"]`)?.click(), 400); // &pick=0: a row's activity
   }
   })();

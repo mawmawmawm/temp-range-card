@@ -835,6 +835,7 @@ entities:
 | `.hnow` | humidity reading |
 | `.axis` | scale under the bars |
 | `.total` | total above the chart |
+| `.moment` | time above the chart while the rows follow the pointer (from v1.0 on) |
 
 - The colours in `.seg` and `.name` are set on the element, so replacing them needs `!important`.
 - With `scale_reverse: true`, `.mx` comes before `.mn`. Looks that give them a fixed `grid-column` or turn the bar upright are made for the normal direction.

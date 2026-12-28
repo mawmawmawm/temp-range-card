@@ -35,8 +35,9 @@ const api = async (route, body, form) => {
   const page = await browser.newPage({ viewport: { width: 1300, height: 900 } });
   page.on('pageerror', (e) => errors.push(e.stack || e.message));
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && /temp-range-card/.test(m.text() + m.location().url)) errors.push(m.text()); });
-  await page.addInitScript((t) => localStorage.setItem('hassTokens', t), JSON.stringify({ ...tokens, hassUrl: url, clientId: client, expires: Date.now() + tokens.expires_in * 1000 }));
-  await page.addInitScript(() => {
+  const signedIn = [(t) => localStorage.setItem('hassTokens', t), JSON.stringify({ ...tokens, hassUrl: url, clientId: client, expires: Date.now() + tokens.expires_in * 1000 })];
+  await page.addInitScript(...signedIn);
+  const helpers = () => {
     const all = (sel, root = document) => [...root.querySelectorAll(sel), ...[...root.querySelectorAll('*')].flatMap((el) => (el.shadowRoot ? all(sel, el.shadowRoot) : []))];
     window.all = all;
     window.cards = () => all('temp-range-card');
@@ -56,7 +57,19 @@ const api = async (route, body, form) => {
       });
     };
     window.rowNames = () => [...cards()[0].shadowRoot.querySelectorAll('.row .name')].map((n) => n.textContent);
-  });
+    // the rows as they are, the time above the chart, the tooltip box of Home Assistant, and where on the screen the plot is
+    window.look = () => {
+      const c = cards()[0], ec = base().chart, dom = ec.getDom().getBoundingClientRect(), plot = ec.getModel().getComponent('grid').coordinateSystem.getRect(), card = c.getBoundingClientRect();
+      const box = [...base().shadowRoot.querySelectorAll('.chart div'), ...document.body.children].some((d) => /z-index: ?9999/.test(d.getAttribute('style') || '') && getComputedStyle(d).visibility !== 'hidden' && getComputedStyle(d).display !== 'none' && d.textContent.trim());
+      return { rows: String([...c.shadowRoot.querySelectorAll('.row .now')].map((n) => n.textContent.trim())), time: c.shadowRoot.querySelector('.past .moment')?.textContent ?? null, box, left: dom.x + plot.x, width: plot.width, y: dom.y + plot.y + plot.height / 2, card: { top: card.top, bottom: card.bottom } };
+    };
+    // the first card's readings next to the points of its curves at the same moment
+    window.offCurve = () => cards()[0]._rows.map((r) => {
+      const data = base().chart.getOption().series.find((x) => String(x.id).startsWith(r.entity) && x.data?.length > 5).data.map((d) => d.value || d), t = cards()[0]._moment;
+      return Math.abs(data.reduce((a, b) => (Math.abs(new Date(b[0]) - t) < Math.abs(new Date(a[0]) - t) ? b : a))[1] - cards()[0]._range(r.entity).now);
+    });
+  };
+  await page.addInitScript(helpers);
   await page.goto(`${url}/trc-test/0`);
   const ask = (msg) => page.evaluate((m) => document.querySelector('home-assistant').hass.callWS(m), msg);
   await until('page of Home Assistant', () => page.evaluate(() => !!document.querySelector('home-assistant')?.hass?.states['sensor.office_temperature']), 60);
@@ -141,7 +154,53 @@ const api = async (route, body, form) => {
     await row('Living room').click();
     check('a tap on a name opens the sensor', await until('dialog', () => page.evaluate(() => all('ha-more-info-dialog').some((d) => d.shadowRoot?.childElementCount))).catch(() => false));
     if (process.env.OUT) await page.screenshot({ path: path.join(process.env.OUT, `ha-${version}.png`) });
+    await page.keyboard.press('Escape'); // the dialog covers the chart
+    await until('closed dialog', () => page.evaluate(() => !all('ha-more-info-dialog').some((d) => d.shadowRoot?.childElementCount))).catch(() => {});
   }
+
+  // the rows follow the pointer on the chart
+  const look = (p = page) => p.evaluate(() => look());
+  await page.mouse.move(5, 5); await sleep(400);
+  const rest = await look();
+  await page.evaluate(() => { const c = cards()[0], ask = c._ask; window.asked = 0; c._ask = function (key, ...x) { if (key === 'past') window.asked += 1; return ask.call(this, key, ...x); }; });
+  for (let i = 0; i <= 30; i += 1) await page.mouse.move(rest.left + rest.width * (0.2 + i / 100), rest.y);
+  await sleep(800);
+  const over = await look();
+  if (strips) {
+    check('mouse on the chart: the rows show that moment', !!over.time && over.rows !== rest.rows, JSON.stringify(over));
+    check('… the same numbers as the curves', (await page.evaluate(() => offCurve())).every((d) => d < 0.06), JSON.stringify(await page.evaluate(() => offCurve())));
+    check('… in place of the tooltip box', !over.box);
+    check('… asked for once', await page.evaluate(() => window.asked) === 1, await page.evaluate(() => window.asked));
+  } else check('mouse on the chart: Home Assistant’s tooltip, rows as they were', over.box && !over.time && over.rows === rest.rows, JSON.stringify(over));
+  await page.mouse.move(5, 5); await sleep(500);
+  const gone = await look();
+  check('mouse gone: now again', !gone.time && gone.rows === rest.rows, JSON.stringify(gone));
+
+  // no service worker: a new one makes older versions reload the page in the middle of a check
+  const phone = await browser.newContext({ viewport: { width: 412, height: 800 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' }), small = await phone.newPage();
+  small.on('pageerror', (e) => { if (/temp-range-card/.test(e.stack)) errors.push(e.stack); }); // Home Assistant itself misses its service worker
+  await small.addInitScript(...signedIn); await small.addInitScript(helpers);
+  await small.goto(`${url}/trc-test/0`);
+  await until('chart on the phone', () => small.evaluate(() => !!cards()[0]?._charts.temp && !!base()?.chart && !cards()[0].shadowRoot.querySelector('.rows.loading')), 60);
+  await sleep(2000);
+  const cdp = await phone.newCDPSession(small), touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const slide = async ([x0, y0], [x1, y1]) => { for (let i = 1; i <= 12; i += 1) { await touch('touchMove', x0 + (x1 - x0) * i / 12, y0 + (y1 - y0) * i / 12); await sleep(16); } await sleep(300); };
+  const p = await look(small), a = [p.left + p.width * 0.3, p.y], b = [p.left + p.width * 0.6, p.y], below = [b[0], Math.min(790, p.card.bottom + 30)];
+  await touch('touchStart', ...a); await slide(a, b);
+  const on = await look(small);
+  await slide(b, below);
+  const off = await look(small);
+  if (strips) {
+    check('finger on the chart: the rows follow', !!on.time && on.rows !== p.rows && !on.box, JSON.stringify(on));
+    check('… also when it leaves the card, and the page stays', off.time === on.time && off.card.top === p.card.top, JSON.stringify([on, off]));
+  } else check('finger on the chart: rows as they were', !on.time && on.rows === p.rows, JSON.stringify(on));
+  await touch('touchEnd'); await sleep(500);
+  const lifted = await look(small);
+  check('… lifted: now again', !lifted.time && lifted.rows === p.rows, JSON.stringify(lifted));
+  await touch('touchStart', ...a); await slide(a, [a[0] + 4, a[1] - 150]); await touch('touchEnd'); await sleep(500);
+  const scrolled = await look(small);
+  check('finger up: the page scrolls', scrolled.card.top < p.card.top - 50 && !scrolled.time, JSON.stringify([p.card, scrolled.card, scrolled.time]));
+  await phone.close();
 
   // real updates through Home Assistant, the chart gone meanwhile: that once cost the whole card
   if (strips) await page.evaluate(() => base().chart.dispose());
