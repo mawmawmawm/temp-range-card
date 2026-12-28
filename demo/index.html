@@ -382,6 +382,11 @@
     if (params.get('at')) setTimeout(() => { // &at=0.3: the pointer on the chart, 30 % from the left
       const ch = el.shadowRoot.querySelector('.chart').firstChild.shadowRoot.firstChild.chart, plot = ch.getModel().getComponent('grid').coordinateSystem.getRect();
       ch.dispatchAction({ type: 'showTip', x: plot.x + plot.width * params.get('at'), y: plot.y + plot.height / 2 });
+      if (params.get('hand')) { // &hand=0.6: a hand on that line, its finger 60 % down the chart
+        const box = ch.getDom().getBoundingClientRect(), x = box.left + plot.x + plot.width * params.get('at'), y = box.top + plot.y + plot.height * params.get('hand');
+        document.body.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:${x - 17}px;top:${y - 17}px;width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:2px solid var(--primary-color);background:color-mix(in srgb, var(--primary-color) 25%, transparent)"></div>
+          <svg viewBox="0 0 32 32" style="position:absolute;left:${x - 21}px;top:${y - 4}px;width:62px;height:62px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))"><path d="M8 4a3 3 0 0 1 6 0v9.6c.2-1.2 1.1-2 2.4-2s2.3 1 2.4 2.3v.7c.2-1.2 1.1-2 2.3-2s2.3 1 2.3 2.3v1c.3-.9 1.1-1.5 2-1.5 1.3 0 2.1 1 2.1 2.3V23c0 5-3.4 8-8.2 8h-2.6c-3.2 0-5-1.4-6.7-4L3.6 19.6c-.8-1.2-.5-2.6.6-3.4 1-.7 2.4-.5 3.2.5L8 17.5Z" fill="#fff" stroke="#14202a" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 13.5V18M18.8 14.5V18.5M23.4 16V19" fill="none" stroke="#14202a" stroke-width="1.2" stroke-linecap="round"/></svg>`);
+      }
     }, 500);
     if (params.get('pick')) setTimeout(() => el.shadowRoot.querySelector(`[data-pick="${params.get('pick')}"]`)?.click(), 400); // &pick=0: a row's activity
   }
@@ -437,8 +442,9 @@
         ['scales · °C above, % below', Math.min(r(axes[0].firstElementChild).left, r(axes[1].firstElementChild).left) - 5,
           r(axes[0]).top + r(axes[0]).height / 2, r(axes[1]).top + r(axes[1]).height / 2],
       ];
-      const mean = root.querySelector('.bar .mean span');
+      const mean = root.querySelector('.bar .mean span'), box = r(root.querySelector('.chart'));
       if (mean) { const m = r(mean), at = m.top + m.height / 2 - 1; items.push(['average, if you want it', m.right + 5, at, at, true]); }
+      if (strip) items.push(['point: the rows follow', box.right - 6, box.top + 74, box.top + 74, true]);
       let y = Math.max(axisBottom + 22, items[2][3] + 26);
       below.sort((a, b) => b[1] - a[1]);
       for (const [label, x, ay, dot2] of below) { items.push([label, x, ay, y, false, dot2]); y += 24; }
