@@ -87,6 +87,7 @@ const colorAt = (stops, v) => {
 };
 // at most n ticks; 3- and 4-digit labels (battery, CO2) get 3 so they fit a narrow column
 const MAX_TICKS = 50; // per scale, whatever the config says
+const turn = (xs, on) => (on ? xs.reverse() : xs); // what stands left and right on a reversed scale
 const tickStep = (span, n = 6) => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000].find((s) => span / s <= n)
   || (span / 5000 <= n ? 5000 : 10 ** Math.ceil(Math.log10(span / n))); // huge scale_max: still at most n ticks
 // 5-minute statistics are kept for 10 days by default; longer windows draw daily, past 90 days weekly means (smooth lines)
@@ -136,7 +137,7 @@ const I18N = {
     labels: {
       entities: 'Sensors', include: 'Areas, floors, labels or devices', title: 'Title', icon: 'Title icon', hours: 'Time window', sensor_type: 'Sensor type', frame: 'Card background',
       row_label: 'Label', name_width: 'Label width', reading_position: 'Current reading position', sort: 'Order of values', show_min_max: 'Min and max', decimals: 'Decimals',
-      show_scale: 'Scale under the bars', scale_min: 'Bars from', scale_max: 'Bars to',
+      show_scale: 'Scale under the bars', scale_min: 'Bars from', scale_max: 'Bars to', scale_reverse: 'Reverse the bars',
       show_chart: 'Show chart', min_y_axis: 'Chart from', max_y_axis: 'Chart to', fit_y_data: 'Extend chart to fit data', height: 'Height', period: 'One point per', activity_dot: 'Activity: dot up to',
       humidity: 'Show humidity', chart_mode: 'Chart starts on', humidity_scale_min: 'Bars from', humidity_scale_max: 'Bars to',
     },
@@ -154,6 +155,7 @@ const I18N = {
       show_scale: 'The values below the last row.',
       scale_min: 'The lowest value of the bars. Default: from the data.',
       scale_max: 'The highest value of the bars. Default: from the data.',
+      scale_reverse: 'High values on the left.',
       show_chart: 'Off: rows only, without the colour marks.',
       min_y_axis: 'The lowest value in the chart. Default: from the data.',
       max_y_axis: 'The highest value in the chart. Default: from the data.',
@@ -218,7 +220,7 @@ const I18N = {
     labels: {
       entities: 'Sensoren', include: 'Bereiche, Etagen, Labels oder Geräte', title: 'Titel', icon: 'Titelsymbol', hours: 'Zeitraum', sensor_type: 'Sensortyp', frame: 'Kartenhintergrund',
       row_label: 'Beschriftung', name_width: 'Breite der Beschriftung', reading_position: 'Position aktueller Wert', sort: 'Reihenfolge der Werte', show_min_max: 'Min und Max', decimals: 'Nachkommastellen',
-      show_scale: 'Skala unter den Balken', scale_min: 'Balken von', scale_max: 'Balken bis',
+      show_scale: 'Skala unter den Balken', scale_min: 'Balken von', scale_max: 'Balken bis', scale_reverse: 'Balken umkehren',
       show_chart: 'Diagramm zeigen', min_y_axis: 'Diagramm von', max_y_axis: 'Diagramm bis', fit_y_data: 'An Daten anpassen', height: 'Höhe', period: 'Ein Punkt pro', activity_dot: 'Aktivität: Punkt bis',
       humidity: 'Luftfeuchtigkeit zeigen', chart_mode: 'Diagramm startet mit', humidity_scale_min: 'Balken von', humidity_scale_max: 'Balken bis',
     },
@@ -236,6 +238,7 @@ const I18N = {
       show_scale: 'Werte unter der letzten Zeile.',
       scale_min: 'Kleinster Wert der Balken. Standard: aus den Daten.',
       scale_max: 'Größter Wert der Balken. Standard: aus den Daten.',
+      scale_reverse: 'Hohe Werte links.',
       show_chart: 'Aus: nur Zeilen, ohne Farbmarken.',
       min_y_axis: 'Kleinster Wert im Diagramm. Standard: aus den Daten.',
       max_y_axis: 'Größter Wert im Diagramm. Standard: aus den Daten.',
@@ -339,7 +342,8 @@ const formSchema = (l) => {
     fold('rows', 'mdi:view-list', grid('', field('row_label', choice('name', 'icon', 'both'), 'name'), field('name_width', px(16, 300)),
       field('reading_position', choice('end', 'start'), 'end'), field('sort', choice('lowest', 'highest')),
       field('show_min_max', bool, true), field('show_scale', bool, true),
-      field('scale_min', box({ step: 1 })), field('scale_max', box({ step: 1 })), field('decimals', box({ min: 0, max: 2 })))),
+      field('scale_min', box({ step: 1 })), field('scale_max', box({ step: 1 })),
+      field('scale_reverse', bool, false), field('decimals', box({ min: 0, max: 2 })))),
     // several grids for the one chart object: activity_dot, which is not in it, sits next to fit_y_data
     fold('chart', 'mdi:chart-line', field('show_chart', bool, true),
       ifChart(grid('chart', field('min_y_axis', box({ step: 'any' })), field('max_y_axis', box({ step: 'any' })))),
@@ -387,7 +391,8 @@ const STYLE = `
   .name.ic span { overflow: hidden; text-overflow: ellipsis; }
   .sw { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
   .mn, .mx, .now { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
-  .mn, .now { text-align: right; }
+  .mn, .now, .flip .mx { text-align: right; }
+  .flip .mn { text-align: left; }
   .now { font-size: 15px; font-weight: 600; color: var(--primary-text-color); }
   .bar { position: relative; height: 8px; border-radius: 4px; background: var(--secondary-background-color); }
   .tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--divider-color); }
@@ -1129,13 +1134,14 @@ class TempRangeCard extends HTMLElement {
       suffix = isTemp && ['°C', '°F', undefined].includes(unit) ? '°' : unit ? ` ${unit}` : ''; // raw: esc() where it meets HTML
     }
     const hums = rows.map((x) => x.h).filter(Boolean), H = hums.length ? this._humScale(values(hums), band, c.humidity_scale_min, c.humidity_scale_max) : null;
-    const inBar = (S, col, x, color) => (S.band ? `<div class="band" style="left:${S.pos(band[0])}%;width:${S.pos(band[1]) - S.pos(band[0])}%"></div>` : '')
+    const comfort = ([l, r]) => `<div class="band" style="left:${l}%;width:${r - l}%"></div>`;
+    const inBar = (S, col, x, color) => (S.band ? comfort(S.ends(...band)) : '')
       + this._seg(S, col, x.mn, x.mx, color) + (x.now !== null ? `<div class="dot" style="left:${S.pos(x.now)}%"></div>` : '');
     const wetness = (v) => (v === null ? '' : v < band[0] ? ' dry' : v > band[1] ? ' wet' : '');
     // presets: the reading takes the bar colour once it leaves neutral grey (a battery's range can be a sliver)
     const tint = (v) => { const t = P && v !== null ? colorAt(stops, v) : null; return t && t !== rgb('#898781') ? ` style="color:${t}"` : ''; };
 
-    const start = c.reading_position === 'start', bare = c.show_min_max === false, strip = !!this._strips[this._mode]; // names pick their row only while the chart shows a strip
+    const start = c.reading_position === 'start', bare = c.show_min_max === false, flip = c.scale_reverse === true, strip = !!this._strips[this._mode]; // names pick their row only while the chart shows a strip
     let html = this._order.map((i) => {
       const x = rows[i], { r, now, h, name } = x, id = r.entity, off = odd.includes(r), active = strip && !!states[r.activity_entity] && this._hasHistory(r);
       const mn = fmt(x.mn, id), mx = fmt(x.mx, id), reading = now === null ? '–' : fmt(now, id) + (off ? ` ${x.unit}` : suffix), say = this._text('row', { name, now: reading, min: mn, max: mx });
@@ -1154,7 +1160,7 @@ class TempRangeCard extends HTMLElement {
       const nowDiv = `<div class="now${isHum && !off ? wetness(now) : ''}"${off ? '' : tint(now)}>${nowCell}</div>`;
       return `<div class="row${active && this._pick === i ? ' me' : ''}" data-entity="${esc(id)}">`
         + this._label(r, name, active ? [say, ...this._totals(r).map((t) => t.text)].join(', ') : say, active ? i : null) + (start ? nowDiv : '')
-        + (bare ? bars : `<div class="mn">${mn}</div>${bars}<div class="mx">${mx}</div>`) + `${start ? '' : nowDiv}</div>`;
+        + (bare ? bars : turn([`<div class="mn">${mn}</div>`, `<div class="mx">${mx}</div>`], flip).join(bars)) + `${start ? '' : nowDiv}</div>`;
     }).join('');
     const warn = (key, xs, vars) => { if (xs.length) html += `<div class="warn">${esc(this._text(key, { names: rows.filter((x) => xs.includes(x.r)).map((x) => x.name).join(', '), ...vars }))}</div>`; };
     warn('warn', other, { type: tx(this._hass.language, 'types', this._kind) ?? this._kind });
@@ -1165,7 +1171,7 @@ class TempRangeCard extends HTMLElement {
       const tick = (t) => formatNum(t, loc);
       html += `<div class="axis">${T.labels(suffix === ' %' ? suffix : '', tick)}</div>${H ? `<div class="axis haxis">${H.labels(' %', tick)}</div>` : ''}`;
     }
-    for (const [k, on] of Object.entries({ hum: !!H, start, bare, picked: strip && this._pick != null })) this._rowsEl.classList.toggle(k, on);
+    for (const [k, on] of Object.entries({ hum: !!H, start, bare, flip, picked: strip && this._pick != null })) this._rowsEl.classList.toggle(k, on);
     this._modeEl.classList.toggle('on', !!(c.chartOn && H));
     this._modeEl.querySelector('[data-mode="temp"]').textContent = unit && unit !== '%' ? unit : '°C';
     this._modeEl.setAttribute('aria-label', this._text('chart'));
@@ -1203,7 +1209,8 @@ class TempRangeCard extends HTMLElement {
 
   _scale(lo, hi, step) {
     const span = hi - lo || 1;
-    const pos = (v) => Math.max(0, Math.min(100, ((v - lo) / span) * 100));
+    const flip = this._config.scale_reverse === true; // high values on the left
+    const pos = (v) => { const p = Math.max(0, Math.min(100, ((v - lo) / span) * 100)); return flip ? 100 - p : p; };
     if (!(step > 0) || Math.abs(span) / step > MAX_TICKS) step = tickStep(Math.abs(span));
     const marks = [];
     for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9 && marks.length < MAX_TICKS; t += step) {
@@ -1213,18 +1220,20 @@ class TempRangeCard extends HTMLElement {
     }
     return {
       pos,
+      flip,
+      ends: (a, b) => turn([pos(a), pos(b)], flip), // of a range: left, right
       ticks: marks.map((t) => `<div class="tick" style="left:${pos(t)}%"></div>`).join(''),
-      labels: (last = '', f = String) => marks.map((t, i) => `<span style="left:${pos(t)}%">${f(t)}${i === marks.length - 1 ? last : ''}</span>`).join(''),
+      labels: (last = '', f = String) => turn(marks.map((t, i) => `<span style="left:${pos(t)}%">${f(t)}${i === marks.length - 1 ? last : ''}</span>`), flip).join(''), // from left to right, for _thinAxis
     };
   }
 
   // min–max segment, coloured by the stops it covers; without stops (types without a profile) the row colour
   _seg(S, stops, mn, mx, color) {
     if (mn === null || mx === null) return '';
-    let l = S.pos(mn), rr = S.pos(mx);
+    let [l, rr] = S.ends(mn, mx);
     if (rr - l < 2) { const m = (l + rr) / 2; l = m - 1; rr = m + 1; }
     const inside = stops && mx > mn ? stops.filter(([at]) => at >= mn && at <= mx).map(([at, col]) => `${rgb(col)} ${+(((at - mn) / (mx - mn)) * 100).toFixed(1)}%`) : [];
-    const bg = stops ? `linear-gradient(to right, ${[colorAt(stops, mn), ...inside, colorAt(stops, mx)].join(', ')})`
+    const bg = stops ? `linear-gradient(to ${S.flip ? 'left' : 'right'}, ${[colorAt(stops, mn), ...inside, colorAt(stops, mx)].join(', ')})`
       : HEX.test(color) ? rgb(color) : cssColor(color);
     return `<div class="seg" style="left:${l}%;width:${rr - l}%;background:${bg}"></div>`;
   }

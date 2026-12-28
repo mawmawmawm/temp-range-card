@@ -1,0 +1,17 @@
+temperature: name mx bars mn now | scale 26 24 22 20 18 / 70 % 60 50 40 30 | mirrored: true | labels from left to right, mirrored: true | otherwise different: nothing
+  colours: linear-gradient(to right, rgb(97,135,179), rgb(137,135,129) 18.2%, rgb(137,135,129) 54.5%, rgb(230,103,103) 90.9%, rgb(225,94,94)) -> linear-gradient(to left, rgb(97,135,179), rgb(137,135,129) 18.2%, rgb(137,135,129) 54.5%, rgb(230,103,103) 90.9%, rgb(225,94,94))
+fixed scale: name mx bar mn now | scale 22 21 20 19 | mirrored: true | labels from left to right, mirrored: true | otherwise different: nothing
+  colours: linear-gradient(to right, rgb(97,135,179), rgb(137,135,129) 18.2%, rgb(137,135,129) 54.5%, rgb(230,103,103) 90.9%, rgb(225,94,94)) -> linear-gradient(to left, rgb(97,135,179), rgb(137,135,129) 18.2%, rgb(137,135,129) 54.5%, rgb(230,103,103) 90.9%, rgb(225,94,94))
+humidity: name mx bar mn now | scale 70 % 60 50 40 30 | mirrored: true | labels from left to right, mirrored: true | otherwise different: nothing
+  colours: linear-gradient(to right, rgb(173,137,88), rgb(137,135,129) 18.5%, rgb(137,135,129) 92.6%, rgb(121,135,149)) -> linear-gradient(to left, rgb(173,137,88), rgb(137,135,129) 18.5%, rgb(137,135,129) 92.6%, rgb(121,135,149))
+battery: name mx bar mn now | scale 100 % 50 0 | mirrored: true | labels from left to right, mirrored: true | otherwise different: nothing
+  colours: linear-gradient(to right, rgb(198,47,47), rgb(198,47,47) 4.4%, rgb(208,138,46) 14.7%, rgb(137,135,129) 26.5%, rgb(137,135,129)) -> linear-gradient(to left, rgb(198,47,47), rgb(198,47,47) 4.4%, rgb(208,138,46) 14.7%, rgb(137,135,129) 26.5%, rgb(137,135,129))
+no profile: name mx bar mn now | scale 100 50 0 | mirrored: true | labels from left to right, mirrored: true | otherwise different: nothing
+  colours: rgb(42, 120, 214) -> rgb(42, 120, 214)
+reading at the start: name now mx bar mn | scale 100 % 50 0 | mirrored: true | labels from left to right, mirrored: true | otherwise different: nothing
+  colours: linear-gradient(to right, rgb(198,47,47), rgb(198,47,47) 4.4%, rgb(208,138,46) 14.7%, rgb(137,135,129) 26.5%, rgb(137,135,129)) -> linear-gradient(to left, rgb(198,47,47), rgb(198,47,47) 4.4%, rgb(208,138,46) 14.7%, rgb(137,135,129) 26.5%, rgb(137,135,129))
+no numbers: name bar now | scale 100 % 50 0 | mirrored: true | labels from left to right, mirrored: true | otherwise different: nothing
+  colours: linear-gradient(to right, rgb(198,47,47), rgb(198,47,47) 4.4%, rgb(208,138,46) 14.7%, rgb(137,135,129) 26.5%, rgb(137,135,129)) -> linear-gradient(to left, rgb(198,47,47), rgb(198,47,47) 4.4%, rgb(208,138,46) 14.7%, rgb(137,135,129) 26.5%, rgb(137,135,129))
+false: as before true
+null: as before true
+bogus: as before true

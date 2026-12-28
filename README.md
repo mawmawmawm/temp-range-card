@@ -654,6 +654,30 @@ chart:
 
 <br clear="right">
 
+### High values on the left
+
+`scale_reverse: true` turns the bars around: high values left, low ones right, for any kind of sensor. A battery then drains from left to right, the way time runs in the chart. The two numbers change sides with the bars, so the highest value is the left one.
+
+<img align="right" width="372" alt="Battery card with 100 % on the left and 0 on the right, lowest level first" src="images/reversed.png">
+
+<!-- picture: reversed.png -->
+```yaml
+type: custom:temp-range-card
+title: Batteries
+icon: mdi:battery
+show_chart: false
+sort: lowest
+scale_reverse: true
+entities:
+  - entity: sensor.front_door_battery
+  - entity: sensor.hall_motion_battery
+  - entity: sensor.bedroom_window_battery
+  - entity: sensor.picture_frame_battery
+  - entity: sensor.kids_thermometer_battery
+```
+
+<br clear="right">
+
 ### Chart height and axis
 
 `height` is in px. `min_y_axis` and `max_y_axis` are hard limits, a curve that goes beyond them is cut off. With `fit_y_data: true` the axis grows instead. Here it should run from 20 to 21 °C, but someone was baking.
@@ -809,6 +833,7 @@ Every sensor that any of the keys reaches, as in the target of an action.
 |---|---|---|
 | `show_scale` | `true` | scale row under the bars |
 | `scale_min`, `scale_max` | from the data | fixed scale; otherwise floor(lowest) … ceil(highest), ticks every 1/2/5/10/20/50/… |
+| `scale_reverse` | `false` | `true`: high values on the left, also on the humidity bars; the chart stays as it is |
 | `stops` | see below | bar colours `[[value, '#hex'], …]` in the card's unit, lowest value first, interpolated; the same value twice makes a hard edge; hex colours only (*YAML only*) |
 
 Default `stops` (°C): `[[14, '#1c5cab'], [17, '#3987e5'], [19, '#898781'], [21, '#898781'], [23, '#e66767'], [26, '#c62f2f']]`. Sensors in °F get the same stops converted.

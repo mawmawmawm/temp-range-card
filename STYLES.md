@@ -823,6 +823,7 @@ entities:
 | `.total` | total above the chart |
 
 - The colours in `.seg` and `.name` are set on the element, so replacing them needs `!important`.
+- With `scale_reverse: true`, `.mx` comes before `.mn`. Looks that give them a fixed `grid-column` or turn the bar upright are made for the normal direction.
 - `.row` has no box of its own (the cells sit directly in the grid), so a background or border on it does nothing. Style the cells.
 - The curves are drawn on a canvas, so CSS cannot pick a single one; use `color` per row and the `chart` options. A `filter` on `.chart` works on all of it.
 - Style missing, or only there after some reloads? card-mod was loaded after the card. Load it with `frontend: extra_module_url:` in `configuration.yaml`, as its README describes.
