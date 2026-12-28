@@ -1,5 +1,6 @@
 // Min and max (and the activity) when things go wrong or lag behind: a request without an answer, an answer that comes late, a peak the
-// statistics do not have yet, and a row with only one of min_entity and max_entity.
+// statistics do not have yet, a recorder that fails for longer than the window, a sensor that changes its unit, and a row with only one of
+// min_entity and max_entity.
 const { JSDOM } = require('jsdom');
 const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
@@ -72,6 +73,31 @@ const set = async (c, h) => { c.hass = h; await settle(); };
   for (let i = 1; i <= 100; i += 1) { clock += 18 * MIN; await set(c, hass(20 + (i % 2) / 10)); c._fetching = false; if (i === 77 || i === 82) without.push(`after ${Math.round(i * 0.3)} h max ${text(c, 'mx')}`); }
   console.log('30 h without statistics |', without.join(' | '), '| periods kept', c._live['sensor.a'].length); c.remove(); answers = {};
 
+  // the recorder fails for longer than the window: no average from a time that is over, min and max from the card's own readings
+  const all = (x) => `${text(x, 'now')} min ${text(x, 'mn')} max ${text(x, 'mx')} ${text(x, 'mean') || 'no average'}`;
+  const good = async () => ({ min: 15, max: 25, mean: 18 }), down = async () => { throw new Error('down'); }; const gone = [];
+  answers = { 'sensor.a': good };
+  c = await mount({ hours: 1, show_mean: true, entities: ['sensor.a'] }, hass(20)); gone.push(`start ${all(c)}`);
+  answers = { 'sensor.a': down };
+  for (let i = 1; i <= 13; i += 1) { clock += 6 * MIN; await set(c, hass(20 + i / 2)); if (i === 9 || i === 13) gone.push(`${i * 6} min ${all(c)}`); }
+  answers = { 'sensor.a': good }; clock += 6 * MIN; await set(c, hass(21)); gone.push(`recorder back ${all(c)}`);
+  clock += 300 * MIN; let wake; answers = { 'sensor.a': () => new Promise((yes) => { wake = yes; }) }; await set(c, hass(21.1)); gone.push(`asleep for 5 h, asking ${all(c)}`);
+  wake({ min: 20, max: 22, mean: 21 }); await settle(); gone.push(`answered ${all(c)}`);
+  console.log(`recorder fails, 1 h     | ${gone.join(' | ')}`); c.remove();
+
+  // a sensor changes its unit while the card is open: nothing in the old unit stays, nor comes with a late answer
+  const unit = (v, u) => { const h = hass(v); h.states['sensor.a'] = s('sensor.a', v, { unit_of_measurement: u }); return h; };
+  const F = { min: 59, max: 77, mean: 64.4 }, one = { show_mean: true, entities: ['sensor.a'] }; const units = [];
+  answers = { 'sensor.a': good }; c = await mount(one, unit(20, '°C')); units.push(all(c));
+  await set(c, unit('unavailable', undefined)); answers = { 'sensor.a': async () => F };
+  asked = []; await set(c, unit(68, '°F')); units.push(`°F ${all(c)}, asked ${asked.length}`);
+  clock += 6 * MIN; await set(c, unit(68.1, '°F')); units.push(`6 min later ${all(c)}`);
+  const slow = []; answers = { 'sensor.a': () => new Promise((yes) => slow.push(yes)) };
+  clock += 6 * MIN; await set(c, unit(68.2, '°F')); await set(c, unit(20, '°C')); units.push(`°C while asking ${all(c)}`);
+  slow[0](F); await settle(); units.push(`the answer in °F ${all(c)}`);
+  slow[1]({ min: 15, max: 25, mean: 18 }); await settle(); units.push(`the one in °C ${all(c)}`);
+  console.log(`another unit            | ${units.join(' | ')}`); c.remove(); answers = {};
+
   // the activity's history, answered after 7 min: used, and the time since then is asked for right away
   const log = [], since = (m) => (clock - Date.parse(m.start_time)) / MIN; let late;
   const door = (state) => ({ ...hass(20), config: { version: '2026.12.0' }, states: { ...hass(20).states, 'binary_sensor.door': { entity_id: 'binary_sensor.door', state, last_updated: new Date(clock).toISOString(), attributes: {} } },
@@ -93,6 +119,6 @@ const set = async (c, h) => { c.hass = h; await settle(); };
   await set(c, hass(20)); console.log('min_entity, no statistics |', shown(c), '| hint', text(c, 'warn') || 'none'); c.remove();
 
   console.log('expect: rows after 10 s with – for sensor.b; an open request is not repeated, a late answer still shown, lost after 15 min; an older answer never replaces a newer one;'
-    + ' old config ignored; 25 and 16 stay for an hour, then the statistics decide; without statistics for a day; late history used and continued from 1 min before it was asked; own sensor plus statistics');
+    + ' old config ignored; 25 and 16 stay for an hour, then the statistics decide; without statistics for a day; after a window without the recorder no average, 21.5 and 26.5 are what the card saw itself; 59 to 77 right after the change to °F, never 15, 20 or 25; late history used and continued from 1 min before it was asked; own sensor plus statistics');
   process.exit(0);
 })();

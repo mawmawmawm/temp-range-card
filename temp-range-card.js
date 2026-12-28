@@ -535,6 +535,7 @@ class TempRangeCard extends HTMLElement {
     this._config.chartOn = config.chart !== false && config.show_chart !== false;
     this._stats = {};
     this._live = {}; // per sensor: lowest and highest reading of the last few periods
+    this._units = {}; // per sensor: the unit these two are in
     this._fails = 0; // statistics requests in a row
     this._resolvedFor = null;
     this._modeKey = `temp-range-card:mode:${config.title || ''}:${this._explicit.map((r) => r.entity).join(',')}${inc != null ? `:${JSON.stringify(inc)}` : ''}`;
@@ -780,6 +781,7 @@ class TempRangeCard extends HTMLElement {
 
   _update() {
     if (!this._hass || !this._config) return;
+    this._checkUnits();
     if (this._needsStats && Date.now() - this._fetchedAt > REFRESH_MS) this._fetch();
     if (this._config.chartOn && drawsStrip(this._hass) && Date.now() - this._activityAt > REFRESH_MS) this._fetchActivity();
     const seen = this._ids.map((id) => this._hass.states[id]), old = this._seen;
@@ -788,6 +790,18 @@ class TempRangeCard extends HTMLElement {
     const moved = Date.now() - this._sortedAt > REFRESH_MS && this._sortRows();
     if (moved) this._showActivity(); // its lines are in the rows' order
     else if (!old || seen.some((s, i) => s !== old[i])) this._render();
+  }
+
+  // a sensor's unit can be changed while the card is open: what is known of it so far is in the old one
+  _checkUnits() {
+    for (const id of this._ids) {
+      const unit = this._hass.states[id]?.attributes.unit_of_measurement, old = this._units[id];
+      if (!unit || unit === old) continue;
+      this._units[id] = unit;
+      if (!old) continue;
+      for (const known of [this._stats, this._live, this._open]) delete known[id];
+      this._fetchedAt = 0;
+    }
   }
 
   // sort: lowest or highest reading first; rows without one, or in another unit, last. Only now and then, so that no row moves
@@ -833,12 +847,13 @@ class TempRangeCard extends HTMLElement {
     try {
       const ids = [...new Set([...this._rows.filter((r) => this._asks(r)).map((r) => r.entity), ...this._rows.map((r) => r.hum)])].filter((id) => this._hass.states[id]);
       const res = await Promise.all(ids.map((id) => {
-        const unit = this._hass.states[id].attributes.unit_of_measurement;
+        const unit = this._hass.states[id].attributes.unit_of_measurement, known = this._units[id];
         return this._ask(id, {
           type: 'recorder/statistic_during_period', statistic_id: id, types: ['min', 'max', ...(this._config.show_mean === true ? ['mean'] : [])], rolling_window: { duration: { hours: this._hours() } },
           ...(['°C', '°F', 'K'].includes(unit) ? { units: { temperature: unit } } : {}),
         }, (stats, asked) => {
-          this._stats[id] = stats;
+          if (known !== this._units[id]) return; // still in the old unit
+          this._stats[id] = { ...stats, asked };
           const keep = Math.min(1, this._hours()) * HOUR_MS;
           this._live[id] = this._live[id]?.filter((x) => (x.period + 1) * PERIOD_MS + keep > asked); // the rest is in the statistics now
           if (!this._fetching) this._render(); // a late one
@@ -847,11 +862,23 @@ class TempRangeCard extends HTMLElement {
       if (token !== this._token) return;
       this._fails = res.includes(null) ? this._fails + 1 : 0;
       if (this._fails) this._fetchedAt = Date.now() - REFRESH_MS + pause(this._fails);
+      this._dropOld(ids);
       this._rowsEl.classList.remove('loading');
       this._render();
     } finally {
       this._fetching = false;
-      if (token !== this._token) this._update();
+      if (token !== this._token || !this._fetchedAt) this._update(); // other rows or another unit meanwhile
+    }
+  }
+
+  // Statistics that got no newer answer for a whole window say nothing about the current one: no mean then, min and max from the
+  // card's own readings. Only after a request, so that a page that was asleep does not lose them while it asks.
+  _dropOld(ids) {
+    const start = Date.now() - this._hours() * HOUR_MS;
+    for (const id of ids) {
+      if (!(this._stats[id]?.asked < start)) continue;
+      this._stats[id] = { asked: 0, own: true };
+      this._live[id] = this._live[id]?.filter((x) => (x.period + 1) * PERIOD_MS > start);
     }
   }
 
@@ -1128,8 +1155,11 @@ class TempRangeCard extends HTMLElement {
 
   // live value plus the statistics' min/max, widened by the live value and the readings the statistics do not have yet
   _range(id) {
-    const now = num(this._hass.states[id]), { min, max, mean } = this._stats[id] || {}, live = this._live[id] || [];
-    const widen = (f, v, k) => (Number.isFinite(v) ? f(v, now ?? v, ...live.map((x) => x[k])) : null);
+    const now = num(this._hass.states[id]), { min, max, mean, own } = this._stats[id] || {}, live = this._live[id] || [];
+    const widen = (f, v, k) => {
+      const all = [v, now, ...live.map((x) => x[k])].filter(Number.isFinite);
+      return (own || Number.isFinite(v)) && all.length ? f(...all) : null;
+    };
     return { now, avg: Number.isFinite(mean) ? mean : null, mn: widen(Math.min, min, 'min'), mx: widen(Math.max, max, 'max') };
   }
 
@@ -1172,7 +1202,7 @@ class TempRangeCard extends HTMLElement {
     // the mean over `hours`: a triangle on the bar, the number right of it, left past 60 %; all of them left when one has to and all have the room
     // with a °C / % switch: on the bar of the chart's values
     const means = c.show_mean === true, wet = !!(H && c.chartOn && this._mode === 'hum');
-    const spots = rows.map((x) => (wet ? x.h && [H, x.h.avg] : !odd.includes(x.r) && [T, x.avg])).filter((x) => x && x[1] !== null).map(([S, v]) => S.pos(v));
+    const spots = (means ? rows : []).map((x) => (wet ? x.h && [H, x.h.avg] : !odd.includes(x.r) && [T, x.avg])).filter((x) => x && x[1] !== null).map(([S, v]) => S.pos(v));
     const left = spots.some((at) => at > 60) && spots.every((at) => at >= 40);
     const mean = (S, { avg }, id, f) => (!means || avg === null || wet !== (S === H) ? '' : `<div class="mean${left || S.pos(avg) > 60 ? ' left' : ''}" style="left:${S.pos(avg)}%"><span>Ø ${f(avg, id)}</span></div>`);
     const spoken = (avg, id, f) => (means && avg !== null ? `, ${this._text('mean', { mean: f(avg, id) })}` : ''); // for screen readers, whichever bar has the mark

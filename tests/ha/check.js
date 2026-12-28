@@ -66,8 +66,8 @@ const api = async (route, body, form) => {
   await page.reload(); // now with everything there
 
   phase = 'CARD';
-  await until('cards', () => page.evaluate(() => cards().length === 3), 60);
-  await until('rows with min and max', () => page.evaluate(() => cards().every((c) => !c.shadowRoot.querySelector('.rows.loading') && [...c.shadowRoot.querySelectorAll('.mn, .mx')].every((x) => /\d/.test(x.textContent)))));
+  await until('cards', () => page.evaluate(() => cards().length === 4), 60);
+  await until('rows with min and max', () => page.evaluate(() => cards().every((c) => !c.shadowRoot.querySelector('.rows.loading') && [...c.shadowRoot.querySelectorAll('.row:not([data-entity$=new_temperature]) :is(.mn, .mx)')].every((x) => /\d/.test(x.textContent)))));
   await until('charts', () => page.evaluate(() => cards().every((c) => all('canvas', c._charts.temp.shadowRoot).length)));
   await sleep(1500); // the curves' animation
   check('no error cards', !(await page.evaluate(() => all('hui-error-card').length)));
@@ -77,6 +77,23 @@ const api = async (route, body, form) => {
   const whole = (ls) => names(ls) === 'Bedroom,Living room,Kitchen' && ls.every((l) => l.share > 0.7);
   const pick = () => page.evaluate(() => { const c = cards()[0]; return c._pick == null ? null : c._rows[c._pick].name; });
   const row = (name) => page.locator('temp-range-card').first().locator('.name', { hasText: name });
+  // the average: Home Assistant's own, against the demo data's (reading - swing / 2), and the mark where the scale has that number
+  const means = (n) => page.evaluate((i) => Object.fromEntries([...cards()[i].shadowRoot.querySelectorAll('.row')].map((r) => {
+    const m = r.querySelector('.mean'); if (!m) return [r.dataset.entity.split('.')[1], null];
+    const wet = !!m.closest('.hbar'), scale = [...cards()[i].shadowRoot.querySelectorAll(wet ? '.haxis span' : '.axis:not(.haxis) span')].map((s) => [parseFloat(s.style.left), parseFloat(s.textContent)]), [a, b] = [scale[0], scale.at(-1)];
+    return [r.dataset.entity.split('.')[1], { wet, value: parseFloat(m.textContent.replace('Ø', '')), scale: a[1] + ((parseFloat(m.style.left) - a[0]) * (b[1] - a[1])) / (b[0] - a[0]) }];
+  })), n);
+  const mean = (got, want, wet = false, off = 0.1) => (want === null ? got === null : !!got && got.wet === wet && Math.abs(got.value - want) <= off && Math.abs(got.scale - want) <= off);
+  const right = (got, want, ...more) => Object.keys(got).length === Object.keys(want).length && Object.entries(want).every(([k, v]) => mean(got[k], v, ...more));
+  const rooms = { living_room_temperature: 20.8, kitchen_temperature: 21.7, bedroom_temperature: 18.5, office_temperature: 20 };
+  check('averages', right(await means(0), rooms), JSON.stringify(await means(0)));
+  check('averages turned around, none for a sensor without statistics', right(await means(3), { cellar_temperature: 11, new_temperature: null }), JSON.stringify(await means(3)));
+  check('no averages unless asked for', !(await page.evaluate(() => [1, 2].some((i) => cards()[i].shadowRoot.querySelector('.mean')))));
+  await page.locator('temp-range-card').first().locator('[data-mode="hum"]').click();
+  check('average of the humidity with the % chart', right(await means(0), { living_room_temperature: 42, kitchen_temperature: null, bedroom_temperature: null, office_temperature: null }, true, 0.5), JSON.stringify(await means(0)));
+  await page.locator('temp-range-card').first().locator('[data-mode="temp"]').click();
+  await sleep(1000); // the chart is back in its place
+
   if (strips) {
     const ls = await until('activity lines', async () => { const x = await lines(); return x.length && x; }).catch(() => []);
     check('activity lines drawn, in the order of the rows', whole(ls), JSON.stringify(ls));
@@ -133,8 +150,14 @@ const api = async (route, body, form) => {
   const reading = () => page.evaluate(() => [...(cards()[0]?.shadowRoot.querySelectorAll('.row') || [])].find((r) => r.textContent.includes('Living room'))?.textContent || '');
   await until('new reading', async () => (await reading()).includes('24.7°'), 10).catch(() => {});
   check('a new reading arrives, also in max', (await reading()).split('24.7').length === 3, await reading());
+  check('its average stays', right(await means(0), rooms), JSON.stringify(await means(0)));
+  for (const [name, state] of [['cellar', '53.6'], ['new', '55.4']]) await api(`/api/states/sensor.${name}_temperature`, { state, attributes: { friendly_name: name, unit_of_measurement: '°F', device_class: 'temperature', state_class: 'measurement' } });
+  const cellar = () => page.evaluate(() => Object.fromEntries(['now', 'mn', 'mx', 'mean'].map((k) => [k, parseFloat(cards()[3].shadowRoot.querySelector(`.row .${k}`)?.textContent.replace('Ø', ''))])));
+  const inF = (x) => Object.entries({ now: 53.6, mn: 49.8, mx: 53.8, mean: 51.8 }).every(([k, v]) => Math.abs(x[k] - v) <= 0.2);
+  await until('°F', async () => inF(await cellar()), 10).catch(() => {});
+  check('a sensor changed to °F: reading, min, max and average', inF(await cellar()), JSON.stringify(await cellar()));
   check('rows do not move with it', String(await page.evaluate(() => rowNames())) === 'Bedroom,Office,Living room,Kitchen', await page.evaluate(() => rowNames()));
-  check('all cards still there', await page.evaluate(() => cards().length === 3 && !all('hui-error-card').length));
+  check('all cards still there', await page.evaluate(() => cards().length === 4 && !all('hui-error-card').length));
   check('no errors in the browser', !errors.length, `\n${errors.join('\n')}`);
 
   // very narrow cards: every reading inside its card, nothing on top of each other

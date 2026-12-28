@@ -7,6 +7,7 @@ views:
           - type: custom:temp-range-card
             title: Activity
             sort: lowest
+            show_mean: true
             chart: { height: 248 }
             entities:
               - { entity: sensor.living_room_temperature, name: Living room, activity_entity: climate.living_room, humidity_entity: sensor.living_room_humidity }
@@ -21,3 +22,9 @@ views:
           - type: custom:temp-range-card
             title: Batteries
             entities: [sensor.door_battery, sensor.window_battery]
+      - cards:
+          - type: custom:temp-range-card
+            title: Averages
+            show_mean: true
+            scale_reverse: true
+            entities: [sensor.cellar_temperature, sensor.new_temperature]

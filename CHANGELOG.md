@@ -8,19 +8,21 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - **`show_min_max: false`** leaves out the min and max numbers. The row is name, bar and current reading, and the bar gets the room: 198 instead of 128 px on a 380 px card ([#7](https://github.com/mawmawmawm/temp-range-card/issues/7)). Default `true`, as before.
 - **`activity_ignore`** on a row leaves short times out of the [activity strip](README.md#activity-strip) and its total, e.g. `activity_ignore: 2` for everything under 2 minutes. Meant for radiator thermostats that report heating while they only exercise their valve. Default: every time shows, as before.
 - **`scale_reverse: true`** turns the bars around: high values on the left, low ones on the right, e.g. for a list of low batteries. Works for every kind of sensor and also on the humidity bars; the chart stays as it is ([#8](https://github.com/mawmawmawm/temp-range-card/issues/8)). Default `false`, as before.
-- **`show_mean: true`** marks the average over the card's time window on every bar, a small triangle with `Ø 20.3` next to it. For values with peaks, such as CO2 or a radiator valve, and for long windows; over a day of room temperatures it is close to the middle of the bar. With humidity it moves with the °C / % switch. No extra request to Home Assistant ([#9](https://github.com/mawmawmawm/temp-range-card/issues/9)). Default `false`, as before.
+- **`show_mean: true`** marks the average over the card's time window on every bar, a small triangle with `Ø 20.3` next to it. For values with peaks, such as CO2 or a radiator valve, and for long windows; over a day of room temperatures it is close to the middle of the bar. With humidity it moves with the °C / % switch. It comes with the same request as min and max; only rows with their own `min_entity` and `max_entity` need one more ([#9](https://github.com/mawmawmawm/temp-range-card/issues/9)). Default `false`, as before.
 - **`dot_ring_color`** sets the colour of the ring around the reading's dot for one card, e.g. `blue`, `'#2a78d6'` or `transparent` for none. Default: black, or the theme's `trc-dot-ring-color`.
 - `color` and `activity_color` take the names of Home Assistant's colour picker, e.g. `teal` or `deep-purple`.
 - Home Assistant suggests the card when you add one by entity and pick a temperature sensor: the sensor alone, or with the other rooms. Needs a Home Assistant version that has these suggestions.
 
 ### Fixed
 - `color: red` was one red in the chart and another in the row: the chart took it from the theme, the row from CSS. Both now use the theme's, so names like `red` or `green` can look slightly different in rows and activity lines. Hex colours stay as they are.
-- Bars of sensors without their own colours (power, illuminance, …) take a row colour given as a name. Until now only hex worked there.
-- A chart that cannot be made is tried again after 30 seconds, then 1, 2, 4 and 5 minutes. Until now it was tried with every update of Home Assistant, with a warning in the browser's console each time.
+- Bars of sensors without their own colours (power, illuminance, …) take a row colour given as a name.
+- A chart that cannot be made is tried again after 30 seconds, then 1, 2, 4 and 5 minutes.
 - On cards narrower than about 300 px the readings were cut off at the edge, also in the card picker's preview. The names now give way.
 - When Home Assistant's recorder was some minutes behind, a peak could disappear from min and max until it caught up. The card now keeps its own readings for an hour, and for up to a day while there are no statistics at all.
+- A sensor whose unit you change in Home Assistant, e.g. from °C to °F, gets its new min and max at once.
+- When the recorder fails for longer than the card's time window, min and max come from the readings the card has seen itself, and there is no average.
 - An answer from the recorder that took more than 15 minutes could replace a newer one until the next refresh.
-- A new language or number format shows at once. Until now it took the next reading.
+- A new language or number format shows at once.
 - An empty list of sensors (`entities: []`) is no longer an error, the card says "No sensors." `auto-entities` hands over an empty list when nothing matches, and always at first when it works with a template. The card then stayed on its error, even after sensors arrived, or kept showing the last one.
 - `humidity_comfort` with a single number, e.g. `50`, broke the card, and `[60, 40]` drew no band and wrong colours. Anything but two rising numbers from 0 to 100 now gives the default, 40 to 60.
 - `stops` that were not listed from low to high gave wrong bar colours. The card now sorts them.

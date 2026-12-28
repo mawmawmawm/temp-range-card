@@ -13,12 +13,14 @@ from homeassistant.components.recorder.db_schema import Statistics, StatisticsSh
 from homeassistant.components.recorder.models import StatisticMeanType
 from homeassistant.util import dt as dt_util
 
-# reading now, swing over the day, unit, device class
+# reading now, swing over the day (None: a new sensor without a past), unit, device class. The average of a day is reading - swing / 2
 SENSORS = {
     "living_room_temperature": (21.4, 1.2, "°C", "temperature"),
     "kitchen_temperature": (22.6, 1.8, "°C", "temperature"),
     "bedroom_temperature": (18.9, 0.8, "°C", "temperature"),
     "office_temperature": (20.3, 0.6, "°C", "temperature"),
+    "cellar_temperature": (12.0, 2.0, "°C", "temperature"),
+    "new_temperature": (13.0, None, "°C", "temperature"),
     "living_room_humidity": (45.0, 6.0, "%", "humidity"),
     "door_battery": (80.0, 3.0, "%", "battery"),
     "window_battery": (12.0, 4.0, "%", "battery"),
@@ -55,8 +57,9 @@ async def async_setup(hass, config):
             "unit_class": "temperature" if kind == "temperature" else "unitless",
             "unit_of_measurement": unit,
         }
-        recorder.async_import_statistics(meta, list(past(value, swing, 5, 300)), StatisticsShortTerm)
-        recorder.async_import_statistics(meta, list(past(value, swing, 60, 31 * 24)), Statistics)
+        if swing is not None:
+            recorder.async_import_statistics(meta, list(past(value, swing, 5, 300)), StatisticsShortTerm)
+            recorder.async_import_statistics(meta, list(past(value, swing, 60, 31 * 24)), Statistics)
         attributes = {"friendly_name": name.replace("_", " ").capitalize(), "unit_of_measurement": unit, "device_class": kind, "state_class": "measurement"}
         hass.states.async_set(entity_id, str(value), attributes)
 
