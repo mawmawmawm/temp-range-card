@@ -32,8 +32,9 @@ const api = async (route, body, form) => {
   console.log(`Home Assistant ${version}${strips ? '' : ': too old for the activity strip, the card has to work without it'}`);
 
   browser = await chromium.launch({ executablePath: process.env.TRC_CHROME || undefined });
-  const page = await browser.newPage({ viewport: { width: 1300, height: 900 } });
-  page.on('pageerror', (e) => errors.push(e.stack || e.message));
+  // no service worker: when it takes over on a first visit, Home Assistant reloads the page, in the middle of the checks
+  const page = await browser.newPage({ serviceWorkers: 'block', viewport: { width: 1300, height: 900 } });
+  page.on('pageerror', (e) => { if (!/reading 'addEventListener'\)\n.*\/frontend_latest\/app\./.test(e.stack)) errors.push(e.stack || e.message); }); // Home Assistant itself misses its service worker
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && /temp-range-card/.test(m.text() + m.location().url)) errors.push(m.text()); });
   const signedIn = [(t) => localStorage.setItem('hassTokens', t), JSON.stringify({ ...tokens, hassUrl: url, clientId: client, expires: Date.now() + tokens.expires_in * 1000 })];
   await page.addInitScript(...signedIn);
