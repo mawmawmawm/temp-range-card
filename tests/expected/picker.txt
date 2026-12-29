@@ -1,4 +1,4 @@
-console: %c Temperature Range Card %c X.Y.Z %c https://github.com/mawmawmawm/temp-range-card | lines 1 | a style for each %c true
+console: %cTemperature Range Card%cX.Y.Z 18° %c      %c●%c          %c 24° %chttps://github.com/mawmawmawm/temp-range-card | lines 1 | a style for each %c true
 link: https://github.com/mawmawmawm/temp-range-card
 one of ten rooms: All rooms [Attic Bath Cellar Den Entrance Foyer Garage Hall] | - [sensor.bath]
 a room past the eighth: All rooms [Attic Bath Cellar Den Entrance Foyer Garage Lounge] | - [sensor.lounge]

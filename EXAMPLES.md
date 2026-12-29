@@ -3,7 +3,7 @@
 YAML for Home Assistant dashboards, with a picture for every option. A script takes the pictures from the code next to them, with demo data; if the two disagree, that is a bug. What the options do in detail: [README](README.md#options). Other looks: [STYLES.md](STYLES.md).
 
 - **[Chart and activity](#chart-and-activity):** [Heating and open windows](#heating-and-open-windows) · [CO2 and open windows](#co2-and-open-windows) · [Dryer, washing machine and other states](#dryer-washing-machine-and-other-states) · [Ignore short heating times](#ignore-short-heating-times) · [Thermostats without hvac_action, and Evohome](#thermostats-without-hvac_action-and-evohome) · [Any moment of the day](#any-moment-of-the-day) · [Daily min and max since midnight](#daily-min-and-max-since-midnight) · [Chart height and axis](#chart-height-and-axis)
-- **[Rows](#rows):** [Names, icons and colours](#names-icons-and-colours) · [Current reading on the left](#current-reading-on-the-left) · [Hide the min and max numbers](#hide-the-min-and-max-numbers) · [Average per row](#average-per-row) · [High values on the left](#high-values-on-the-left) · [Sensors by area, floor or label](#sensors-by-area-floor-or-label)
+- **[Rows](#rows):** [Names, icons and colours](#names-icons-and-colours) · [More space between the rows](#more-space-between-the-rows) · [Current reading on the left](#current-reading-on-the-left) · [Hide the min and max numbers](#hide-the-min-and-max-numbers) · [Average per row](#average-per-row) · [High values on the left](#high-values-on-the-left) · [Sensors by area, floor or label](#sensors-by-area-floor-or-label)
 - **[Layout](#layout):** [On a phone, inside a section](#on-a-phone-inside-a-section) · [On a tablet](#on-a-tablet) · [Without chart, humidity, scale or frame](#without-chart-humidity-scale-or-frame)
 - **[Sensors](#sensors):** [Humidity](#humidity) · [Batteries](#batteries) · [PM2.5, power and other sensors](#pm25-power-and-other-sensors)
 - **[Scale and colours](#scale-and-colours):** [Fixed scale](#fixed-scale) · [Fahrenheit and your own colours](#fahrenheit-and-your-own-colours) · [Ring around the dot](#ring-around-the-dot)
@@ -241,6 +241,27 @@ entities:
 chart:
   min_y_axis: 18
   max_y_axis: 24
+```
+
+<br clear="right">
+
+### More space between the rows
+
+The rows stand close together, so that many sensors fit on a small card. `row_gap` gives them more room, in px; the default is 8.
+
+<img align="right" width="372" alt="Rows with 20 px between them" src="images/row-gap.png">
+
+<!-- picture: row-gap.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+row_gap: 20
+humidity: false
+show_chart: false
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.bedroom_temperature
 ```
 
 <br clear="right">

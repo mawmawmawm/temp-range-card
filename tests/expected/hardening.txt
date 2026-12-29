@@ -9,16 +9,21 @@ decimals: 1.7                      | img: false | now: 20.4° | ticks: 6 | ws ho
 decimals: "2"                      | img: false | now: 20.40° | ticks: 6 | ws hours: 24 | fast: true 
 scale_max: 1e12                    | img: false | now: 20.4° | ticks: 2 | ws hours: 24 | fast: true 
 scale_min/max as text              | img: false | now: 20.4° | ticks: 3 | ws hours: 24 | fast: true 
-{}                                 | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px
-{"scale_max":25}                   | axis: 23 24 25 | dot: 100% | name: 100px
-{"scale_max":26}                   | axis: 24 25 26 | dot: 100% | name: 100px
-{"scale_max":27}                   | axis: 26 27 | dot: 100% | name: 100px
-{"scale_min":40}                   | axis: 40 41 42 | dot: 0% | name: 100px
-{"scale_min":30,"scale_max":10}    | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px
-{"scale_min":28,"scale_max":28}    | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px
-{"name_width":-50}                 | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px
-{"name_width":"wide"}              | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px
-{"name_width":400}                 | axis: 26 27 28 29 30 31 | dot: 40% | name: 400px
+{}                                 | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px | gap: default
+{"scale_max":25}                   | axis: 23 24 25 | dot: 100% | name: 100px | gap: default
+{"scale_max":26}                   | axis: 24 25 26 | dot: 100% | name: 100px | gap: default
+{"scale_max":27}                   | axis: 26 27 | dot: 100% | name: 100px | gap: default
+{"scale_min":40}                   | axis: 40 41 42 | dot: 0% | name: 100px | gap: default
+{"scale_min":30,"scale_max":10}    | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px | gap: default
+{"scale_min":28,"scale_max":28}    | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px | gap: default
+{"name_width":-50}                 | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px | gap: default
+{"name_width":"wide"}              | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px | gap: default
+{"name_width":400}                 | axis: 26 27 28 29 30 31 | dot: 40% | name: 400px | gap: default
+{"row_gap":20}                     | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px | gap: 20px
+{"row_gap":"0"}                    | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px | gap: 0px
+{"row_gap":-5}                     | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px | gap: default
+{"row_gap":"wide"}                 | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px | gap: default
+{"row_gap":1000000000}             | axis: 26 27 28 29 30 31 | dot: 40% | name: 100px | gap: 200px
 {}                                                 | axis: 30 40 50 60 70 % | band: left:25%;width:50%
 {"humidity_comfort":[45,55]}                       | axis: 30 40 50 60 70 % | band: left:37.5%;width:25%
 {"humidity_comfort":["45","55"]}                   | axis: 30 40 50 60 70 % | band: left:37.5%;width:25%

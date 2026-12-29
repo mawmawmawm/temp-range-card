@@ -129,10 +129,10 @@ It also works without YAML: the card picker creates a card with one temperature 
 [EXAMPLES.md](EXAMPLES.md) has a picture and the YAML for every option:
 
 <p align="center">
-<a href="EXAMPLES.md#heating-and-open-windows"><img src="images/activity.png" width="24.2%" alt="Heating and open windows"></a>
-<a href="EXAMPLES.md#on-a-phone-inside-a-section"><img src="images/section.png" width="18.1%" alt="On a phone, inside a section"></a>
-<a href="EXAMPLES.md#batteries"><img src="images/batteries.png" width="23.3%" alt="Batteries"></a>
-<a href="EXAMPLES.md#humidity"><img src="images/humidity-card.png" width="26.5%" alt="Humidity"></a>
+<a href="EXAMPLES.md#heating-and-open-windows"><img src="images/activity.png" width="23.5%" alt="Heating and open windows"></a>
+<a href="EXAMPLES.md#on-a-phone-inside-a-section"><img src="images/section.png" width="17.8%" alt="On a phone, inside a section"></a>
+<a href="EXAMPLES.md#batteries"><img src="images/batteries.png" width="23.9%" alt="Batteries"></a>
+<a href="EXAMPLES.md#humidity"><img src="images/humidity-card.png" width="26.7%" alt="Humidity"></a>
 </p>
 
 By topic: [chart and activity](EXAMPLES.md#chart-and-activity) · [rows](EXAMPLES.md#rows) · [layout](EXAMPLES.md#layout) · [sensors](EXAMPLES.md#sensors) · [scale and colours](EXAMPLES.md#scale-and-colours)
@@ -147,7 +147,7 @@ By topic: [chart and activity](EXAMPLES.md#chart-and-activity) · [rows](EXAMPLE
 <p align="center">
 <a href="STYLES.md#aquarium"><img src="images/show-aquarium.png" width="10.0%" alt="Aquarium"></a>
 <a href="STYLES.md#cockpit"><img src="images/show-dials.png" width="23.6%" alt="Cockpit"></a>
-<a href="STYLES.md#synthwave"><img src="images/show-synthwave.png" width="9.3%" alt="Synthwave"></a>
+<a href="STYLES.md#synthwave"><img src="images/show-synthwave.png" width="9.5%" alt="Synthwave"></a>
 <a href="STYLES.md#mixing-desk"><img src="images/show-mixing-desk.png" width="14.6%" alt="Mixing desk"></a>
 <a href="STYLES.md#nixie-tubes"><img src="images/show-nixie.png" width="21.8%" alt="Nixie tubes"></a>
 <a href="STYLES.md#comic"><img src="images/show-comic.png" width="9.2%" alt="Comic"></a>
@@ -206,6 +206,7 @@ Adds every sensor that one of the keys reaches, like the target of an action.
 | `sensor_type` | from the first sensor | `temperature`, `humidity`, `battery`, `carbon_dioxide` or `pm25`. Set it for sensors without a device class, or for a card of `include` rows only |
 | `row_label` | `name` | `name`, `icon` (the row's icon instead of the name; name on hover) or `both` |
 | `name_width` | `100`, with `icon` `24` | name column in px; cards with the same width line up |
+| `row_gap` | `8` | space between the rows in px: more for airy rows, up to version 0.9 it was `14`, with humidity `10` |
 | `reading_position` | `end` | `start`: the current reading next to the name (name · reading · min · bar · max) |
 | `show_min_max` | `true` | `false`: no min and max numbers, longer bars |
 | `show_mean` | `false` | `true`: the average over `hours` above the bar, `Ø 20.3`; below the humidity bar while the chart shows % |
@@ -236,9 +237,9 @@ Default `stops` (°C): `[[14, '#1c5cab'], [17, '#3987e5'], [19, '#898781'], [21,
 
 ### Humidity
 
-Rows show humidity when their sensor's device has a humidity sensor, or when `humidity_entity` is set.
+Many thermometers and thermostats measure humidity as well. A temperature row then gets a second bar for it: automatically when its sensor's device also has a humidity sensor, or with `humidity_entity`.
 
-If the card's first sensor measures humidity (`device_class: humidity`, or `sensor_type: humidity` on the card), it is a humidity card: humidity on the main bars, with the comfort band behind them, and no switch. `humidity_scale_min/max` (else `scale_min/max`), `humidity_comfort`, `humidity_chart` and `stops` apply to it.
+Humidity sensors alone go into a card of their own. If the card's first sensor measures humidity (`device_class: humidity`, or `sensor_type: humidity` on the card), it is a humidity card: humidity on the main bars, with the comfort band behind them, and no switch. `humidity_scale_min/max` (else `scale_min/max`), `humidity_comfort`, `humidity_chart` and `stops` apply to it.
 
 | option | default | |
 |---|---|---|

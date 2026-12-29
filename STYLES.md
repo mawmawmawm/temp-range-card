@@ -13,9 +13,9 @@ Fifty-four looks for the card in Home Assistant: other colours, themes such as C
 **[The card's options](#options):** bar colours (`stops`), row colours, icons, what is shown at all.
 
 <p>
-<a href="#readable-with-colour-blindness"><img src="images/style-colour-blind.png" width="12.6%" alt="Readable with colour blindness"></a>
-<a href="#one-hue"><img src="images/style-one-hue.png" width="14.9%" alt="One hue"></a>
-<a href="#freezers-a-limit-instead-of-a-gradient"><img src="images/style-freezer.png" width="16.1%" alt="Freezers: a limit instead of a gradient"></a>
+<a href="#readable-with-colour-blindness"><img src="images/style-colour-blind.png" width="12.3%" alt="Readable with colour blindness"></a>
+<a href="#one-hue"><img src="images/style-one-hue.png" width="15.1%" alt="One hue"></a>
+<a href="#freezers-a-limit-instead-of-a-gradient"><img src="images/style-freezer.png" width="15.9%" alt="Freezers: a limit instead of a gradient"></a>
 <a href="#terrarium"><img src="images/style-terrarium.png" width="14.9%" alt="Terrarium"></a>
 <a href="#hot-water-tank"><img src="images/style-tank.png" width="14.9%" alt="Hot water tank"></a>
 </p>
@@ -24,8 +24,8 @@ Fifty-four looks for the card in Home Assistant: other colours, themes such as C
 
 <p>
 <a href="#glass"><img src="images/style-glass.png" width="13.4%" alt="Glass"></a>
-<a href="#paper"><img src="images/style-paper.png" width="13.4%" alt="Paper"></a>
-<a href="#terminal"><img src="images/style-terminal.png" width="13.5%" alt="Terminal"></a>
+<a href="#paper"><img src="images/style-paper.png" width="13.2%" alt="Paper"></a>
+<a href="#terminal"><img src="images/style-terminal.png" width="13.7%" alt="Terminal"></a>
 <a href="#soft"><img src="images/style-soft.png" width="10.9%" alt="Soft"></a>
 <a href="#pastel"><img src="images/style-pastel.png" width="11.7%" alt="Pastel"></a>
 <br>
@@ -38,14 +38,14 @@ Fifty-four looks for the card in Home Assistant: other colours, themes such as C
 **[card-mod](#card-mod):** your own CSS for this one card.
 
 <p>
-<a href="#gel"><img src="images/style-gel.png" width="26.7%" alt="Gel"></a>
-<a href="#led-bars"><img src="images/style-led.png" width="35.5%" alt="LED bars"></a>
-<a href="#glow"><img src="images/style-glow.png" width="12.8%" alt="Glow"></a>
-<a href="#chart-without-its-box"><img src="images/style-open-chart.png" width="12.0%" alt="Chart without its box"></a>
+<a href="#gel"><img src="images/style-gel.png" width="27.3%" alt="Gel"></a>
+<a href="#led-bars"><img src="images/style-led.png" width="36.4%" alt="LED bars"></a>
+<a href="#glow"><img src="images/style-glow.png" width="12.1%" alt="Glow"></a>
+<a href="#chart-without-its-box"><img src="images/style-open-chart.png" width="11.1%" alt="Chart without its box"></a>
 <br>
-<a href="#large-numbers-for-the-wall"><img src="images/style-large.png" width="24.1%" alt="Large numbers for the wall"></a>
-<a href="#side-by-side"><img src="images/style-side-by-side.png" width="36.9%" alt="Side by side"></a>
-<a href="#a-card-that-raises-its-hand"><img src="images/style-alert.png" width="31.8%" alt="A card that raises its hand"></a>
+<a href="#large-numbers-for-the-wall"><img src="images/style-large.png" width="23.8%" alt="Large numbers for the wall"></a>
+<a href="#side-by-side"><img src="images/style-side-by-side.png" width="36.5%" alt="Side by side"></a>
+<a href="#a-card-that-raises-its-hand"><img src="images/style-alert.png" width="32.4%" alt="A card that raises its hand"></a>
 </p>
 
 **[Makeovers](#makeovers):** card-mod again, but nothing stays where it was. Bars become faders, candles or buildings, the reading's dot becomes a fish.
@@ -55,8 +55,8 @@ Fifty-four looks for the card in Home Assistant: other colours, themes such as C
 <a href="#cockpit"><img src="images/show-dials.png" width="22.1%" alt="Cockpit"></a>
 <a href="#skyline"><img src="images/show-skyline.png" width="14.4%" alt="Skyline"></a>
 <a href="#mixing-desk"><img src="images/show-mixing-desk.png" width="13.7%" alt="Mixing desk"></a>
-<a href="#synthwave"><img src="images/show-synthwave.png" width="8.7%" alt="Synthwave"></a>
-<a href="#nixie-tubes"><img src="images/show-nixie.png" width="20.5%" alt="Nixie tubes"></a>
+<a href="#synthwave"><img src="images/show-synthwave.png" width="8.9%" alt="Synthwave"></a>
+<a href="#nixie-tubes"><img src="images/show-nixie.png" width="20.3%" alt="Nixie tubes"></a>
 <br>
 <a href="#toy-bricks"><img src="images/show-toy-bricks.png" width="14.9%" alt="Toy bricks"></a>
 <a href="#candles"><img src="images/show-candles.png" width="17.6%" alt="Candles"></a>
@@ -78,13 +78,13 @@ Fifty-four looks for the card in Home Assistant: other colours, themes such as C
 <a href="#notebook"><img src="images/show-notebook.png" width="11.2%" alt="Notebook"></a>
 <a href="#handheld-1989"><img src="images/show-handheld.png" width="15.3%" alt="Handheld 1989"></a>
 <br>
-<a href="#patient-monitor"><img src="images/show-monitor.png" width="13.7%" alt="Patient monitor"></a>
-<a href="#bauhaus"><img src="images/show-bauhaus.png" width="12.4%" alt="Bauhaus"></a>
-<a href="#windows-xp"><img src="images/style-xp.png" width="11.3%" alt="Windows XP"></a>
-<a href="#windows-2000"><img src="images/style-2000.png" width="11.6%" alt="Windows 2000"></a>
-<a href="#aqua"><img src="images/style-aqua.png" width="11.5%" alt="Aqua"></a>
-<a href="#christmas"><img src="images/style-christmas-snow.png" width="11.6%" alt="Christmas"></a>
-<a href="#new-years-eve"><img src="images/show-fireworks.png" width="14.7%" alt="New Year's Eve"></a>
+<a href="#patient-monitor"><img src="images/show-monitor.png" width="13.4%" alt="Patient monitor"></a>
+<a href="#bauhaus"><img src="images/show-bauhaus.png" width="12.1%" alt="Bauhaus"></a>
+<a href="#windows-xp"><img src="images/style-xp.png" width="11.5%" alt="Windows XP"></a>
+<a href="#windows-2000"><img src="images/style-2000.png" width="11.8%" alt="Windows 2000"></a>
+<a href="#aqua"><img src="images/style-aqua.png" width="11.7%" alt="Aqua"></a>
+<a href="#christmas"><img src="images/style-christmas-snow.png" width="11.8%" alt="Christmas"></a>
+<a href="#new-years-eve"><img src="images/show-fireworks.png" width="14.3%" alt="New Year's Eve"></a>
 </p>
 
 To use one, open *Code* below its picture, copy all of it into a manual card and put in your own sensors. Themes go somewhere else, see [there](#themes).

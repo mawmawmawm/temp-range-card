@@ -42,11 +42,11 @@ const show = async (label, config) => {
   await show('scale_min/max as text', { entities: ['sensor.temp'], scale_min: 'low', scale_max: '35' });
   // name_width and scales that would turn the card inside out: 28° now, min 26, max 31
   const warm = { states: { 'sensor.temp': s('sensor.temp', 28, { device_class: 'temperature', unit_of_measurement: '°C' }) }, callWS: async () => ({ min: 26, max: 31 }) };
-  for (const c of [{}, { scale_max: 25 }, { scale_max: 26 }, { scale_max: 27 }, { scale_min: 40 }, { scale_min: 30, scale_max: 10 }, { scale_min: 28, scale_max: 28 }, { name_width: -50 }, { name_width: 'wide' }, { name_width: 400 }]) {
+  for (const c of [{}, { scale_max: 25 }, { scale_max: 26 }, { scale_max: 27 }, { scale_min: 40 }, { scale_min: 30, scale_max: 10 }, { scale_min: 28, scale_max: 28 }, { name_width: -50 }, { name_width: 'wide' }, { name_width: 400 }, { row_gap: 20 }, { row_gap: '0' }, { row_gap: -5 }, { row_gap: 'wide' }, { row_gap: 1e9 }]) {
     const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
     card.setConfig({ entities: ['sensor.temp'], ...c }); card.hass = warm; await sleep(30);
     const q = (x) => card.shadowRoot.querySelector(x);
-    console.log(JSON.stringify(c).padEnd(34), '| axis:', [...card.shadowRoot.querySelectorAll('.axis span')].map((x) => x.textContent).join(' '), '| dot:', q('.dot').style.left, '| name:', q('.rows').style.getPropertyValue('--trc-name-width'));
+    console.log(JSON.stringify(c).padEnd(34), '| axis:', [...card.shadowRoot.querySelectorAll('.axis span')].map((x) => x.textContent).join(' '), '| dot:', q('.dot').style.left, '| name:', q('.rows').style.getPropertyValue('--trc-name-width'), '| gap:', q('.rows').style.getPropertyValue('--trc-row-gap') || 'default');
     card.remove();
   }
   // the comfort band: two rising numbers from 0 to 100, else the default
