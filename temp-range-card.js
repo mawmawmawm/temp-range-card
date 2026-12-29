@@ -165,7 +165,7 @@ const I18N = {
       fit_y_data: 'Off: curves beyond these values are cut off.',
       height: 'Default: the chart decides. 4 section rows = 248 px.',
       period: 'Default: 5 minutes, past 10 days a day, past 90 days a week.',
-      activity_dot: 'Longer times are a pill. Default: 30 min at 24 h, more on longer windows.',
+      activity_dot: 'Longer times are a pill. Default: 30 min at 24 h, more on longer windows, less on wide cards.',
       humidity: 'Many thermometers and thermostats measure humidity as well: this adds it as a second bar per row, with a °C / % switch on the chart. Not needed for a card of humidity sensors only: add those under Sensors, the ranges below apply there too.',
       chart_mode: 'Default: temperature. Each device remembers the last switch.',
       humidity_scale_min: 'The lowest value of the bars. Default: 30, less if the data is.',
@@ -252,7 +252,7 @@ const I18N = {
       fit_y_data: 'Aus: Kurven jenseits dieser Werte werden abgeschnitten.',
       height: 'Standard: das Diagramm entscheidet. 4 Abschnittszeilen = 248 px.',
       period: 'Standard: 5 Minuten, ab 10 Tagen ein Tag, ab 90 Tagen eine Woche.',
-      activity_dot: 'Längere Zeiten sind eine Pille. Standard: 30 min bei 24 h, bei längeren Zeiträumen mehr.',
+      activity_dot: 'Längere Zeiten sind eine Pille. Standard: 30 min bei 24 h, bei längeren Zeiträumen mehr, auf breiten Karten weniger.',
       humidity: 'Viele Thermometer und Thermostate messen auch Luftfeuchtigkeit: hier kommt sie als zweiter Balken pro Zeile dazu, mit einem °C / %-Schalter am Diagramm. Nicht nötig für eine Karte nur mit Feuchtesensoren: die gehören unter Sensoren, die Bereiche unten gelten auch dort.',
       chart_mode: 'Standard: Temperatur. Jedes Gerät merkt sich die letzte Wahl.',
       humidity_scale_min: 'Kleinster Wert der Balken. Standard: 30, bei niedrigeren Daten weniger.',
@@ -1079,7 +1079,7 @@ class TempRangeCard extends HTMLElement {
   // Two custom series in Home Assistant's own chart: the lines below the plot, and the picked row's background.
   _stripOption(strip, mode) {
     const css = getComputedStyle(this), { top, line, gap, rest, pill, inset } = STRIP, picked = this._pick;
-    const min = this._config.activity_dot, limit = (min >= 0 ? min : this._hours() * 1.25) * 60000; // shorter times are a dot: activity_dot in minutes, else 1/48 of the window (30 min of 24 h)
+    const min = this._config.activity_dot, set = min >= 0, limit = (set ? min : this._hours() * 1.25) * 60000; // shorter times are a dot: activity_dot in minutes, else 1/48 of the window (30 min of 24 h), as long as they are narrower than a pill
     const color = (c) => (c.startsWith('var(') ? css.getPropertyValue(c.slice(4, -1)).trim() || '#898781' : c); // ECharts knows no var()
     const fade = (i) => (picked != null && picked !== i ? 0.3 : 1), meaning = (kind, r) => color(this._meaning(kind, r));
     const rows = this._rows.map((r, i) => ({ r, i, color: color(cssColor(r.color)), runs: r.activity_entity ? this._runs(r) : [] }));
@@ -1108,7 +1108,7 @@ class TempRangeCard extends HTMLElement {
         for (const run of runs) {
           const at = span(api, box, run, 0);
           if (!at) continue;
-          const w = run[1] - run[0] < limit - 1000 ? line : Math.max(pill, Math.round(at[1]));
+          const w = run[1] - run[0] < limit - 1000 && (set || at[1] < pill) ? line : Math.max(pill, Math.round(at[1]));
           const x = Math.max(left, Math.min(right - w, Math.round(at[0] + (at[1] - w) / 2)));
           const fill = [x + inset, x + w - inset, run[2]], last = pills.at(-1), before = last?.[2].at(-1);
           if (!last || x > last[1]) { pills.push([x, x + w, [fill]]); continue; }

@@ -213,7 +213,7 @@ Default `stops` (°C): `[[14, '#1c5cab'], [17, '#3987e5'], [19, '#898781'], [21,
 | option | default | |
 |---|---|---|
 | `show_chart` | `true` | `false` hides the chart and the rows' colour swatches |
-| `activity_dot` | 30 on a 24 h window | minutes: shorter times on the [activity strip](#activity-strip) show as a dot, longer ones as a pill |
+| `activity_dot` | 30 on a 24 h window, less on a wide card | minutes: shorter times on the [activity strip](#activity-strip) show as a dot, longer ones as a pill |
 | `chart` | – | options for Home Assistant's [`statistics-graph`](https://www.home-assistant.io/dashboards/statistics-graph/): `min_y_axis`, `max_y_axis`, `fit_y_data`, `period`, plus `height` (px or CSS length; [activity lines](#activity-strip) are added to it). Its other options, such as `chart_type`, are *YAML only* |
 
 ### Humidity
@@ -230,7 +230,7 @@ The second bar of a temperature row: from the humidity sensor on the same device
 
 ### Activity strip
 
-A line under the chart for every row with an `activity_entity`. The marks are red for heating, blue for cooling, otherwise in the theme's text colour or `activity_color`. A pill is as long as the time; anything under 30 minutes is a dot. On longer windows the limit grows with `hours`; `activity_dot` sets it.
+A line under the chart for every row with an `activity_entity`. The marks are red for heating, blue for cooling, otherwise in the theme's text colour or `activity_color`. A pill is as long as the time; anything under 30 minutes is a dot, unless the card is wide enough for a pill. On longer windows the limit grows with `hours`; `activity_dot` sets it, whatever the width.
 
 | entity | counts as active |
 |---|---|

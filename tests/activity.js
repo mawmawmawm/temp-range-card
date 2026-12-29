@@ -18,7 +18,7 @@ const ecFor = (cfg) => {
     setOption: (o) => {
       sets++; if (refuse || busy) return; margin = o.xAxis[0].axisLabel.margin;
       for (const s of o.series) { const old = series.find((x) => x.id === s.id); if (old) Object.assign(old, s); else series.push({ ...s }); }
-      for (const s of series) if (s.renderItem) s.out = drawn(s.out, s.renderItem({ coordSys: { x: 40, y: 15, width: 240, height: 150 } }, { coord: ([t]) => [40 + 240 * (t - (NOW - 24 * H)) / (24 * H), 0] }));
+      for (const s of series) if (s.renderItem) s.out = drawn(s.out, s.renderItem({ coordSys: { x: 40, y: 15, width: plot, height: 150 } }, { coord: ([t]) => [40 + plot * (t - (NOW - 24 * H)) / (24 * H), 0] }));
     },
     newData: () => { series = ha(); busy = true; on.rendered?.(); busy = false; }, idle: () => { on.rendered?.(); on.finished?.(); }, // finished comes only when the curves' animation has ended
     get: (id) => series.find((s) => s.id === id), margin: () => margin, sets: () => sets,
@@ -57,6 +57,7 @@ const make = async (config, h = hass) => { const c = w.document.createElement('t
 const total = (c) => [...c.shadowRoot.querySelectorAll('.total > span')].map((x) => { const i = x.firstChild; return `[${i.getAttribute('icon') || `own icon of ${i.stateObj.entity_id} when ${i.stateValue}`} ${i.style.color}] ${x.querySelector('.word').textContent} ${x.lastChild.textContent}`; }).join(' + ');
 const kids = (ec, id) => ec.get(id)?.out.children.map((k) => `${k.style.stroke ? 'border' : k.shape.height === 2 ? 'rest' : 'full'} ${Math.floor(k.shape.x)}+${Math.round(k.shape.width) + (k.style.stroke ? 1 : 0)}@${k.shape.y} ${k.style.stroke || k.style.fill}/${k.style.opacity}`);
 const names = (c) => [...c.shadowRoot.querySelectorAll('.name')];
+let plot = 240; // px, the chart's width without the axis
 const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'climate.living' }, { entity: 'sensor.office', color: '#222222', activity_entity: 'binary_sensor.window' }, { entity: 'sensor.plain', color: '#333333' }];
 
 (async () => {
@@ -95,7 +96,7 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   c = await make({ entities: rows }, { ...hass, callWS: async (m) => { if (m.type.startsWith('history')) throw new Error('no recorder'); return { min: 18, max: 23 }; } });
   console.log('history fails: rows', c.shadowRoot.querySelectorAll('.row').length, '| marks', kids(bases.at(-1).chart, 'trc-strip').length); c.remove();
 
-  // dot (8 px) or pill (12 px and more): by minutes, whatever the width; the limit follows the window unless set
+  // dot (8 px) or pill (12 px and more): by minutes, the limit follows the window; unless set, a time that is wide enough is a pill
   const dots = async (label, config, act = 'sensor.short') => {
     states['sensor.short'] = s('sensor.short', 'off'); history['sensor.short'] = [{ s: 'off', lu: at(25) }, ...[[20, 29], [16, 30], [12, 60], [8, 120]].flatMap(([h, min]) => [{ s: 'on', lu: at(h) }, { s: 'off', lu: at(h - min / 60) }])];
     states['sensor.burst'] = s('sensor.burst', 'off'); history['sensor.burst'] = [{ s: 'off', lu: at(25) }, ...[20, 19.5, 19, 10, 9.8, 9.6].flatMap((h) => [{ s: 'on', lu: at(h) }, { s: 'off', lu: at(h - 0.1) }])];
@@ -109,6 +110,11 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   await dots('0', { activity_dot: 0 });
   await dots('not a number', { activity_dot: 'x' });
   await dots('negative', { activity_dot: -5 });
+  plot = 1200;
+  await dots('unset, wide card', {});
+  await dots('60, wide card', { activity_dot: 60 });
+  await dots('unset, 72 h, wide card', { hours: 72 });
+  plot = 240;
   await dots('bursts too close share a border', {}, 'sensor.burst');
 
   // activity_ignore: shorter times are gone from line, background, total and count; 35 s, 2 min, 1 min of a run cut by the window, two of 90 s, one running for a minute
