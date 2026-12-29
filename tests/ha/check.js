@@ -98,9 +98,13 @@ const api = async (route, body, form) => {
   })), n);
   const mean = (got, want, wet = false, off = 0.1) => (want === null ? got === null : !!got && got.wet === wet && Math.abs(got.value - want) <= off && Math.abs(got.scale - want) <= off);
   const right = (got, want, ...more) => Object.keys(got).length === Object.keys(want).length && Object.entries(want).every(([k, v]) => mean(got[k], v, ...more));
+  const averages = async (name, i, ...want) => { // they come with an answer of Home Assistant
+    await until(name, async () => right(await means(i), ...want), 10).catch(() => {});
+    check(name, right(await means(i), ...want), JSON.stringify(await means(i)));
+  };
   const rooms = { living_room_temperature: 20.8, kitchen_temperature: 21.7, bedroom_temperature: 18.5, office_temperature: 20 };
-  check('averages', right(await means(0), rooms), JSON.stringify(await means(0)));
-  check('averages turned around, none for a sensor without statistics', right(await means(3), { cellar_temperature: 11, new_temperature: null }), JSON.stringify(await means(3)));
+  await averages('averages', 0, rooms);
+  await averages('averages turned around, none for a sensor without statistics', 3, { cellar_temperature: 11, new_temperature: null });
   check('no averages unless asked for', !(await page.evaluate(() => [1, 2].some((i) => cards()[i].shadowRoot.querySelector('.mean')))));
   await page.locator('temp-range-card').first().locator('[data-mode="hum"]').click();
   check('average of the humidity with the % chart', right(await means(0), { living_room_temperature: 42, kitchen_temperature: null, bedroom_temperature: null, office_temperature: null }, true, 0.5), JSON.stringify(await means(0)));
