@@ -12,16 +12,16 @@ A chart shows how temperatures moved. It is bad at telling you which room ran wa
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/labelled-dark.png">
-  <img alt="The card with every part labelled: °C / % chart switch; under the chart the activity strip, a line per room with marks for heating, cooling, open or on and an own state, dots for times under 30 minutes; per room chart colour, name, 24 h min, temperature range, humidity range, 24 h max, current temperature and humidity" src="images/labelled-light.png" width="580">
+  <img alt="The card with every part labelled: °C / % chart switch; under the chart the activity strip, a line per room with marks for heating, cooling, open or on and an own state, dots for times under 30 minutes; per room chart colour, name, 24 h min, temperature range, humidity range, 24 h max, current temperature and humidity; in the kitchen's row also the average" src="images/labelled-light.png" width="580">
 </picture>
 
-All pictures show demo data. They are taken from the YAML next to them by a script, so if a picture and its code disagree, that is a bug.
+All pictures show demo data. They are taken from the YAML next to them by a script, so if a picture and its code disagree, that is a bug. One exception: [the average](#the-average) is off by default, and the picture above shows it in the kitchen's row only, to explain it. `show_mean: true` turns it on for all rows.
 
 <details>
 <summary>The code of the card above</summary>
 
-<!-- picture: labelled-dark.png theme=dark annotate=1 -->
-<!-- picture: labelled-light.png theme=light annotate=1 -->
+<!-- picture: labelled-dark.png theme=dark annotate=1 mean=2 -->
+<!-- picture: labelled-light.png theme=light annotate=1 mean=2 -->
 ```yaml
 type: custom:temp-range-card
 title: Indoor

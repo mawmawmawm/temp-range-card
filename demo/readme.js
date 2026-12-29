@@ -1,7 +1,7 @@
 // Takes the pictures of README.md and STYLES.md from the YAML next to them, so that a picture always shows what its code does.
 //   node demo/readme.js <dir with node_modules/{playwright,js-yaml}> [picture name …]
 // A picture's code block has a line before it: <!-- picture: strip.png width=380 pick=2 -->
-// (options are the demo page's parameters: theme, pick, unit, width, annotate, bg; until=word ends the code before the CSS comment with that word). Every other YAML block is only tried.
+// (options are the demo page's parameters: theme, pick, unit, width, annotate, mean, bg; until=word ends the code before the CSS comment with that word). Every other YAML block is only tried.
 // A theme's variables are shown on the card of another picture (card=comfort.png) or on the one after them, below a ---
 const fs = require('fs'), path = require('path');
 const [deps, ...only] = process.argv.slice(2);

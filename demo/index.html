@@ -352,6 +352,7 @@
     show = list.filter((c) => c.type === 'custom:temp-range-card').map((c, i) => { cards[`given${i}`] = c; return `given${i}`; });
   }
   (async () => {
+  if (params.get('mean')) for (const k of Object.keys(cards)) cards[k] = { ...cards[k], show_mean: true }; // &annotate=1&mean=2: the average in that row only, to explain it once
   if (show.some((k) => cards[k].card_mod)) { // card-mod itself, with just enough of Home Assistant around it; templates are rendered by nunjucks
     const load = (src, type = '') => new Promise((ok, no) => document.head.appendChild(Object.assign(document.createElement('script'), { src, type, onload: ok, onerror: no })));
     await load('https://cdn.jsdelivr.net/npm/nunjucks@3.2.4/browser/nunjucks.min.js');
@@ -389,6 +390,7 @@
       const root = card.shadowRoot;
       const rows = root.querySelectorAll('.row');
       const row = rows[rows.length - 1];
+      if (params.get('mean')) rows.forEach((x, i) => { if (i !== +params.get('mean')) x.querySelectorAll('.mean').forEach((m) => m.remove()); });
       const r = (el) => el.getBoundingClientRect();
       const q = (sel) => row.querySelector(sel);
       const cardR = r(root.querySelector('ha-card'));
@@ -429,6 +431,8 @@
         ['scales · °C above, % below', Math.min(r(axes[0].firstElementChild).left, r(axes[1].firstElementChild).left) - 5,
           r(axes[0]).top + r(axes[0]).height / 2, r(axes[1]).top + r(axes[1]).height / 2],
       ];
+      const mean = root.querySelector('.bar .mean span');
+      if (mean) { const m = r(mean), at = m.top + m.height / 2 - 1; items.push(['average, if you want it', m.right + 5, at, at, true]); }
       let y = Math.max(axisBottom + 22, items[2][3] + 26);
       below.sort((a, b) => b[1] - a[1]);
       for (const [label, x, ay, dot2] of below) { items.push([label, x, ay, y, false, dot2]); y += 24; }
