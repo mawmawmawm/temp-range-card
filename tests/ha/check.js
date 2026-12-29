@@ -202,6 +202,16 @@ const api = async (route, body, form) => {
   await touch('touchEnd'); await sleep(500);
   const lifted = await look(small);
   check('… lifted: now again', !lifted.time && lifted.rows === p.rows, JSON.stringify(lifted));
+  if (strips) { // zoomed in, a finger still moves the line and not the chart
+    const zoom = (start, end) => small.evaluate(([s, e]) => base().chart.dispatchAction({ type: 'dataZoom', start: s, end: e }), [start, end]);
+    const range = () => small.evaluate(() => { const [z] = base().chart.getOption().dataZoom; return [Math.round(z.start), Math.round(z.end)]; });
+    await zoom(50, 100); await sleep(800);
+    await touch('touchStart', ...a); await slide(a, b); const first = await look(small); await slide(b, [p.left + p.width * 0.9, p.y]); const second = await look(small), still = await range();
+    check('finger on a zoomed chart: the rows follow, the zoom stays', !!first.time && !!second.time && first.time !== second.time && first.time !== on.time && String(still) === '50,100', JSON.stringify([on.time, first.time, second.time, still]));
+    await touch('touchEnd'); await sleep(500); const after = await look(small);
+    check('… lifted: now again', !after.time && after.rows === p.rows, JSON.stringify(after));
+    await zoom(0, 100); await sleep(800);
+  }
   await touch('touchStart', ...a); await slide(a, [a[0] + 4, a[1] - 150]); await touch('touchEnd'); await sleep(500);
   const scrolled = await look(small);
   check('finger up: the page scrolls', scrolled.card.top < p.card.top - 50 && !scrolled.time, JSON.stringify([p.card, scrolled.card, scrolled.time]));

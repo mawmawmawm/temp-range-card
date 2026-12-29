@@ -57,6 +57,15 @@ const at = async (hours) => { bases.at(-1).chart.point(hours); await sleep(40); 
   c = await make({ show_mean: true }); const mean = () => [...c.shadowRoot.querySelectorAll('.mean')].map((x) => `${x.textContent} at ${x.style.left}`).join(', '), before = mean();
   await at(9.5); console.log('average:', before, '| stays:', mean() === before, '|', show(c)); c.remove();
 
+  // a sensor whose statistics end hours ago: the reading of now only for the time they may still be on their way (15 min, with hourly ones 1 h more)
+  const ends = { 'sensor.a': [hour(10, 17.5), hour(4, 18)], 'sensor.b': [hour(4, 16), hour(3, 16.5), hour(2, 17), { start: NOW - H, end: NOW - H / 12, mean: 18.5 }] }, two = { entities: [{ entity: 'sensor.a' }, { entity: 'sensor.b' }] };
+  for (const [what, config] of Object.entries({ 'statistics of the first end 3 h ago': {}, 'the same, hourly': { chart: { period: 'hour' } } })) {
+    answer = async () => ends; c = await make({ ...two, ...config }); const seen = [];
+    for (const h of [3.5, 2.5, 1.3, 1.2, 0.26, 0.24, 0.05]) { await at(h); seen.push(`${h} h: ${show(c).split(' @')[0]}`); }
+    console.log(`${what}:`, seen.join(', ')); await at(2.5); c.hass = { ...hass(), states: { ...states, 'sensor.a': s('sensor.a', '25') } }; await sleep(40); console.log('  pointer still at 2.5 h, a new reading comes:', show(c)); c.remove();
+  }
+  answer = async () => log;
+
   c = await make({ entities: [...rows, { entity: 'sensor.f' }, { entity: 'sensor.new' }] }); await at(9.5); console.log('own unit, and a sensor without statistics:', show(c)); c.remove();
 
   for (const [what, l] of Object.entries({ German: { language: 'de' }, British: { language: 'en-GB' }, '24 h': { time_format: '24' }, 'German, 12 h': { language: 'de', time_format: '12' } })) { c = await make({}, hass(l)); await at(9.5); console.log(`${what}:`, show(c)); c.remove(); }

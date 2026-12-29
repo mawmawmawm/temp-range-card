@@ -21,6 +21,7 @@ const ANSWER_MS = 10000; // the card goes on without an answer that takes longer
 const LOST_MS = 900000; // … and until then the same question is not asked again
 const PERIOD_MS = 300000; // Home Assistant's short-term statistics: a reading is in them once its five minutes are over …
 const HOUR_MS = 3600000; // … or later: readings are kept this long, in case the recorder is behind
+const LATE_MS = 900000; // a moment on the chart: this long its statistics can still be missing (5 min for the period, 5 until the card asks again, the rest for a slow recorder)
 const CHART_DEFAULTS = { chart_type: 'line', period: '5minute', stat_types: ['mean'], hide_legend: true };
 
 // Activity strip: an optional on/off entity per row (activity_entity), drawn as a line between the chart and its hours.
@@ -1219,10 +1220,12 @@ class TempRangeCard extends HTMLElement {
     });
   }
 
-  // the mean of the period the moment lies in, null in a gap; after the last one the reading of now
+  // The mean of the period the moment lies in, null in a gap. After the last one the reading of now, but only as long as statistics can
+  // still be on their way: for an older moment it would be wrong. Hours, days and weeks are made from hourly statistics.
   _then(id, now) {
-    const log = this._past[id] || [];
-    return this._moment >= log.at(-1)?.end ? now : log.findLast((x) => x.start <= this._moment && this._moment < x.end)?.mean ?? null;
+    const log = this._past[id] || [], t = this._moment;
+    if (t >= log.at(-1)?.end) return Date.now() - t < LATE_MS + (this._period() === '5minute' ? 0 : HOUR_MS) ? now : null;
+    return log.findLast((x) => x.start <= t && t < x.end)?.mean ?? null;
   }
 
   // Home Assistant's rules (format_time.ts, use_am_pm.ts): language, 12 or 24 hours and time zone from the user's profile

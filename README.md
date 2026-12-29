@@ -63,6 +63,7 @@ chart:
 Move the mouse along the chart, or drag a finger sideways: the rows show that moment instead of now. The bars keep the range of the whole window. Nothing to set.
 
 - A tap shows its moment for 5 seconds.
+- The readings are averages, like the curves: over 5 minutes, on windows of more than 10 days over a day or a week.
 - `–`: no statistics for that moment.
 - Needs Home Assistant 2026.11.
 
