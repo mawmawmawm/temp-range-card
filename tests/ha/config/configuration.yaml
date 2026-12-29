@@ -6,6 +6,9 @@ homeassistant:
 frontend:
 history:
 recorder:
+  exclude:
+    entities:
+      - sensor.new_temperature # stays without statistics: Home Assistant writes some at every full 5 minutes
 trc_demo:
 lovelace:
   resource_mode: yaml
