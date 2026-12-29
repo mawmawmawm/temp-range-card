@@ -656,7 +656,7 @@ chart:
 
 ### The average
 
-`show_mean: true` marks the average over `hours` on every bar, `Ø` and the number. It says most where a sensor has peaks: the kids' room went up to 2,440 ppm, but averaged 1,211. Home Assistant works it out from its statistics, weighted by time. On a card with humidity it belongs to what the chart shows and moves with the °C / % switch. With `min_entity` and `max_entity` it is still the sensor's own average over `hours`. Give them the same time window, or the average can end up outside of the bar.
+`show_mean: true` marks the average over `hours` on every bar, `Ø` and the number. It says most where a sensor has peaks: the kids' room went up to 2,440 ppm, but averaged 1,211. Home Assistant works it out from its statistics, weighted by time. On a card with humidity it belongs to what the chart shows and moves with the °C / % switch. Without the chart it is the temperature's. With `min_entity` and `max_entity` it is still the sensor's own average over `hours`. Give them the same time window, or the average can end up outside of the bar.
 
 <img align="right" width="372" alt="CO2 card with a small triangle and the average above each bar" src="images/average.png">
 
