@@ -1,6 +1,6 @@
 # Temperature Range Card: styles, themes and card-mod
 
-Fifty-four looks for the card in Home Assistant: other colours, themes such as Catppuccin and Nord, a window from 2001, an aquarium. The pictures are taken from the code below them, with demo data. Click one for its code.
+Fifty-four looks for the card in Home Assistant, from themes such as Catppuccin and Nord to an aquarium. All pictures show demo data. Click one for its code.
 
 **[For any dashboard](#for-any-dashboard):** small, like Home Assistant's tiles, or easy to read from a distance.
 
@@ -48,7 +48,7 @@ Fifty-four looks for the card in Home Assistant: other colours, themes such as C
 <a href="#a-card-that-raises-its-hand"><img src="images/style-alert.png" width="32.4%" alt="A card that raises its hand"></a>
 </p>
 
-**[Makeovers](#makeovers):** card-mod again, but nothing stays where it was. Bars become faders, candles or buildings, the reading's dot becomes a fish.
+**[Makeovers](#makeovers):** card-mod again, with bars as faders, candles or buildings.
 
 <p>
 <a href="#aquarium"><img src="images/show-aquarium.png" width="9.4%" alt="Aquarium"></a>
@@ -95,7 +95,7 @@ All three are CSS for [card-mod](#card-mod), which has to be installed first.
 
 ### Compact
 
-Seven rooms in 161 px, 266 without the style. The bars have no background, so the scale lines run through all rows.
+Seven rooms in 161 px. The scale lines run through all rows.
 
 <img width="392" alt="Seven rooms in thin rows with small bars on one common grid" src="images/style-compact.png">
 
@@ -138,7 +138,7 @@ card_mod:
 
 ### Tile look
 
-Icon, name and numbers sit where Home Assistant's tile card has them, the range fills the rest of the row. The icons take their colours from `color`.
+Like Home Assistant's tile card, with the range in the rest of the row. The icons take their colours from `color`.
 
 <img width="392" alt="Four rooms with round coloured icons, name and numbers in two lines and a high bar for the range" src="images/style-tile.png">
 
@@ -230,7 +230,7 @@ card_mod:
 
 ### High contrast
 
-White on black, thick lines, and a gap on both sides of the reading, so that it stands out on every bar colour. For black on white swap the first two colours of the CSS.
+White on black, thick lines, and a gap on both sides of the reading. For black on white swap the first two colours of the CSS.
 
 <img width="392" alt="Black card with a white border, large white numbers and outlined bars" src="images/style-contrast.png">
 
@@ -296,7 +296,7 @@ card_mod:
 
 ### Readable with colour blindness
 
-Red and green are the pair that most colour-blind people mix up. Blue to orange works for nearly everyone. The colours come from the [palette by Masataka Okabe and Kei Ito](https://jfly.uni-koeln.de/color/), two Japanese biologists who are red-green colour-blind themselves. They picked eight colours that stay apart with every common type of colour blindness.
+Blue to orange, from the [palette by Masataka Okabe and Kei Ito](https://jfly.uni-koeln.de/color/), whose colours stay apart with every common type of colour blindness.
 
 <img width="392" alt="Bars from blue over grey to orange, curves in blue, orange, green and pink" src="images/style-colour-blind.png">
 
@@ -328,7 +328,7 @@ entities:
 
 ### One hue
 
-Colder is darker, warmer is lighter, and nothing on the card shouts. Good next to a floor plan or photos that already bring enough colour.
+Colder is darker, warmer is lighter.
 
 <img width="392" alt="Teal bars, curves and icons in shades of the same hue" src="images/style-one-hue.png">
 
@@ -359,7 +359,7 @@ entities:
 
 ### Freezers: a limit instead of a gradient
 
-For food there is a limit, not a comfort zone. The same value twice in `stops` makes a hard edge: up to -18 °C the bar is grey, above it amber, from -15 °C on red. Someone left the lid of the chest freezer ajar, and the strip says when.
+The same value twice in `stops` makes a hard edge: grey up to -18 °C, amber above it, red from -15 °C. The strip shows when the lid was open.
 
 <img width="392" alt="Two freezers on a scale from -24 to -8 °C; the chest freezer's bar turns amber and red after its lid was open" src="images/style-freezer.png">
 
@@ -399,7 +399,7 @@ entities:
 
 ### Terrarium
 
-Three zones, one lamp. The chart shows whether the basking spot gets hot enough and whether the cool side stays cool, the strip when the lamp was on.
+Three zones, and on the strip when the lamp was on.
 
 <img width="392" alt="Basking spot, warm side and cool side over a day, with an amber mark for the heat lamp" src="images/style-terrarium.png">
 
@@ -437,7 +437,7 @@ entities:
 
 ### Hot water tank
 
-Hot water floats on cold, so a tank has layers, and one sensor says little about how much is left. Here there are three, from top to bottom. After a shower the bottom is cold first; when the top turns blue as well, the next one will be short.
+Three sensors in one tank, from top to bottom.
 
 <img width="392" alt="Tank with three layers from 20 to 70 °C, blue where the water is cold, and marks for the pump" src="images/style-tank.png">
 
@@ -473,7 +473,7 @@ entities:
 
 ## Themes
 
-A theme is a feature of Home Assistant, not of this card: a list of variables that all cards read, this one included. So the examples below change **every card** of the view they are used on, not only this one.
+A theme is a feature of Home Assistant. The examples below change **every card** of the view they are used on, not only this one.
 
 - **For a view or everything:** put the code into a file in your [themes folder](https://www.home-assistant.io/integrations/frontend/#defining-themes) and run the action `frontend.reload_themes`. Then choose the theme for one view (view settings → Theme) or for all of them (your profile).
 - **For this card only:** use the same variables with [card-mod](#card-mod), under `ha-card` and with `--` in front: `ha-card-background: '#fff'` becomes `--ha-card-background: #fff;`. `lovelace-background` is the page and does nothing there.
@@ -520,7 +520,7 @@ glass:
 
 ### Paper
 
-Black on white, square corners, nothing half transparent: for e-ink displays and for people who like it plain. The colours of bars and curves belong to the card, so it gets its own greys.
+Black on white and square corners, also for e-ink displays. Bars and curves get their greys from the card.
 
 <img width="380" alt="Black and white card with square corners and grey bars" src="images/style-paper.png">
 
@@ -605,7 +605,7 @@ entities:
 
 ### Soft
 
-Two shadows, one light and one dark, and no border. Looks best when the page and the cards have the same colour.
+Two shadows, one light and one dark, and no border. Looks best when page and cards have the same colour.
 
 <img width="380" alt="Light grey card that seems to rise out of the page" src="images/style-soft.png">
 
@@ -656,7 +656,7 @@ pastel:
 
 ### Catppuccin
 
-Four colour schemes from code editors, for people who already have the rest of their screen in one of them. This is the Mocha version of [Catppuccin](https://catppuccin.com). The theme sets background, text and switch; bars and curves belong to the card, so it gets matching `stops` and row colours.
+The Mocha version of [Catppuccin](https://catppuccin.com). The theme sets background, text and switch; the card has matching `stops` and row colours. The same goes for the next three.
 
 <img width="380" alt="Dark blue-grey card with pastel curves and bars" src="images/style-catppuccin.png">
 
@@ -736,7 +736,7 @@ entities:
 
 ### Dracula
 
-[Dracula](https://draculatheme.com), the loudest of the four.
+[Dracula](https://draculatheme.com), dark with bright colours.
 
 <img width="380" alt="Dark grey card with cyan, pink and purple curves" src="images/style-dracula.png">
 
@@ -837,13 +837,13 @@ entities:
 
 - The colours in `.seg` and `.name` are set on the element, so replacing them needs `!important`.
 - With `scale_reverse: true`, `.mx` comes before `.mn`. Looks that give them a fixed `grid-column` or turn the bar upright are made for the normal direction.
-- The scale lines at the two ends of a bar have no colour of their own. A `background` on `.tick` shows them too.
-- All looks below also have a place for the average. Those rules come last and do nothing without `show_mean: true`.
-- `.row` has no box of its own (the cells sit directly in the grid), so a background or border on it does nothing. Style the cells.
-- The curves are drawn on a canvas, so CSS cannot pick a single one; use `color` per row and the `chart` options. A `filter` on `.chart` works on all of it.
+- The scale lines at the two ends of a bar have no colour. A `background` on `.tick` shows them too.
+- All looks below also work with `show_mean: true`.
+- `.row` has no box of its own, so a background or border on it does nothing. Style the cells.
+- The curves are drawn on a canvas, so CSS cannot reach a single one: use `color` per row. A `filter` on `.chart` works on all of it.
 - Style missing, or only there after some reloads? card-mod was loaded after the card. Load it with `frontend: extra_module_url:` in `configuration.yaml`, as its README describes.
 - Card gone after a typo in the YAML? The CSS needs the `|` after `style:` and has to be indented.
-- These names are part of the card's public side from v0.8 on: like options, they are not renamed. All looks below use only them, and a test checks that.
+- Like options, these names are never changed.
 
 ### Gel
 
@@ -990,7 +990,7 @@ card_mod:
 
 ### Large numbers for the wall
 
-Readable from across the room. `min` and `max` are gone, the bar still shows both.
+`min` and `max` are gone, the bar still shows both.
 
 <img width="392" alt="Four rows with large thin readings, icons and thick bars" src="images/style-large.png">
 
@@ -1027,7 +1027,7 @@ card_mod:
 
 ### Side by side
 
-For landscape displays: the chart on the left, the rows on the right. With five rooms the card is 322 px high instead of 555.
+For landscape displays: the chart on the left, the rows on the right. When the card is narrower than 700 px, the rows go back under the chart. In a sections view it needs a section that spans several columns.
 
 What counts is the width of the card, not of the screen: below 700 px the rows go back under the chart, so the same card works on a phone. In a sections view it only gets that wide in a section that spans several columns.
 
@@ -1071,7 +1071,7 @@ card_mod:
 
 ### Chart without its box
 
-The variables of the inner card, set to nothing. `.dot` becomes a needle.
+The chart without background and border, and a needle instead of the dot.
 
 <img width="392" alt="Chart directly on the card without a second border, needles instead of dots" src="images/style-open-chart.png">
 
@@ -1117,7 +1117,7 @@ card_mod:
 
 ### A card that raises its hand
 
-card-mod evaluates templates. Here the border and the title turn red while the kids' room is warmer than 20 °C. Below that the card looks like any other.
+With a template, which card-mod evaluates: border and title turn red while the kids' room is warmer than 20 °C.
 
 <img width="392" alt="Card of two bedrooms with a red border and title" src="images/style-alert.png">
 
@@ -1150,17 +1150,17 @@ card_mod:
 
 [Aquarium](#aquarium) · [Cockpit](#cockpit) · [Skyline](#skyline) · [Mixing desk](#mixing-desk) · [Synthwave](#synthwave) · [Nixie tubes](#nixie-tubes) · [Toy bricks](#toy-bricks) · [Candles](#candles) · [Tuner](#tuner) · [Metro map](#metro-map) · [Departure board](#departure-board) · [Arcade](#arcade) · [Comic](#comic) · [Starship](#starship) · [Enamel sign](#enamel-sign) · [Knitted](#knitted) · [Blueprint](#blueprint) · [Race track](#race-track) · [Zen garden](#zen-garden) · [Receipt](#receipt) · [Thermal camera](#thermal-camera) · [Notebook](#notebook) · [Handheld 1989](#handheld-1989) · [Patient monitor](#patient-monitor) · [Bauhaus](#bauhaus) · [Windows XP](#windows-xp) · [Windows 2000](#windows-2000) · [Aqua](#aqua) · [Christmas](#christmas) · [New Year's Eve](#new-years-eve)
 
-Plain CSS for one card, installed like any other [card-mod](#card-mod) style. No pictures, no extra fonts, nothing is loaded from elsewhere. Some things to know:
+CSS for one card, installed like any other [card-mod](#card-mod) style. Nothing is loaded from elsewhere.
 
 - **Rooms side by side** (cockpit, skyline, mixing desk, nixie tubes, candles, enamel sign) fit as many rooms on a phone as the picture shows, on a wide card more.
 - **Humidity** is off in all of them. In the looks with a chart you can delete the line `humidity: false`; the others have no place for it.
-- **Fonts** are the ones the device has. The pictures were taken on a Mac; an Android tablet picks the closest it knows.
+- **Fonts** are the device's. The pictures were taken on a Mac.
 - **Browser**: Chrome 120, Safari 17 or newer, also inside the companion app. The needles of the cockpit need Safari 26; without that, and in Firefox, you see normal bars there.
 - **Animations** stand still for people who turned them off in their system.
 
 ### Aquarium
 
-A clownfish per room. It swims where the reading is, the current behind it is the range. Bubbles rise unless you turned animations off.
+A clownfish per room, at the reading. The current behind it is the range.
 
 <img width="392" alt="Blue water with light from above, bubbles, sand and seaweed, orange fish with white stripes on every row" src="images/show-aquarium.png">
 
@@ -1278,7 +1278,7 @@ card_mod:
 
 ### Cockpit
 
-Round instruments with a needle. The coloured arc is the range of the day.
+Round instruments with a needle. The coloured arc is the range.
 
 <img width="392" alt="Three round black instruments with a white needle and a coloured arc in a grey panel with screws" src="images/show-dials.png">
 
@@ -1400,7 +1400,7 @@ card_mod:
 
 ### Skyline
 
-Rooms as buildings at night, as tall as they are warm. The neon tube on the wall is the range of the day.
+Rooms as buildings, as tall as they are warm. The neon tube on the wall is the range.
 
 <img width="392" alt="Night sky with a moon, six buildings with lit windows and a red light on the roof" src="images/show-skyline.png">
 
@@ -1513,7 +1513,7 @@ card_mod:
 
 ### Mixing desk
 
-Every room is a channel. The fader cap is the reading, the LEDs next to it are the range of the day.
+Every room is a channel. The fader cap is the reading, the LEDs next to it are the range.
 
 <img width="392" alt="Dark mixing desk with wooden sides, six upright faders with LED meters and a strip of tape with the room's name" src="images/show-mixing-desk.png">
 
@@ -1621,7 +1621,7 @@ card_mod:
 
 ### Synthwave
 
-Sunset in 1985. The grid drives towards you, unless you turned animations off.
+Sunset in 1985.
 
 <img width="392" alt="Purple evening sky, a striped sun, a pink grid running to the horizon and glowing bars" src="images/show-synthwave.png">
 
@@ -1924,7 +1924,7 @@ card_mod:
 
 ### Candles
 
-The warmer the room, the taller the candle. The line beside it shows how far it went up and down today.
+The warmer the room, the taller the candle. The line beside it is the range.
 
 <img width="392" alt="Four burning candles of different height on brass holders in front of a dark red wall" src="images/show-candles.png">
 
@@ -2037,7 +2037,7 @@ card_mod:
 
 ### Tuner
 
-A radio from 1974: brushed metal, a green glowing scale and a red needle on the reading.
+A radio from 1974, with a red needle on the reading.
 
 <img width="392" alt="Brushed aluminium front with a black dial, green glowing scale, red needles and two round knobs" src="images/show-tuner.png">
 
@@ -2142,7 +2142,7 @@ card_mod:
 
 ### Metro map
 
-Every full degree is a station. The thick line is the part that was served today, the train stands at the reading.
+Every full degree is a station. The thick line is the range, the train stands at the reading.
 
 <img width="392" alt="Pale city map with a blue river, coloured metro lines with white stations and a small white train" src="images/show-metro-map.png">
 
@@ -2327,7 +2327,7 @@ card_mod:
 
 ### Arcade
 
-The coloured dots are the range of the day, the hungry one is the reading.
+The coloured dots are the range, the hungry one is the reading.
 
 <img width="392" alt="Black arcade screen with blue mazes, coloured dots and a yellow round figure with an open mouth" src="images/show-arcade.png">
 
@@ -2601,7 +2601,7 @@ card_mod:
 
 ### Enamel sign
 
-Thermometers as they hung next to the kitchen door. The liquid stands at the reading, the coloured line beside the glass is the range.
+Thermometers from the kitchen door. The liquid stands at the reading, the coloured line beside the glass is the range.
 
 <img width="392" alt="Cream enamel sign with a blue border, four glass thermometers with red liquid" src="images/show-thermometers.png">
 
@@ -2695,7 +2695,7 @@ card_mod:
 
 ### Knitted
 
-Wool with a Nordic border, bars like scarves and wooden buttons.
+Wool, with bars like scarves and wooden buttons.
 
 <img width="392" alt="Dark red knitted wool with a white zigzag border, knitted bars and brown wooden buttons with four holes" src="images/show-knitted.png">
 
@@ -2782,7 +2782,7 @@ card_mod:
 
 ### Blueprint
 
-The range as a dimension line, the reading as a drill hole. With the chart, drawn in chalk white.
+The range as a dimension line, the reading as a drill hole.
 
 <img width="392" alt="Blue drawing paper with a white grid, dimension lines with arrows and cross hairs, and a chart in pale lines" src="images/show-blueprint.png">
 
@@ -2891,7 +2891,7 @@ card_mod:
 
 ### Race track
 
-One lane per room. The car is the reading, the coloured tarmac is where it has been today.
+One lane per room. The car is the reading, the coloured tarmac is the range.
 
 <img width="392" alt="Green meadow with grey race tracks, red and white kerbs and a red racing car seen from above" src="images/show-race-track.png">
 
@@ -2986,7 +2986,7 @@ card_mod:
 
 ### Zen garden
 
-Stones in raked sand. The groove is the range of the day.
+Stones in raked sand. The groove is the range.
 
 <img width="392" alt="Light sand with fine raked lines and round grey stones with rings around them" src="images/show-zen-garden.png">
 
@@ -3068,7 +3068,7 @@ card_mod:
 
 ### Receipt
 
-Your rooms, itemised. The paper is torn off at the bottom, where the bar code cannot be scanned.
+Your rooms, itemised.
 
 <img width="392" alt="White till receipt with a jagged edge, typewriter letters, dotted lines and a bar code" src="images/show-receipt.png">
 
@@ -3157,7 +3157,7 @@ card_mod:
 
 ### Thermal camera
 
-The crosshair is the reading, the bars use the camera's colours. The warm spots behind them are only decoration.
+The crosshair is the reading. The warm spots behind the bars are only decoration.
 
 <img width="392" alt="Violet infrared picture with blurred warm spots, a colour scale at the edge and crosshairs on the bars" src="images/show-thermal.png">
 
@@ -3342,7 +3342,7 @@ card_mod:
 
 ### Handheld 1989
 
-Four shades of green. The hero is 8 x 8 pixels and stands at the reading. More rooms make the screen higher.
+Four shades of green. The hero stands at the reading.
 
 <img width="392" alt="Grey handheld console with a green screen, a cross, two red buttons and a small pixel figure on every bar" src="images/show-handheld.png">
 
@@ -3471,7 +3471,7 @@ card_mod:
 
 ### Patient monitor
 
-One heartbeat per room, at the reading. The thicker part of the line is the range of the day. The first five rows have a colour in the CSS; keep it the same as `color`, which the chart uses.
+One heartbeat per room, at the reading; the thicker part of the line is the range. The first five rows have a colour in the CSS: keep it the same as `color`, which the chart uses.
 
 <img width="392" alt="Black monitor with a grey frame, coloured curves, a heartbeat per room and large numbers" src="images/show-monitor.png">
 
@@ -3560,7 +3560,7 @@ card_mod:
 
 ### Bauhaus
 
-Blue up to 20 °C, yellow up to 22, red above, without a gradient: every limit is in `stops` twice.
+Blue up to 20 °C, yellow up to 22, red above: every limit is in `stops` twice.
 
 <img width="392" alt="Cream-coloured poster with a red circle, blue quarter circle, yellow square and black triangle, bars in the same colours" src="images/show-bauhaus.png">
 
@@ -3636,7 +3636,7 @@ card_mod:
 
 ### Windows XP
 
-The blue window with the green progress bars. The bars keep their meaning: blue is cold, green is fine, orange is warm.
+Blue is cold, green is fine, orange is warm.
 
 <img width="380" alt="Blue title bar with a red close button, beige window, bars made of coloured blocks" src="images/style-xp.png">
 
@@ -3849,7 +3849,7 @@ card_mod:
 
 ### Aqua
 
-Mac OS X 10.6: grey title bar, three buttons, and bars that look wet.
+Mac OS X 10.6, with bars that look wet.
 
 <img width="380" alt="Window with red, yellow and green buttons, centred title and glossy bars" src="images/style-aqua.png">
 
@@ -3957,7 +3957,7 @@ card_mod:
 
 ### Christmas
 
-A string of lights, candy canes and gold baubles. The snow falls slowly and stands still for people who turned animations off; on an old wall tablet it costs some computing time. It is the last part of the CSS: leave it out from the comment on and the card stays without.
+A string of lights, candy canes and gold baubles. The snow is the last part of the CSS: leave it out from the comment on if a wall tablet struggles with it.
 
 <img width="392" alt="Dark green card with a string of lights, striped bars and gold baubles" src="images/style-christmas.png">
 <img width="392" alt="The same card with snow on its upper edge and falling snow" src="images/style-christmas-snow.png">
@@ -4075,7 +4075,7 @@ card_mod:
 
 ### New Year's Eve
 
-A rocket per room, it goes off at the reading. The trail is the range of the day. The bursts stand still if you turned animations off.
+A rocket per room goes off at the reading. The trail is the range.
 
 <img width="392" alt="Night sky over a town with lit windows, a firework burst on every bar and the title Happy New Year" src="images/show-fireworks.png">
 

@@ -379,22 +379,28 @@
       el.setConfig(cards[k]); el.hass = hass;
     }
     if (params.get('mode') === 'hum') setTimeout(() => el.shadowRoot.querySelector('[data-mode=hum]').click(), 50);
-    if (params.get('at')) setTimeout(() => { // &at=0.3: the pointer on the chart, 30 % from the left
-      const ch = el.shadowRoot.querySelector('.chart').firstChild.shadowRoot.firstChild.chart, plot = ch.getModel().getComponent('grid').coordinateSystem.getRect();
-      ch.dispatchAction({ type: 'showTip', x: plot.x + plot.width * params.get('at'), y: plot.y + plot.height / 2 });
-      if (params.get('hand')) { // &hand=0.6: a hand on that line, its finger 60 % down the chart
-        const box = ch.getDom().getBoundingClientRect(), x = box.left + plot.x + plot.width * params.get('at'), y = box.top + plot.y + plot.height * params.get('hand');
-        document.body.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:${x - 17}px;top:${y - 17}px;width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:2px solid var(--primary-color);background:color-mix(in srgb, var(--primary-color) 25%, transparent)"></div>
-          <svg viewBox="0 0 32 32" style="position:absolute;left:${x - 21}px;top:${y - 4}px;width:62px;height:62px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))"><path d="M8 4a3 3 0 0 1 6 0v9.6c.2-1.2 1.1-2 2.4-2s2.3 1 2.4 2.3v.7c.2-1.2 1.1-2 2.3-2s2.3 1 2.3 2.3v1c.3-.9 1.1-1.5 2-1.5 1.3 0 2.1 1 2.1 2.3V23c0 5-3.4 8-8.2 8h-2.6c-3.2 0-5-1.4-6.7-4L3.6 19.6c-.8-1.2-.5-2.6.6-3.4 1-.7 2.4-.5 3.2.5L8 17.5Z" fill="#fff" stroke="#14202a" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 13.5V18M18.8 14.5V18.5M23.4 16V19" fill="none" stroke="#14202a" stroke-width="1.2" stroke-linecap="round"/></svg>`);
-      }
+    if (params.get('at')) setTimeout(() => { // &at=0.3: the pointer on the chart, 30 % from the left; &hand=0.6: a hand on that line, its finger 60 % down the chart
+      const ch = el.shadowRoot.querySelector('.chart').firstChild.shadowRoot.firstChild.chart, plot = ch.getModel().getComponent('grid').coordinateSystem.getRect(), hand = document.createElement('div');
+      document.body.appendChild(hand);
+      window.point = (at, down) => { // also for demo/readme.js, which moves it frame by frame
+        ch.dispatchAction({ type: 'showTip', x: plot.x + plot.width * at, y: plot.y + plot.height / 2 });
+        if (!down) return;
+        const box = ch.getDom().getBoundingClientRect(), x = box.left + plot.x + plot.width * at, y = box.top + plot.y + plot.height * down;
+        hand.innerHTML = `<div style="position:absolute;left:${x - 17}px;top:${y - 17}px;width:34px;height:34px;box-sizing:border-box;border-radius:50%;border:2px solid var(--primary-color);background:color-mix(in srgb, var(--primary-color) 25%, transparent)"></div>
+          <svg viewBox="0 0 32 32" style="position:absolute;left:${x - 21}px;top:${y - 4}px;width:62px;height:62px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))"><path d="M8 4a3 3 0 0 1 6 0v9.6c.2-1.2 1.1-2 2.4-2s2.3 1 2.4 2.3v.7c.2-1.2 1.1-2 2.3-2s2.3 1 2.3 2.3v1c.3-.9 1.1-1.5 2-1.5 1.3 0 2.1 1 2.1 2.3V23c0 5-3.4 8-8.2 8h-2.6c-3.2 0-5-1.4-6.7-4L3.6 19.6c-.8-1.2-.5-2.6.6-3.4 1-.7 2.4-.5 3.2.5L8 17.5Z" fill="#fff" stroke="#14202a" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 13.5V18M18.8 14.5V18.5M23.4 16V19" fill="none" stroke="#14202a" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+      };
+      window.point(+params.get('at'), +params.get('hand'));
     }, 500);
     if (params.get('pick')) setTimeout(() => el.shadowRoot.querySelector(`[data-pick="${params.get('pick')}"]`)?.click(), 400); // &pick=0: a row's activity
   }
   })();
 </script>
 <script>
-  if (params.get('annotate') === '1') {
-    document.body.style.width = '580px';
+  // &annotate=1: the card with its parts named; &annotate=tap&pick=2: the same card after a tap on that row, to stand right of it (no margin on the left)
+  if (params.get('annotate')) {
+    const tap = params.get('annotate') === 'tap', wide = tap ? 396 : 562;
+    document.body.style.width = `${wide}px`;
+    if (tap) document.body.style.paddingLeft = 0;
     document.getElementById('stack').style.width = '380px';
     setTimeout(() => {
       const card = document.querySelector('temp-range-card');
@@ -428,31 +434,39 @@
       const strip = card._strips?.temp?.box && card._strips.temp;
       // [label, anchor x, anchor y, label y, straight?]
       const items = [
-        ['°C / % chart switch', modeR.right - 2, modeR.top + modeR.height / 2, modeR.top + modeR.height / 2, true],
+        ['chart: °C or %', modeR.right - 2, modeR.top + modeR.height / 2, modeR.top + modeR.height / 2, true],
         ['temperature now', nowT.right + 2, nowT.top + nowT.height / 2, nowT.top + nowT.height / 2 - 4, true],
         ['humidity now', nowH.right + 2, nowH.top + nowH.height / 2, nowH.top + nowH.height / 2 + 8, true],
       ];
       const below = [
         ['24 h max', r(q('.mx')).left + r(q('.mx')).width / 2, r(q('.mx')).bottom + 1],
-        ['range · dot = now', tx0, barR.top + barR.height / 2],
-        ['humidity · 40–60 % shaded', hx, hbarR.top + hbarR.height / 2],
+        ['range, dot: now', tx0, barR.top + barR.height / 2],
+        ['humidity range', hx, hbarR.top + hbarR.height / 2],
         ['24 h min', r(q('.mn')).left + r(q('.mn')).width / 2, r(q('.mn')).bottom + 1],
-        [strip ? 'name · tap for its times' : 'name · tap for history', r(q('.name')).left + 34, r(q('.name')).bottom + 1],
+        [strip ? 'name, tap for its times' : 'name, tap for history', r(q('.name')).left + 34, r(q('.name')).bottom + 1],
         ['chart colour', r(q('.sw')).left + 5, r(q('.sw')).bottom + 2],
-        ['scales · °C above, % below', Math.min(r(axes[0].firstElementChild).left, r(axes[1].firstElementChild).left) - 5,
+        ['scales', Math.min(r(axes[0].firstElementChild).left, r(axes[1].firstElementChild).left) - 5,
           r(axes[0]).top + r(axes[0]).height / 2, r(axes[1]).top + r(axes[1]).height / 2],
       ];
       const mean = root.querySelector('.bar .mean span'), box = r(root.querySelector('.chart'));
-      if (mean) { const m = r(mean), at = m.top + m.height / 2 - 1; items.push(['average, if you want it', m.right + 5, at, at, true]); }
+      if (mean) { const m = r(mean), at = m.top + m.height / 2 - 1; items.push(['average (optional)', m.right + 5, at, at, true]); }
       if (strip) items.push(['point: the rows follow', box.right - 6, box.top + 74, box.top + 74, true]);
       let y = Math.max(axisBottom + 22, items[2][3] + 26);
       below.sort((a, b) => b[1] - a[1]);
       for (const [label, x, ay, dot2] of below) { items.push([label, x, ay, y, false, dot2]); y += 24; }
       const H = y + 6;
       document.body.style.minHeight = H + 'px';
+      if (tap) {
+        const name = r(rows[+params.get('pick')].querySelector('.name')), text = document.createRange(); text.selectNodeContents(rows[+params.get('pick')].querySelector('.name'));
+        const x = Math.min(r(text).right + 13, name.right), at = name.top + name.height / 2, css = 'font-family:Roboto, sans-serif;font-size:13px;line-height:24px;color:var(--primary-text-color)';
+        document.body.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:${x - 12}px;top:${at - 12}px;width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:2px solid var(--primary-color);background:color-mix(in srgb, var(--primary-color) 25%, transparent)"></div>
+          <svg viewBox="0 0 32 32" style="position:absolute;left:${x - 16}px;top:${at - 4}px;width:46px;height:46px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))"><path d="M8 4a3 3 0 0 1 6 0v9.6c.2-1.2 1.1-2 2.4-2s2.3 1 2.4 2.3v.7c.2-1.2 1.1-2 2.3-2s2.3 1 2.3 2.3v1c.3-.9 1.1-1.5 2-1.5 1.3 0 2.1 1 2.1 2.3V23c0 5-3.4 8-8.2 8h-2.6c-3.2 0-5-1.4-6.7-4L3.6 19.6c-.8-1.2-.5-2.6.6-3.4 1-.7 2.4-.5 3.2.5L8 17.5Z" fill="#fff" stroke="#14202a" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 13.5V18M18.8 14.5V18.5M23.4 16V19" fill="none" stroke="#14202a" stroke-width="1.2" stroke-linecap="round"/></svg>
+          <div style="position:absolute;left:${cardR.left + 12}px;top:${cardR.bottom + 10}px;${css}"><b>Tap a name or its line:</b><br>its times behind the curve,<br>their total above the chart.<br>Tap again to go back.</div>`);
+        return;
+      }
       const col = getComputedStyle(document.body).getPropertyValue('--secondary-text-color').trim();
       const tx = getComputedStyle(document.body).getPropertyValue('--primary-text-color').trim();
-      let svg = `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:0;top:0;pointer-events:none" width="580" height="${H}">`;
+      let svg = `<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;left:0;top:0;pointer-events:none" width="${wide}" height="${H}">`;
       items.forEach(([label, x, ay, ly, straight, dot2]) => {
         const path = straight ? `M${x},${ay} ${ay === ly ? '' : `H${x + 8} V${ly}`} H${lx - 6}` : `M${x},${ay} V${ly} H${lx - 6}`;
         svg += `<path d="${path}" fill="none" stroke="${col}" stroke-width="1" opacity="0.9"/>`;
@@ -464,7 +478,7 @@
         const dom = strip.ec.getDom().getBoundingClientRect(), y0 = dom.top + strip.box.y + strip.box.height + 5, y1 = y0 + strip.lines.length * 11, x0 = dom.left + strip.box.x + strip.box.width + 6;
         const mid = (y0 + y1) / 2, ink = (x, y, t, c = tx) => { svg += `<text x="${x}" y="${y + 4.5}" font-family="Roboto, sans-serif" font-size="13" fill="${c}">${t}</text>`; };
         svg += `<path d="M${x0},${y0} h4 V${y1} h-4 M${x0 + 4},${mid} H${lx - 6}" fill="none" stroke="${col}" stroke-width="1" opacity="0.9"/>`;
-        ink(lx, mid, 'activity strip, a line per room');
+        ink(lx, mid, 'activity strip');
         [['#c62f2f', 'heating', 26], ['#1a8cff', 'cooling', 26], [tx, 'open or on', 26], ['#9085e9', 'your own state', 26], [tx, 'dot: under 30 min', 8]].forEach(([c, t, w], i) => {
           const y = mid + 24 + i * 21, x = lx + (26 - w) / 2;
           svg += `<rect x="${x + 0.5}" y="${y - 3.5}" width="${w - 1}" height="7" rx="3.5" fill="none" stroke="#3987e5"/><rect x="${x + 2}" y="${y - 2}" width="${w - 4}" height="4" rx="2" fill="${c}"/>`;

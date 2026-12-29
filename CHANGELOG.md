@@ -5,18 +5,17 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 ## Unreleased
 
 ### New
-- **The rows follow the chart.** Move the mouse along it, or drag a finger sideways, and every row shows that moment: reading, dot, colours and humidity, with the time above the line ([any moment of the day](README.md#any-moment-of-the-day)). This replaces the tooltip box over the curves. There is nothing to set. Needs Home Assistant 2026.11; older versions keep their tooltip.
-- On a phone the finger can leave the chart, or the card, while it is down: only its sideways position counts. Lift it and the rows are back to now. A tap shows its moment for 5 seconds.
-- **Rows stand closer together:** 8 px between them instead of 14, or 10 with humidity. A card with 7 rooms gets about 40 px lower without humidity, 15 px with it. `row_gap` gives the rows more room ([example](EXAMPLES.md#more-space-between-the-rows)).
+- **The rows follow the chart.** Move the mouse along it, or drag a finger sideways, and every row shows that moment, with the time above the line ([any moment of the day](README.md#any-moment-of-the-day)). This replaces the tooltip over the curves. Needs Home Assistant 2026.11; older versions keep their tooltip.
+- **Rows stand closer together:** 8 px between them instead of 14, or 10 with humidity. `row_gap` changes it ([example](EXAMPLES.md#more-space-between-the-rows)).
 
 ### Fixed
-- A sideways drag on the chart moved the page by the small up and down of the finger. The page now stays still until the finger lifts.
+- The page no longer moves up and down while a finger drags sideways on the chart.
 
 ### Editor
-- The group Humidity is now called Humidity with temperature. It says that it adds the humidity a thermometer or thermostat measures as well, and where sensors that measure only humidity go.
+- The group Humidity is now called Humidity with temperature, and its text says where sensors go that measure only humidity.
 
 ### Docs
-- A shorter README that starts with its contents. The examples are in [EXAMPLES.md](EXAMPLES.md), the design decisions and the requests to Home Assistant in [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
+- A shorter README. The examples are in [EXAMPLES.md](EXAMPLES.md), the requests to Home Assistant in [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
 - `SECURITY.md`: the card now also asks for `recorder/statistics_during_period`, once you point at the chart.
 - [STYLES.md](STYLES.md#card-mod): `.moment`, the time above the chart, can be styled with card-mod.
 

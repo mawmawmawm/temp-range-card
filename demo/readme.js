@@ -3,7 +3,32 @@
 // A picture's code block has a line before it: <!-- picture: strip.png width=380 pick=2 -->
 // (options are the demo page's parameters: theme, pick, unit, width, annotate, mean, at, hand, bg; until=word ends the code before the CSS comment with that word). Every other YAML block is only tried.
 // A theme's variables are shown on the card of another picture (card=comfort.png) or on the one after them, below a ---
-const fs = require('fs'), path = require('path');
+// A .gif moves the hand of &hand along the chart; it needs ffmpeg.
+const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
+// the hand's way: [place on the chart, seconds to get there]; the first place again at the end, so that it loops
+const WAY = [[0.225, 0.9], [0.92, 3.2], [0.92, 0.3], [0.08, 3.4], [0.225, 0.8]], STEP = 0.06;
+const film = async (page, clip, file, down) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trc-')); let n = 0, from = WAY[0][0];
+  for (const [to, seconds] of WAY) {
+    const frames = Math.round(seconds / STEP);
+    for (let i = 1; i <= frames; i += 1) {
+      const at = from + ((to - from) * (1 - Math.cos((Math.PI * i) / frames))) / 2;
+      await page.evaluate(([x, y]) => { window.point(x, y); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, [at, down + 0.05 * Math.sin(at * 7)]);
+      await page.screenshot({ path: path.join(dir, `${String(n += 1).padStart(4, '0')}.png`), clip, omitBackground: true });
+    }
+    from = to;
+  }
+  // Only what changes is stored per frame (transdiff), which ffmpeg does for opaque pictures alone: what is clear becomes pink, and
+  // that pink the first frame's transparent colour. Later frames never touch it.
+  const pink = [255, 0, 255], solid = "format=rgba,lutrgb=a='if(gte(val,128),255,0)'[c];color=0xff00ff,format=rgba[k];[k][c]scale2ref[k][c];[k][c]overlay=shortest=1:format=rgb,format=rgb24";
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(1 / STEP), '-i', path.join(dir, '%04d.png'), '-filter_complex', `[0]${solid},split[a][b];[a]palettegen=stats_mode=full:reserve_transparent=1[p];[b][p]paletteuse=dither=none:diff_mode=rectangle`, '-gifflags', '+transdiff+offsetting', '-loop', '0', file]);
+  const gif = fs.readFileSync(file), far = (k) => pink.reduce((sum, v, c) => sum + Math.abs(gif[13 + k * 3 + c] - v), 0);
+  const key = [...Array(256).keys()].reduce((a, b) => (far(b) < far(a) ? b : a)), at = gif.indexOf(Buffer.from([0x21, 0xf9, 0x04]));
+  if (far(key) > 12) throw new Error('no pink in the palette');
+  gif[at + 3] |= 1; gif[at + 6] = key;
+  fs.writeFileSync(file, gif);
+  fs.rmSync(dir, { recursive: true });
+};
 const [deps, ...only] = process.argv.slice(2);
 const { chromium } = require(path.resolve(deps, 'node_modules/playwright')), yaml = require(path.resolve(deps, 'node_modules/js-yaml'));
 const root = path.join(__dirname, '..'), text = ['README.md', 'EXAMPLES.md', 'STYLES.md'].map((f) => fs.readFileSync(path.join(root, f), 'utf8')).join('\n');
@@ -27,8 +52,10 @@ const blocks = [...text.matchAll(/((?:<!-- picture: .+? -->\n+)*)```yaml\n([\s\S
       if (job.name) {
         const box = await page.locator('#stack').boundingBox(), height = await page.evaluate(() => parseFloat(document.body.style.minHeight) || 0);
         if (!job.options.annotate) await page.evaluate(() => { document.body.style.background = 'none'; }); // clear corners on light and dark pages
-        const clip = job.options.annotate ? { x: 0, y: 0, width: 580, height } : job.options.width || job.options.bg ? box : { x: box.x - 12, y: box.y, width: box.width + 12, height: box.height + 12 }; // air towards the code and the text below
-        await page.screenshot({ path: path.join(root, 'images', job.name), clip, omitBackground: !job.options.annotate });
+        const clip = job.options.annotate ? { x: 0, y: 0, width: parseFloat(await page.evaluate(() => document.body.style.width)), height } : job.options.width || job.options.bg ? box : { x: box.x - 12, y: box.y, width: box.width + 12, height: box.height + 12 }; // air towards the code and the text below
+        const file = path.join(root, 'images', job.name);
+        if (file.endsWith('.gif')) await film(page, clip, file, +job.options.hand);
+        else await page.screenshot({ path: file, clip, omitBackground: !job.options.annotate });
       }
       await page.close();
     }
