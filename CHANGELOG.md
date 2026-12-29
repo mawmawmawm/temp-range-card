@@ -4,6 +4,8 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 
 ## Unreleased
 
+## [0.9.0](https://github.com/mawmawmawm/temp-range-card/releases/tag/v0.9.0) - 2026-12-29
+
 ### New
 - **`show_min_max: false`** leaves out the min and max numbers. The row is name, bar and current reading, and the bar gets the room: 198 instead of 128 px on a 380 px card ([#7](https://github.com/mawmawmawm/temp-range-card/issues/7)). Default `true`, as before.
 - **`activity_ignore`** on a row leaves short times out of the [activity strip](README.md#activity-strip) and its total, e.g. `activity_ignore: 2` for everything under 2 minutes. Meant for radiator thermostats that report heating while they only exercise their valve. Default: every time shows, as before.
