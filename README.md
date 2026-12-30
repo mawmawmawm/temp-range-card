@@ -83,6 +83,30 @@ chart:
 
 <br clear="right">
 
+## Hide a row for a while
+
+<img align="right" width="372" alt="The outside row is hidden: it is faded, and the chart and the bars show the rooms on a scale of their own" src="images/hide.png">
+
+Hold a row for half a second, or right-click it: chart and bars scale to the other rows. For the one sensor that is far away from the rest.
+
+- A tap brings the row back, and so does loading the page again.
+- `<)`, half a dot with a tip, marks a reading off the scale, also with a [fixed scale](EXAMPLES.md#fixed-scale).
+- `hold_to_hide: false` turns it off ([example](EXAMPLES.md#hide-a-row-for-a-while)).
+
+<!-- picture: hide.png hide=3 -->
+```yaml
+type: custom:temp-range-card
+title: Indoor and outside
+humidity: false
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.bedroom_temperature
+  - entity: sensor.outside_temperature
+```
+
+<br clear="right">
+
 ## Installation
 
 - **Marketplace** (Home Assistant 2026.11 or newer): *Settings → Marketplace*, search for **Temperature Range Card**, or use the button above.
@@ -189,6 +213,8 @@ Only `entities` or `include` is required.
 | `row_label` | `name` | `name`, `icon` (name on hover) or `both` |
 | `name_width` | `100`, with `icon` `24` | name column in px; cards with the same width line up |
 | `row_gap` | `8` | space between the rows in px |
+| `hold_to_hide` | `true` | hold or right-click a row to [hide it for a while](#hide-a-row-for-a-while); `false`: off |
+| `hidden_opacity` | `15` | how much of a hidden row is left, in percent; `0`: an empty line |
 | `reading_position` | `end` | `start`: the current reading next to the name |
 | `show_min_max` | `true` | `false`: no min and max numbers, longer bars |
 | `show_mean` | `false` | `true`: the average over `hours` above the bar, `Ø 20.3`; below the humidity bar while the chart shows % |
@@ -294,6 +320,7 @@ my-theme:
 - **"not a temperature sensor" or "not in °C" under the rows.** One type and one unit per card.
 - **No humidity bar.** The humidity sensor is on another device: set `humidity_entity`. It needs `state_class: measurement` too.
 - **A humidity sensor shows `°`.** It has no device class: set `sensor_type: humidity`.
+- **A row is faded and has no curve.** It is hidden: tap it.
 - **No activity strip.** It needs Home Assistant 2026.11 and the chart. One line missing: the entity has no history. No marks on it: set `activity_state`.
 - **The chart jitters:** `chart: { period: day }`. **Every peak on a long chart:** `period: hour`.
 

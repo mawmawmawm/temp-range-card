@@ -6,6 +6,8 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 
 ### New
 - **The rows follow the chart.** Move the mouse along it, or drag a finger sideways, and every row shows that moment, with the time above the line ([any moment of the day](README.md#any-moment-of-the-day)). This replaces the tooltip over the curves. Needs Home Assistant 2026.11; older versions keep their tooltip.
+- **Hide a row for a while.** Hold it for half a second, or right-click it (two fingers on a trackpad): it fades, its curve goes, and chart and bars scale to the other rows. A tap brings it back ([hide a row](README.md#hide-a-row-for-a-while)). `hidden_opacity` sets how much of the row is left, `hold_to_hide: false` turns it off.
+- **Readings off the scale** have a mark of their own at the end of the bar: half a dot with a tip that points to where the reading is. For hidden rows, and for `scale_min` and `scale_max`.
 - **Rows stand closer together:** 8 px between them instead of 14, or 10 with humidity. `row_gap` changes it ([example](EXAMPLES.md#more-space-between-the-rows)).
 
 ### Fixed
@@ -19,7 +21,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - The card is in the catalog of the Marketplace and HACS: search for **Temperature Range Card**. If you added it by link, there is nothing to change.
 - A shorter README. The examples are in [EXAMPLES.md](EXAMPLES.md), the requests to Home Assistant in [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
 - `SECURITY.md`: the card now also asks for `recorder/statistics_during_period`, once you point at the chart.
-- [STYLES.md](STYLES.md#card-mod): `.moment`, the time above the chart, can be styled with card-mod.
+- [STYLES.md](STYLES.md#card-mod): `.moment`, the time above the chart, `.dot.out`, a reading off the scale, and `.row.off`, a hidden row, can be styled with card-mod.
 
 ### Upgrading
 No config change needed. For the space between the rows as it was, set `row_gap: 14`, or `row_gap: 10` on a card with humidity.

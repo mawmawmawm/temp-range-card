@@ -1,0 +1,31 @@
+before: full full full | scale 0…20 and 20…100 % | oo o oo
+held: full full faded | scale 19…23 and 30…70 % | oo o <)(> | curves gone temp: porch | haptic medium
+lifted: still hidden true | opened nothing
+numbers as before: -4.0,6.0 | said: porch: 2.0°, min -4.0, max 6.0, hidden
+% chart, made later: temp: porch, hum: wet
+tap on the row: as before | curves gone temp: none, hum: none | opened nothing
+another tap opens: porch
+right click, menu of the browser stays away: true full full faded
+again: full full full | opened nothing
+a finger that trembles, one that scrolls: true false
+taken by the browser: false
+right button held: false
+finger, Android sends both: full full faded
+Enter: full full full | opened nothing
+two hidden: faded faded full | scale -4…6 and 20…100 % | (>o (> oo
+the last one, too: full full full | curves gone temp: none, hum: none
+a new reading: full full faded | scale 19…23 and 30…70 % | oo o <)(>
+a new config: 0 hidden
+a single row: full | scale 20…22 | o | haptic 0 | opened living
+hidden_opacity undefined: default
+hidden_opacity 40: 0.4
+hidden_opacity 40: 0.4
+hidden_opacity 0: 0
+hidden_opacity 100: 1
+hidden_opacity -1: default
+hidden_opacity 101: default
+hidden_opacity x: default
+hidden_opacity null: default
+hold_to_hide: false: full full full | menu of the browser: true | text can be selected: true
+a tap opens: porch
+fixed scale: full full full | scale 5…20 and 40…60 % | oo (> <)(> | turned around: full full full | scale 20…5 and 60 %…40 | oo <) (><)

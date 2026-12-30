@@ -19,4 +19,5 @@ You don't need any of this to use the card.
 ## Chart
 
 - It is Home Assistant's own `statistics-graph`; the activity lines are extra series in it.
+- A hidden row's curve goes the way it does with a tap on Home Assistant's own legend. Which rows are hidden is not stored.
 - The °C / % choice is stored in the browser, per card. `chart_mode` sets only the start.

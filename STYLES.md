@@ -829,6 +829,8 @@ entities:
 | `.name`, `.mn`, `.mx`, `.now` | name, minimum, maximum, reading |
 | `.bar`, `.hbar` | temperature bar, humidity bar |
 | `.seg`, `.dot`, `.tick` | in a bar: the range, the reading's dot, the scale lines |
+| `.dot.out`, `.dot svg` | the dot of a reading off the scale (`.right`: above it, or below with `scale_reverse`) and its mark, in the colours of `trc-dot-color` and `trc-dot-ring-color` (from v1.0 on) |
+| `.row.off` | a [hidden](EXAMPLES.md#hide-a-row-for-a-while) row (from v1.0 on) |
 | `.mean`, `.mean span` | with `show_mean: true`: the average, a triangle (`.mean::before`) and its number |
 | `.hnow` | humidity reading |
 | `.axis` | scale under the bars |
@@ -837,6 +839,7 @@ entities:
 
 - The colours in `.seg` and `.name` are set on the element, so replacing them needs `!important`.
 - With `scale_reverse: true`, `.mx` comes before `.mn`. Looks that give them a fixed `grid-column` or turn the bar upright are made for the normal direction.
+- `.dot` with a shape of its own: `.dot, .dot.out { … }` and `.dot svg { display: none; }` keep it for readings off the scale.
 - The scale lines at the two ends of a bar have no colour. A `background` on `.tick` shows them too.
 - All looks below also work with `show_mean: true`.
 - `.row` has no box of its own, so a background or border on it does nothing. Style the cells.
@@ -923,13 +926,15 @@ card_mod:
     }
     .tick { display: none; }
     .seg { border-radius: 0; }
-    .dot {
+    .dot, .dot.out {
       width: 6px;
       height: 16px;
       margin: -8px 0 0 -3px;
       border-radius: 0;
+      background: var(--trc-dot-color, #fff);
       box-shadow: none;
     }
+    .dot svg { display: none; }
     /* only with show_mean: true */
     .bar:has(.mean) { -webkit-mask: none; mask: none; }
     .bar:has(.mean)::after {
@@ -1252,6 +1257,7 @@ card_mod:
         linear-gradient(#ff9a3d, #ff6a13 60%, #e24e00);
       animation: swim 3s ease-in-out infinite alternate;
     }
+    .dot svg { display: none; }
     .bar .dot::before {
       content: '';
       position: absolute;
@@ -1367,6 +1373,7 @@ card_mod:
         animation-range: entry-crossing 100% exit-crossing 100%;
       }
       .dot { z-index: 2; width: 1px; margin: 0; background: none; box-shadow: none; view-timeline: --now inline; }
+      .dot svg { display: none; }
       .dot::before {
         content: '';
         position: fixed;
@@ -1465,13 +1472,14 @@ card_mod:
         repeating-linear-gradient(90deg, #e9d48a 0 10px, transparent 10px 20px) 0 5px / 100% 2px no-repeat,
         linear-gradient(#23222e, #23222e) 0 0 / 100% 12px no-repeat;
     }
-    .dot {
+    .dot, .dot.out {
       width: 6px;
       height: 6px;
       margin: -3px 0 0 8px;
       background: #ff4438;
       box-shadow: 0 0 9px 3px rgba(255, 68, 56, .8);
     }
+    .dot svg { display: none; }
     .dot::before {
       content: '';
       position: absolute;
@@ -1594,7 +1602,7 @@ card_mod:
       box-shadow: 0 0 6px rgba(255, 255, 255, .25);
       mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 4px 6px);
     }
-    .dot {
+    .dot, .dot.out {
       width: 26px;
       height: 20px;
       margin: -10px 0 0 -13px;
@@ -1602,6 +1610,7 @@ card_mod:
       background: linear-gradient(90deg, #15171a, #4b5158 20%, #2a2e33 46%, #fff 46% 54%, #2a2e33 54%, #5c636b 80%, #1c1f22);
       box-shadow: -5px 3px 7px rgba(0, 0, 0, .7);
     }
+    .dot svg { display: none; }
     .name {
       margin: 4px 3px 0;
       padding: 3px 1px;
@@ -1986,7 +1995,7 @@ card_mod:
       background: linear-gradient(#5e3f0e, #ffe39a 30%, #c9952e 55%, #6b470f);
     }
     .seg { top: 38px; bottom: -11px; border-radius: 2px; box-shadow: 0 0 8px rgba(255, 180, 90, .6); }
-    .dot {
+    .dot, .dot.out {
       width: 8px;
       height: 30px;
       margin: -15px 0 0 -8px;
@@ -1994,6 +2003,7 @@ card_mod:
       background: linear-gradient(#cdb58a, #fff6dc 45%, #ffe2a0 60%, #a88a5c);
       box-shadow: 0 0 46px 26px rgba(255, 160, 60, .32);
     }
+    .dot svg { display: none; }
     .dot::before {
       content: '';
       position: absolute;
@@ -2380,13 +2390,14 @@ card_mod:
     .tick { display: none; }
     /* lights up the dots below it */
     .seg { inset-block: 4px; border-radius: 0; mix-blend-mode: color-dodge; }
-    .dot {
+    .dot, .dot.out {
       width: 22px;
       height: 22px;
       margin: -11px 0 0 -11px;
       box-shadow: none;
       background: #000;
     }
+    .dot svg { display: none; }
     .dot::before, .dot::after {
       content: '';
       position: absolute;
@@ -2882,6 +2893,7 @@ card_mod:
         linear-gradient(#ffd98a, #ffd98a) 50% / 100% 1px no-repeat,
         radial-gradient(circle, #12458c 5px, #ffd98a 5.5px 7px, transparent 7.5px);
     }
+    .dot svg { display: none; }
     /* only with show_mean: true */
     .mean { bottom: calc(100% + 10px); }
     .rows:has(.mean) { row-gap: 26px; }
@@ -3315,7 +3327,7 @@ card_mod:
       mix-blend-mode: multiply;
     }
     /* the reading, circled twice in red */
-    .dot {
+    .dot, .dot.out {
       width: 17px;
       height: 15px;
       margin: -8.5px 0 0 -9.5px;
@@ -3325,6 +3337,7 @@ card_mod:
       box-shadow: none;
       rotate: -12deg;
     }
+    .dot svg { display: none; }
     .dot::after {
       content: '';
       position: absolute;
@@ -3539,7 +3552,7 @@ card_mod:
     .tick { display: none; }
     .seg { top: 20px; bottom: 21px; border-radius: 2px; background: var(--room) !important; box-shadow: 0 0 6px var(--room); }
     /* one heartbeat at the reading */
-    .dot {
+    .dot, .dot.out {
       width: 44px;
       height: 40px;
       margin: -20px 0 0 -22px;
@@ -3548,6 +3561,7 @@ card_mod:
       background: var(--room);
       clip-path: polygon(0 47%, 16% 47%, 22% 38%, 28% 47%, 36% 47%, 40% 58%, 48% 2%, 57% 96%, 62% 47%, 72% 47%, 80% 34%, 88% 47%, 100% 47%, 100% 53%, 86% 53%, 80% 42%, 74% 53%, 65% 53%, 57% 100%, 54% 100%, 48% 24%, 42% 72%, 38% 72%, 34% 53%, 26% 53%, 22% 46%, 18% 53%, 0 53%);
     }
+    .dot svg { display: none; }
     @keyframes beat { 0%, 40%, 100% { scale: 1; } 15% { scale: 1.25; } }
     @media (prefers-reduced-motion: reduce) {
       .header ha-icon { animation: none; }
@@ -3618,7 +3632,7 @@ card_mod:
     .axis, .tick { display: none; }
     .bar { height: 30px; margin-bottom: 8px; border-radius: 0; background: linear-gradient(#1a1a1a, #1a1a1a) 0 50% / 100% 2px no-repeat; }
     .seg { top: 9px; bottom: 9px; border-radius: 0; }
-    .dot {
+    .dot, .dot.out {
       width: 26px;
       height: 26px;
       margin: -13px 0 0 -13px;
@@ -3627,6 +3641,7 @@ card_mod:
       border: 2px solid #1a1a1a;
       box-sizing: border-box;
     }
+    .dot svg { display: none; }
     /* only with show_mean: true */
     .mean { bottom: calc(100% + 1px); }
     .rows:has(.mean) :is(.name, .now) { margin-bottom: 12px; }
@@ -3731,7 +3746,7 @@ card_mod:
       inset: 0;
       background: linear-gradient(rgba(255, 255, 255, .75), transparent 45%, transparent 65%, rgba(255, 255, 255, .5));
     }
-    .dot {
+    .dot, .dot.out {
       width: 9px;
       height: 20px;
       margin: -10px 0 0 -5px;
@@ -3740,6 +3755,7 @@ card_mod:
       background: linear-gradient(#21a121 3px, #f3f3ef 3px 15px, #21a121 15px);
       box-shadow: 1px 1px 1px rgba(0, 0, 0, .3);
     }
+    .dot svg { display: none; }
     /* only with show_mean: true */
     .mean { bottom: calc(100% + 4px); }
     .rows:has(.mean) { row-gap: 16px; }

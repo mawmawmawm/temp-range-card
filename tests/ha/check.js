@@ -163,6 +163,25 @@ const api = async (route, body, form) => {
     await until('closed dialog', () => page.evaluate(() => !all('ha-more-info-dialog').some((d) => d.shadowRoot?.childElementCount))).catch(() => {});
   }
 
+  // a row held, or right-clicked, is hidden: its curve goes, chart and bars scale to the others; a tap brings it back
+  const state = (p = page) => p.evaluate(() => {
+    const c = cards()[0], rows = [...c.shadowRoot.querySelectorAll('.row')], y = base().chart?.getModel?.().getComponent('yAxis').axis.scale.getExtent();
+    return { off: rows.filter((r) => getComputedStyle(r.firstChild).opacity === '0.15').map((r) => r.querySelector('.name').textContent).join(), y: String(y), scale: [...c.shadowRoot.querySelectorAll('.axis:not(.haxis) span')].map((s) => s.textContent).join(' '), mark: rows.map((r) => r.querySelector('.bar .dot').className).join() };
+  });
+  const dialogs = () => page.evaluate(() => all('ha-more-info-dialog').filter((d) => d.shadowRoot?.childElementCount).length), all4 = await state();
+  const at = await row('Bedroom').boundingBox(); // the lowest
+  await page.mouse.move(at.x + 20, at.y + 5); await page.mouse.down(); await sleep(700); await page.mouse.up(); await sleep(900);
+  const less = await state();
+  check('a row held: faded, chart and bars scale to the others', less.off === 'Bedroom' && less.y !== all4.y && less.scale !== all4.scale && /^dot out,/.test(less.mark), JSON.stringify([all4, less]));
+  check('… nothing opened or picked', !(await dialogs()) && await page.evaluate(() => cards()[0]._pick === null));
+  if (strips) { await page.evaluate(() => { base().data = [...base().data]; }); await sleep(900); const kept = await state(); check('… also after new readings', kept.y === less.y, JSON.stringify(kept)); }
+  await row('Bedroom').click(); await sleep(900);
+  check('a tap brings it back', JSON.stringify(await state()) === JSON.stringify(all4) && !(await dialogs()), JSON.stringify(await state()));
+  await row('Bedroom').click({ button: 'right' }); await sleep(500);
+  const clicked = await state();
+  await row('Bedroom').click({ button: 'right' }); await sleep(900);
+  check('a right click hides, too, and again: back', clicked.off === 'Bedroom' && JSON.stringify(await state()) === JSON.stringify(all4), JSON.stringify(clicked));
+
   // the rows follow the pointer on the chart
   const look = (p = page) => p.evaluate(() => look());
   await page.mouse.move(5, 5); await sleep(400);
@@ -212,6 +231,11 @@ const api = async (route, body, form) => {
     check('… lifted: now again', !after.time && after.rows === p.rows, JSON.stringify(after));
     await zoom(0, 100); await sleep(800);
   }
+  const name = await small.locator('temp-range-card').first().locator('.name').first().boundingBox(), spot = [name.x + 20, name.y + 5];
+  await touch('touchStart', ...spot); await sleep(800); await touch('touchEnd'); await sleep(500);
+  check('a finger held on a row hides it', (await state(small)).off === 'Bedroom', JSON.stringify(await state(small)));
+  await small.touchscreen.tap(...spot); await sleep(500);
+  check('… a tap brings it back', (await state(small)).off === '', JSON.stringify(await state(small)));
   await touch('touchStart', ...a); await slide(a, [a[0] + 4, a[1] - 150]); await touch('touchEnd'); await sleep(500);
   const scrolled = await look(small);
   check('finger up: the page scrolls', scrolled.card.top < p.card.top - 50 && !scrolled.time, JSON.stringify([p.card, scrolled.card, scrolled.time]));

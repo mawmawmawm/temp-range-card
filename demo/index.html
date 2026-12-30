@@ -275,17 +275,21 @@
       later(() => {
         const css = (n) => getComputedStyle(card).getPropertyValue(n).trim(); // from the card, as Home Assistant does
         const ch = echarts.init(card.firstChild, null, { renderer: 'svg' });
-        const vals = cfg.entities.flatMap((e) => all[e.entity][1]);
+        const gone = new Set(); // hidden curves, by the names ha-chart-base has for this
         const tt = TIMES[cfg.entities[0].entity] || times, long = tt !== times;
         // like statistics-graph: one mean per period (hour/day/week) when the data is finer
         const span = { hour: 36e5, day: 864e5, week: 6048e5, month: 2592e6 }[cfg.period] || 0;
         const points = (id) => { const t = TIMES[id] || times, v = all[id][1]; if (!span || t[1] - t[0] >= span) return t.map((x, i) => [x, v[i]]);
           const b = new Map(); t.forEach((x, i) => { const k = Math.floor(x / span); const a = b.get(k) || [x, 0, 0]; a[1] += v[i]; a[2] += 1; b.set(k, a); });
           return [...b.values()].map(([x, s, n]) => [x, +(s / n).toFixed(1)]); };
+        const axis = () => { const vals = cfg.entities.filter((e) => !gone.has(e.entity)).flatMap((e) => all[e.entity][1]);
         let lo = Math.floor(Math.min(...vals)), hi = Math.ceil(Math.max(...vals));
         const step = hi > 200 ? 500 : hi > 100 ? 50 : hi > 30 ? 10 : 1; hi = Math.ceil(hi / step) * step;
         if (cfg.min_y_axis != null && (!cfg.fit_y_data || cfg.min_y_axis < lo)) lo = cfg.min_y_axis;
         if (cfg.max_y_axis != null && (!cfg.fit_y_data || cfg.max_y_axis > hi)) hi = cfg.max_y_axis;
+        return { min: lo, max: hi }; };
+        const curves = () => cfg.entities.map((e) => ({ id: e.entity + '-mean', type: 'line', symbol: 'none', lineStyle: { width: 1.5 }, color: e.color,
+          data: gone.has(e.entity) ? [] : points(e.entity) }));
         ch.setOption({
           animation: false, textStyle: { fontFamily: 'Roboto', color: css('--secondary-text-color') },
           // containLabel as in statistics-graph: the activity strip makes its room through the label margin
@@ -296,13 +300,14 @@
             axisLabel: { color: css('--secondary-text-color'), fontSize: 11, hideOverlap: true,
               formatter: (v) => { const d = new Date(v), day = d.toLocaleString('en', { month: 'short' }) + ' ' + d.getDate(); return long ? day : d.getHours() === 0 ? '{b|' + day + '}' : String(d.getHours()).padStart(2, '0') + ':00'; },
               rich: { b: { fontWeight: 700, fontSize: 11, color: css('--primary-text-color') } } } },
-          yAxis: { type: 'value', min: lo, max: hi, name: states[cfg.entities[0].entity].attributes.unit_of_measurement, nameGap: 12, nameTextStyle: { align: 'right', fontSize: 11 },
+          yAxis: { type: 'value', ...axis(), name: states[cfg.entities[0].entity].attributes.unit_of_measurement, nameGap: 12, nameTextStyle: { align: 'right', fontSize: 11 },
             splitLine: { lineStyle: { color: css('--grid') } }, axisLabel: { fontSize: 11 } },
           tooltip: { trigger: 'axis', axisPointer: { type: 'line', animation: false, lineStyle: { color: css('--primary-color'), type: 'dashed' } } },
-          series: cfg.entities.map((e) => ({ id: e.entity + '-mean', type: 'line', symbol: 'none', lineStyle: { width: 1.5 }, color: e.color,
-            data: points(e.entity) })),
+          series: curves(),
         });
         card.chart = ch;
+        card.appendChild(Object.assign(document.createElement('ha-chart-base'), { _hiddenDatasets: gone,
+          _handleDatasetToggle: (id) => { if (!gone.delete(id)) gone.add(id); ch.setOption({ yAxis: axis(), series: curves() }); } }));
         new ResizeObserver(() => ch.resize()).observe(card.firstChild); // the card grows its chart by the activity lines
         card.dispatchEvent(new Event('chart-setup', { bubbles: true, composed: true })); // as ha-chart-base does
       });
@@ -379,6 +384,7 @@
       el.setConfig(cards[k]); el.hass = hass;
     }
     if (params.get('mode') === 'hum') setTimeout(() => el.shadowRoot.querySelector('[data-mode=hum]').click(), 50);
+    if (params.get('hide')) setTimeout(() => params.get('hide').split(',').forEach((i) => el.shadowRoot.querySelectorAll('.row')[i]?.firstChild.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, composed: true }))), 450); // &hide=3: a row hidden
     if (params.get('at')) setTimeout(() => { // &at=0.3: the pointer on the chart, 30 % from the left; &hand=0.6: a hand on that line, its finger 60 % down the chart
       const ch = el.shadowRoot.querySelector('.chart').firstChild.shadowRoot.firstChild.chart, plot = ch.getModel().getComponent('grid').coordinateSystem.getRect(), hand = document.createElement('div');
       document.body.appendChild(hand);
