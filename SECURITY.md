@@ -31,15 +31,14 @@ Text that comes from sensors or the config (names, units, device classes, ids, i
 
 ## The released file
 
-After 1.0.0-beta.3, the file attached to a release is `temp-range-card.js` of the same tag, minified, with one line of comment on top. To check that, download it as `released.js` next to the tag's `temp-range-card.js`, build it again and compare every byte:
+After 1.0.0-beta.3, the file attached to a release is `temp-range-card.js` of the same tag, minified, with one line of comment on top. To check that, check out the tag, download the file into it as `released.js`, build it again and compare every byte:
 
 ```sh
-version=$(sed -n "s/^const VERSION = '\(.*\)';/\1/p" temp-range-card.js)
-npx --yes terser@5.51.4 temp-range-card.js --compress --mangle --enclose --format "preamble='/* Temperature Range Card $version, MIT, source: https://github.com/mawmawmawm/temp-range-card */'" --output rebuilt.js
+bin/minify temp-range-card.js rebuilt.js
 cmp released.js rebuilt.js && echo same
 ```
 
-`tests/run.sh --minified` builds it with these lines and runs the tests on it, on GitHub with every push.
+[`bin/minify`](bin/minify) is terser with a fixed version and options. The tests run on its result as well, on GitHub with every push.
 
 Up to 1.0.0-beta.3 it is the tag's file as it is.
 

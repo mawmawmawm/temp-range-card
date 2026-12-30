@@ -1,0 +1,11 @@
+#!/bin/sh
+# The file a release carries: the card without comments, spaces and long local names, one line of comment on top.
+#   bin/minify <in.js> <out.js>     needs Node; the same input gives the same bytes
+# --enclose: nothing of it is global, also when it is loaded as a script instead of a module. Members and texts keep their names.
+set -eu
+in=${1:?usage: bin/minify in.js out.js}; out=${2:?usage: bin/minify in.js out.js}
+version=$(sed -n "s/^const VERSION = '\(.*\)';/\1/p" "$in")
+[ -n "$version" ] || { echo "no VERSION in $in"; exit 1; }
+npx --yes terser@5.51.4 "$in" --compress --mangle --enclose --output "$out" \
+  --format "preamble='/* Temperature Range Card $version, MIT, source: https://github.com/mawmawmawm/temp-range-card */'"
+node --check "$out"

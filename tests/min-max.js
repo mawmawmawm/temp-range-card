@@ -129,7 +129,14 @@ const set = async (c, h) => { c.hass = h; await settle(); };
   c = await mount({ entities: [{ entity: 'sensor.bare', min_entity: 'sensor.low' }] }, hass(20));
   await set(c, hass(20)); console.log('min_entity, no statistics |', shown(c), '| hint', text(c, 'warn') || 'none'); c.remove();
 
+  // … in the unit of its row, or without one; another unit is no number for this row, nor for the scale
+  const inF = { states: Object.fromEntries([['f', 70, '°F'], ['c', 21, '°C'], ['low_f', 65, '°F'], ['low_c', 18, '°C'], ['high_c', 24, '°C'], ['none', 64, undefined], ['odd', 5, 'µg/m³'], ['mu', 3, 'μg/m³']].map(([id, v, u]) => [`sensor.${id}`, s(`sensor.${id}`, v, { unit_of_measurement: u })])), callWS: async () => ({ min: 66, max: 74 }) };
+  for (const [label, ...rows] of [['same unit', ['f', 'low_f']], ['no unit', ['f', 'none']], ['min in °C', ['f', 'low_c']], ['min and max in °C', ['f', 'low_c', 'high_c']], ['two rows', ['f', 'low_c'], ['f', 'low_c']], ['a row in °C, too', ['f'], ['c', 'low_c', 'high_c']], ['both kinds of µ', ['odd', 'mu']]]) {
+    c = await mount({ entities: rows.map(([id, low, high]) => ({ entity: `sensor.${id}`, ...(low && { min_entity: `sensor.${low}` }), ...(high && { max_entity: `sensor.${high}` }) })) }, inF);
+    const ends = [...c.shadowRoot.querySelectorAll('.axis span')].map((x) => x.textContent); console.log(`own min, ${label}`.padEnd(29), '|', shown(c), '| scale', `${ends[0]}…${ends.at(-1)}`, '| hint', text(c, 'warn') || 'none'); c.remove();
+  }
+
   console.log('expect: rows after 10 s with – for sensor.b; an open request is not repeated, a late answer still shown, lost after 15 min; an older answer never replaces a newer one;'
-    + ' old config ignored; 25 and 16 stay for an hour, then the statistics decide; without statistics for a day; after a window without the recorder no average, 21.5 and 26.5 are what the card saw itself; a late answer from before the window changes nothing, one from within it brings 18.5; 59 to 77 right after the change to °F, never 15, 20 or 25; late history used and continued from 1 min before it was asked; own sensor plus statistics');
+    + ' old config ignored; 25 and 16 stay for an hour, then the statistics decide; without statistics for a day; after a window without the recorder no average, 21.5 and 26.5 are what the card saw itself; a late answer from before the window changes nothing, one from within it brings 18.5; 59 to 77 right after the change to °F, never 15, 20 or 25; late history used and continued from 1 min before it was asked; own sensor plus statistics, – with a hint when it is in another unit than its row');
   process.exit(0);
 })();

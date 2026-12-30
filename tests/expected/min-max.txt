@@ -17,4 +17,11 @@ only min_entity         | min 11.0 | max 22.0 | asked 1
 only max_entity         | min 18.0 | max 29.0 | asked 1
 both                    | min 11.0 | max 29.0 | asked 0
 min_entity, no statistics | min 11.0 | max – | hint none
-expect: rows after 10 s with – for sensor.b; an open request is not repeated, a late answer still shown, lost after 15 min; an older answer never replaces a newer one; old config ignored; 25 and 16 stay for an hour, then the statistics decide; without statistics for a day; after a window without the recorder no average, 21.5 and 26.5 are what the card saw itself; a late answer from before the window changes nothing, one from within it brings 18.5; 59 to 77 right after the change to °F, never 15, 20 or 25; late history used and continued from 1 min before it was asked; own sensor plus statistics
+own min, same unit            | min 65.0 | max 74.0 | scale 66…74 | hint none
+own min, no unit              | min 64.0 | max 74.0 | scale 64…74 | hint none
+own min, min in °C            | min – | max 74.0 | scale 70…74 | hint low_c: not in °F. One unit per card.
+own min, min and max in °C    | min – | max – | scale 70…72 | hint low_c, high_c: not in °F. One unit per card.
+own min, two rows             | min – – | max 74.0 74.0 | scale 70…74 | hint low_c: not in °F. One unit per card.
+own min, a row in °C, too     | min 66.0 18.0 | max 74.0 24.0 | scale 66…74 | hint c: not in °F. One unit per card.
+own min, both kinds of µ      | min 3.0 | max 74.0 | scale 20…60 | hint none
+expect: rows after 10 s with – for sensor.b; an open request is not repeated, a late answer still shown, lost after 15 min; an older answer never replaces a newer one; old config ignored; 25 and 16 stay for an hour, then the statistics decide; without statistics for a day; after a window without the recorder no average, 21.5 and 26.5 are what the card saw itself; a late answer from before the window changes nothing, one from within it brings 18.5; 59 to 77 right after the change to °F, never 15, 20 or 25; late history used and continued from 1 min before it was asked; own sensor plus statistics, – with a hint when it is in another unit than its row

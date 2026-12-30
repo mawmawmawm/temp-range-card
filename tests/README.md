@@ -5,7 +5,7 @@ jsdom checks of the card logic (rows, min/max, scale, °F, loading state, chart 
 ```sh
 tests/run.sh            # all tests; exit 1 if any output differs from tests/expected/
 tests/run.sh --update   # accept the current output as the new expectation
-tests/run.sh --minified # the tests on the file a release carries, built as SECURITY.md says (without promises.js)
+tests/run.sh --minified # the tests on the file a release carries, built by bin/minify (without promises.js)
 ```
 
 Each script prints its results; `tests/expected/<name>.txt` holds the reviewed output. After a change, run `--update` and read the diff (`git diff tests/expected`) before committing: every changed line should be one you meant. Needs Node; the script installs jsdom once into `~/.cache/temp-range-card-tests` (`TRC_DEPS` overrides).

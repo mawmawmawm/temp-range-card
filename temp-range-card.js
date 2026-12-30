@@ -478,6 +478,7 @@ const perRoom = (h, first) => {
 const TAP_MS = 5000; // how long a tap on the chart shows its moment
 const HOLD_MS = 500, HOLD_PX = 10; // hold a row to hide it; a finger that moves further scrolls
 const OUT = '<svg viewBox="-8 -8 16 16"><path d="M-4 0L1-4A4 4 0 0 1 1 4Z"/></svg>'; // pointing left; no wider to the outside than the dot
+const sameUnit = (a, b) => String(a).normalize('NFKC') === String(b).normalize('NFKC'); // two characters look like µ
 const plotOf = (ec) => ec.getModel?.().getComponent?.('grid')?.coordinateSystem?.getRect?.(); // not a public part of ECharts: without it the chart stays as it is
 
 class TempRangeCard extends HTMLElement {
@@ -1242,8 +1243,7 @@ class TempRangeCard extends HTMLElement {
   _misfits() {
     const rows = this._rows.map((r) => { const a = this._hass.states[r.entity]?.attributes || {}; return { r, unit: a.unit_of_measurement, type: a.device_class }; });
     const other = rows.filter((x) => ![undefined, '', this._kind].includes(x.type)), unit = (rows.find((x) => x.unit && !other.includes(x)) || rows.find((x) => x.unit))?.unit;
-    const norm = (u) => String(u).normalize('NFKC'); // two characters look like µ
-    const odd = rows.filter((x) => x.unit && norm(x.unit) !== norm(unit)), only = (xs) => xs.map((x) => x.r);
+    const odd = rows.filter((x) => x.unit && !sameUnit(x.unit, unit)), only = (xs) => xs.map((x) => x.r);
     return { unit, other: only(other), odd: only(odd), foreign: only(odd.filter((x) => x.type !== this._kind)) };
   }
 
@@ -1346,10 +1346,17 @@ class TempRangeCard extends HTMLElement {
 
   _render() {
     const c = this._config, states = this._hass.states, ents = this._hass.entities || {};
+    const strays = {}; // per unit of a row: its own min and max sensors that are in another one, their numbers would be wrong here
+    const own = (id, unit) => {
+      const s = states[id], { unit_of_measurement: u, friendly_name: name } = s?.attributes || {};
+      if (!u || !unit || sameUnit(u, unit)) return num(s);
+      (strays[unit] ||= []).push(name || id);
+      return null;
+    };
     const rows = this._rows.map((r) => {
       const s = states[r.entity], x = { r, s, ...this._range(r.entity), h: r.hum ? this._range(r.hum) : null, name: r.name || s?.attributes.friendly_name || r.entity, unit: s?.attributes.unit_of_measurement };
-      if (r.min_entity) x.mn = num(states[r.min_entity]);
-      if (r.max_entity) x.mx = num(states[r.max_entity]);
+      if (r.min_entity) x.mn = own(r.min_entity, x.unit);
+      if (r.max_entity) x.mx = own(r.max_entity, x.unit);
       return x;
     });
     const { unit, other, odd } = this._misfits(), shown = rows.filter((x) => !this._hidden.has(x.r.entity)), scaled = shown.filter((x) => !odd.includes(x.r));
@@ -1409,9 +1416,11 @@ class TempRangeCard extends HTMLElement {
         + this._label(r, name, active ? [say, ...this._totals(r).map((t) => `${t.label} ${t.amount}`)].join(', ') : say, active ? i : null) + (start ? nowDiv : '')
         + (bare ? bars : turn([`<div class="mn">${mn}</div>`, `<div class="mx">${mx}</div>`], flip).join(bars)) + `${start ? '' : nowDiv}</div>`;
     }).join('');
-    const warn = (key, xs, vars) => { if (xs.length) html += `<div class="warn">${esc(this._text(key, { names: rows.filter((x) => xs.includes(x.r)).map((x) => x.name).join(', '), ...vars }))}</div>`; };
+    const hint = (key, names, vars) => { if (names.length) html += `<div class="warn">${esc(this._text(key, { names: names.join(', '), ...vars }))}</div>`; };
+    const warn = (key, xs, vars) => hint(key, rows.filter((x) => xs.includes(x.r)).map((x) => x.name), vars);
     warn('warn', other, { type: tx(this._hass.language, 'types', this._kind) ?? this._kind });
     warn('units', odd.filter((x) => !other.includes(x)), { unit });
+    for (const [of, names] of Object.entries(strays)) hint('units', [...new Set(names)], { unit: of });
     warn('no_stats', rows.filter((x) => x.now !== null && x.s && !x.s.attributes.state_class && x.mn === null && x.mx === null && !(x.r.min_entity && x.r.max_entity)).map((x) => x.r));
     if (!rows.length) html = `<div class="warn">${esc(this._text(c.include == null ? 'empty' : 'none'))}</div>`;
     else if (c.show_scale) {

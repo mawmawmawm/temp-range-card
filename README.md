@@ -191,7 +191,7 @@ Only `entities` or `include` is required.
 | `color` | built-in palette | chart line, swatch and icon colour: hex, or a colour name from Home Assistant's colour picker, e.g. `teal` |
 | `humidity_entity` | humidity sensor on the same device | another humidity sensor |
 | `humidity` | `true` | `false`: no humidity for this row |
-| `min_entity`, `max_entity` | – | min and max from these sensors instead of the statistics; one of the two is enough |
+| `min_entity`, `max_entity` | – | min and max from these sensors instead of the statistics, in the same unit; one of the two is enough |
 | `activity_entity` | – | thermostat, window, door, switch, …: its times on the [activity strip](#activity-strip) |
 | `activity_state` | heating, cooling, open, on | the state or states that count as active, as shown under Settings → Tools → States: `running`, or `washing, rinsing` |
 | `activity_color` | text colour | colour of the activity, written like `color`; heating stays red, cooling blue |

@@ -21,6 +21,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - The mark for a humidity reading off the scale has the same shape as the one for temperature.
 - Two rows with the same humidity sensor: its curve stays until both are hidden.
 - A press on a row that ends outside the rows does not hide it.
+- `min_entity` and `max_entity` in another unit than the row's sensor: the row shows `–` and the card says which sensor it is.
 - Min, max and average ignore an answer from the recorder that is older than the card's time window.
 
 ### Editor
