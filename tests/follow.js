@@ -69,6 +69,10 @@ const at = async (hours) => { bases.at(-1).chart.point(hours); await settle(); }
 
   c = await make({ entities: [...rows, { entity: 'sensor.f' }, { entity: 'sensor.new' }] }); await at(9.5); console.log('own unit, and a sensor without statistics:', show(c)); c.remove();
 
+  // a sensor that is gone from Home Assistant, but not from its statistics: its row shows them, the others follow as well
+  answer = async () => ({ ...log, 'sensor.gone': [hour(10, 12), hour(9, 12.5)] }); c = await make({ entities: [{ entity: 'sensor.gone' }, ...rows] }); const none = show(c); await at(9.5);
+  console.log('a sensor that is gone:', none, '| pointed at:', show(c)); c.remove(); answer = async () => log;
+
   for (const [what, l] of Object.entries({ German: { language: 'de' }, British: { language: 'en-GB' }, '24 h': { time_format: '24' }, 'German, 12 h': { language: 'de', time_format: '12' } })) { c = await make({}, hass(l)); await at(9.5); console.log(`${what}:`, show(c)); c.remove(); }
   for (const [what, config] of Object.entries({ '3 days': { hours: 72 }, '30 days': { hours: 720 }, '30 days, hourly': { hours: 720, chart: { period: 'hour' } } })) { c = await make(config); await at(9.5); console.log(`${what}:`, show(c), '| period', asked[0].period); c.remove(); }
 

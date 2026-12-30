@@ -1400,7 +1400,7 @@ class TempRangeCard extends HTMLElement {
     const warn = (key, xs, vars) => { if (xs.length) html += `<div class="warn">${esc(this._text(key, { names: rows.filter((x) => xs.includes(x.r)).map((x) => x.name).join(', '), ...vars }))}</div>`; };
     warn('warn', other, { type: tx(this._hass.language, 'types', this._kind) ?? this._kind });
     warn('units', odd.filter((x) => !other.includes(x)), { unit });
-    warn('no_stats', rows.filter((x) => x.now !== null && !x.s.attributes.state_class && x.mn === null && x.mx === null && !(x.r.min_entity && x.r.max_entity)).map((x) => x.r));
+    warn('no_stats', rows.filter((x) => x.now !== null && x.s && !x.s.attributes.state_class && x.mn === null && x.mx === null && !(x.r.min_entity && x.r.max_entity)).map((x) => x.r));
     if (!rows.length) html = `<div class="warn">${esc(this._text(c.include == null ? 'empty' : 'none'))}</div>`;
     else if (c.show_scale) {
       const tick = (t) => formatNum(t, loc);
