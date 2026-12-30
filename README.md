@@ -58,6 +58,35 @@ chart:
 
 </details>
 
+## Installation
+
+- **Marketplace** (Home Assistant 2026.11 or newer): *Settings → Marketplace*, search for **Temperature Range Card**, or use the button above.
+- **HACS** (before 2026.11): search for **Temperature Range Card** in HACS, or use the button above.
+- **By hand:** copy [`temp-range-card.js`](https://github.com/mawmawmawm/temp-range-card/releases/latest/download/temp-range-card.js) from the latest release to `/config/www/` and add `/local/temp-range-card.js` as a JavaScript module under *Settings → Dashboards → ⋮ → Resources*.
+
+Then reload the browser; in the Companion app: Settings → Debugging → Reset frontend cache.
+
+Needs Home Assistant 2024.8; [activity strip](#activity-strip) and [any moment of the day](#any-moment-of-the-day) need 2026.11.
+
+## Quick start
+
+A list of sensors is enough. Humidity comes along when the sensor's device measures it.
+
+<img align="right" width="372" alt="Card with three rooms: chart, and per room a temperature and a humidity bar" src="images/quick-start.png">
+
+<!-- picture: quick-start.png -->
+```yaml
+type: custom:temp-range-card
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.bedroom_temperature
+```
+
+<br clear="right">
+
+The sensors need `state_class: measurement`; most temperature sensors have it. The visual editor has all [options](#options) except those marked *YAML only*.
+
 ## Any moment of the day
 
 <img align="right" width="372" alt="A finger moves along the chart, and the readings and dots of all rows change with it" src="images/touch.gif">
@@ -88,56 +117,11 @@ chart:
 
 ## Hide a row for a while
 
-<img align="right" width="372" alt="The outside row is hidden: it is faded, and the chart and the bars show the rooms on a scale of their own" src="images/hide.png">
-
-Hold a row for half a second, or right-click it: chart and bars scale to the other rows. For the one sensor that is far away from the rest.
+Hold a row for half a second, or right-click it: chart and bars scale to the other rows. For the one sensor that is far away from the rest ([example](EXAMPLES.md#hide-a-row-for-a-while)).
 
 - A tap brings the row back, and so does loading the page again.
 - `<)`, half a dot with a tip, marks a reading off the scale, also with a [fixed scale](EXAMPLES.md#fixed-scale).
-- `hold_to_hide: false` turns it off ([example](EXAMPLES.md#hide-a-row-for-a-while)).
-
-<!-- picture: hide.png hide=3 -->
-```yaml
-type: custom:temp-range-card
-title: Indoor and outside
-humidity: false
-entities:
-  - entity: sensor.living_room_temperature
-  - entity: sensor.kitchen_temperature
-  - entity: sensor.bedroom_temperature
-  - entity: sensor.outside_temperature
-```
-
-<br clear="right">
-
-## Installation
-
-- **Marketplace** (Home Assistant 2026.11 or newer): *Settings → Marketplace*, search for **Temperature Range Card**, or use the button above.
-- **HACS** (before 2026.11): search for **Temperature Range Card** in HACS, or use the button above.
-- **By hand:** copy [`temp-range-card.js`](https://github.com/mawmawmawm/temp-range-card/releases/latest/download/temp-range-card.js) from the latest release to `/config/www/` and add `/local/temp-range-card.js` as a JavaScript module under *Settings → Dashboards → ⋮ → Resources*.
-
-Then reload the browser; in the Companion app: Settings → Debugging → Reset frontend cache.
-
-Needs Home Assistant 2024.8; [activity strip](#activity-strip) and [any moment of the day](#any-moment-of-the-day) need 2026.11.
-
-## Quick start
-
-A list of sensors is enough. Humidity comes along when the sensor's device measures it.
-
-<img align="right" width="372" alt="Card with three rooms: chart, and per room a temperature and a humidity bar" src="images/quick-start.png">
-
-<!-- picture: quick-start.png -->
-```yaml
-type: custom:temp-range-card
-entities:
-  - entity: sensor.living_room_temperature
-  - entity: sensor.kitchen_temperature
-  - entity: sensor.bedroom_temperature
-```
-
-<br clear="right">
-
-The sensors need `state_class: measurement`; most temperature sensors have it. The visual editor has all [options](#options) except those marked *YAML only*.
+- `hold_to_hide: false` turns it off.
 
 ## Examples
 
@@ -300,20 +284,7 @@ Colours follow your theme. Four more can be set in it:
 | `trc-dot-color` | `#fff` | the dot for the current reading |
 | `trc-dot-ring-color` | `#000` | the ring around that dot; `dot_ring_color` sets it for one card |
 
-The [comfort band card](EXAMPLES.md#humidity) with all four changed; whole themes are in [STYLES.md](STYLES.md#themes):
-
-<img align="right" width="372" alt="The comfort band card with green and orange humidity readings and dark dots" src="images/theme.png">
-
-<!-- picture: theme.png card=comfort.png -->
-```yaml
-my-theme:
-  trc-dry-color: '#eb6834'
-  trc-wet-color: '#1baf7a'
-  trc-dot-color: '#1c1c1c'
-  trc-dot-ring-color: '#e1e1e1'
-```
-
-<br clear="right">
+[All four in an example](EXAMPLES.md#theme-colours); whole themes are in [STYLES.md](STYLES.md#themes).
 
 ## Troubleshooting
 
@@ -325,6 +296,7 @@ my-theme:
 - **No humidity bar.** The humidity sensor is on another device: set `humidity_entity`. It needs `state_class: measurement` too.
 - **A humidity sensor shows `°`.** It has no device class: set `sensor_type: humidity`.
 - **A row is faded and has no curve.** It is hidden: tap it.
+- **The rows do not follow the pointer on the chart.** That needs Home Assistant 2026.11.
 - **No activity strip.** It needs Home Assistant 2026.11 and the chart. One line missing: the entity has no history. No marks on it: set `activity_state`.
 - **The chart jitters:** `chart: { period: day }`. **Every peak on a long chart:** `period: hour`.
 

@@ -22,7 +22,7 @@ body:
     attributes:
       label: Card version
       description: Settings → Marketplace shows it. The browser console also logs the card's name and version on load.
-      placeholder: 0.8.0
+      placeholder: 1.0.0
     validations:
       required: true
   - type: input

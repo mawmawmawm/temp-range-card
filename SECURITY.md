@@ -31,7 +31,7 @@ Text that comes from sensors or the config (names, units, device classes, ids, i
 
 ## The released file
 
-After 1.0.0-beta.3, the file attached to a release is `temp-range-card.js` of the same tag, minified, with one line of comment on top. To check that, check out the tag, download the file into it as `released.js`, build it again and compare every byte:
+The file attached to a release is `temp-range-card.js` of the same tag, minified, with one line of comment on top. To check that, check out the tag, download the file into it as `released.js`, build it again and compare every byte:
 
 ```sh
 bin/minify temp-range-card.js rebuilt.js

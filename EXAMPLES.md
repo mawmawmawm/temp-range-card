@@ -6,7 +6,7 @@ Every option with YAML and picture (demo data). Tables of all options: [README](
 - **[Rows](#rows):** [Names, icons and colours](#names-icons-and-colours) · [Bolder or finer bars](#bolder-or-finer-bars) · [More space between the rows](#more-space-between-the-rows) · [Current reading on the left](#current-reading-on-the-left) · [Hide the min and max numbers](#hide-the-min-and-max-numbers) · [Average per row](#average-per-row) · [Hide a row for a while](#hide-a-row-for-a-while) · [High values on the left](#high-values-on-the-left) · [Sensors by area, floor or label](#sensors-by-area-floor-or-label)
 - **[Layout](#layout):** [On a phone, inside a section](#on-a-phone-inside-a-section) · [On a tablet](#on-a-tablet) · [Without chart, humidity, scale or frame](#without-chart-humidity-scale-or-frame)
 - **[Sensors](#sensors):** [Humidity](#humidity) · [Batteries](#batteries) · [PM2.5, power and other sensors](#pm25-power-and-other-sensors)
-- **[Scale and colours](#scale-and-colours):** [Fixed scale](#fixed-scale) · [Fahrenheit and your own colours](#fahrenheit-and-your-own-colours) · [Ring around the dot](#ring-around-the-dot)
+- **[Scale and colours](#scale-and-colours):** [Fixed scale](#fixed-scale) · [Fahrenheit and your own colours](#fahrenheit-and-your-own-colours) · [Ring around the dot](#ring-around-the-dot) · [Theme colours](#theme-colours)
 
 ## Chart and activity
 
@@ -797,6 +797,23 @@ entities:
   - entity: sensor.living_room_temperature
   - entity: sensor.kitchen_temperature
   - entity: sensor.bedroom_temperature
+```
+
+<br clear="right">
+
+### Theme colours
+
+Four [variables](README.md#theme) in a theme, for all cards. Here on the comfort band card from [Humidity](#humidity).
+
+<img align="right" width="372" alt="The comfort band card with green and orange humidity readings and dark dots" src="images/theme.png">
+
+<!-- picture: theme.png card=comfort.png -->
+```yaml
+my-theme:
+  trc-dry-color: '#eb6834'
+  trc-wet-color: '#1baf7a'
+  trc-dot-color: '#1c1c1c'
+  trc-dot-ring-color: '#e1e1e1'
 ```
 
 <br clear="right">
