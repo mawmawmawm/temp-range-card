@@ -464,11 +464,12 @@
       const H = tap ? +params.get('tall') : y + 6;
       document.body.style.minHeight = H + 'px';
       if (tap) {
-        const text = ['<b>Hold a row:</b> hidden, the scales fit the others.', '<b>Tap a name:</b> its times and their total.', '<b>Tap again:</b> back.'];
+        const text = ['<b>Hold a row:</b> hidden, the scales fit the others.', '<b>Slide along the chart:</b> every row at that time.', '<b>Tap a name:</b> its times and their total.', '<b>Tap again:</b> back.'];
         document.body.insertAdjacentHTML('beforeend', `<div id="says" style="position:absolute;left:${cardR.left + 12}px;top:${cardR.bottom + 10}px;font-family:Roboto, sans-serif;font-size:13px;line-height:24px;color:var(--primary-text-color)">${text.map((t) => `<div>${t}</div>`).join('')}</div><div id="hand" style="pointer-events:none"></div>`);
         const spot = (i) => { const name = rows[i].querySelector('.name'), label = document.createRange(); label.selectNodeContents(name); return [Math.min(r(label).right + 13, r(name).right), r(name).top + r(name).height / 2]; };
         // the hand at x, y; down: the finger is on the glass; held: how much of the hold is over, 0 to 1; line: what the text says right now
-        window.tour = { spots: [...rows].map((_, i) => spot(i)), show: (x, y, { down, held = 0, line }) => {
+        const ch = root.querySelector('.chart').firstChild.shadowRoot.firstChild.chart, dom = r(ch.getDom()), plot = ch.getModel().getComponent('grid').coordinateSystem.getRect();
+        window.tour = { spots: [...rows].map((_, i) => spot(i)), plot: { x: dom.left + plot.x, y: dom.top + plot.y, width: plot.width, height: plot.height }, show: (x, y, { down, held = 0, line }) => {
           const size = down ? 24 : 16;
           document.querySelectorAll('#says > div').forEach((d, i) => { d.style.opacity = i === line ? 1 : 0.4; });
           document.getElementById('hand').innerHTML = `<div style="position:absolute;left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;box-sizing:border-box;border-radius:50%;border:2px solid var(--primary-color);opacity:${down ? 1 : 0.45};background:color-mix(in srgb, var(--primary-color) ${down ? 45 : 15}%, transparent)"></div>

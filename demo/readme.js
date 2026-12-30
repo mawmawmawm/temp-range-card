@@ -29,11 +29,12 @@ const film = async (page, clip, file, down) => {
   fs.writeFileSync(file, gif);
   fs.rmSync(dir, { recursive: true });
 };
-// The hand goes from row to row and holds or taps, with the browser's own mouse: [row, what to do there, line of the text that says it, seconds to look at it; multiples of FRAME]
-const TOUR = [[7, 'hold', 0, 2.2], [2, 'tap', 1, 3], [6, 'tap', 1, 3], [6, 'tap', 2, 0.6], [7, 'tap', 2, 0.4]], FRAME = 0.04; // ffmpeg reads a list of pictures at 25 a second
+// The hand goes from row to row and holds or taps, with the browser's own mouse: [row, what to do there, line of the text that says it, seconds to look at it; multiples of FRAME].
+// 'slide': along the chart, from the first of SLIDE's [place, seconds to get there] to the last
+const TOUR = [[7, 'hold', 0, 2.2], [null, 'slide', 1, 0.4], [2, 'tap', 2, 3], [6, 'tap', 2, 3], [6, 'tap', 3, 0.6], [7, 'tap', 3, 0.4]], SLIDE = [[0.2], [0.93, 3.2], [0.45, 2]], FRAME = 0.04; // ffmpeg reads a list of pictures at 25 a second
 const tour = async (page, clip, file) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'trc-')), list = []; let n = 0;
-  const spots = await page.evaluate(() => window.tour.spots);
+  const { spots, plot } = await page.evaluate(() => ({ spots: window.tour.spots, plot: window.tour.plot }));
   let [x, y] = spots[TOUR[0][0]];
   const shot = async (seconds, how) => {
     await page.evaluate(([a, b, c]) => { window.tour.show(a, b, c); return new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); }, [x, y, how]);
@@ -42,10 +43,19 @@ const tour = async (page, clip, file) => {
   };
   await shot(1.6, { line: 0 });
   for (const [row, what, line, look] of TOUR) {
-    const from = [x, y], to = spots[row], frames = Math.round(Math.abs(to[1] - y) / 10);
+    const from = [x, y], to = spots[row] || [plot.x + plot.width * SLIDE[0][0], plot.y + plot.height * 0.6], frames = Math.round(Math.abs(to[1] - y) / 10);
     for (let i = 1; i <= frames; i += 1) {
       const part = (1 - Math.cos((Math.PI * i) / frames)) / 2;
       [x, y] = [from[0] + (to[0] - from[0]) * part, from[1] + (to[1] - from[1]) * part]; await shot(FRAME, { line });
+    }
+    if (what === 'slide') {
+      await page.mouse.move(x, y); await shot(0.32, { line, down: true });
+      for (let i = 1; i < SLIDE.length; i += 1) {
+        const start = x, end = plot.x + plot.width * SLIDE[i][0], steps = Math.round(SLIDE[i][1] / (2 * FRAME));
+        for (let k = 1; k <= steps; k += 1) { x = start + ((end - start) * (1 - Math.cos((Math.PI * k) / steps))) / 2; await page.mouse.move(x, y); await shot(2 * FRAME, { line, down: true }); }
+      }
+      await page.mouse.move(1, 1); await page.waitForTimeout(100); await shot(look, { line }); // lifted: now again
+      continue;
     }
     if (what === 'hold') for (let i = 1; i <= 12; i += 1) await shot(FRAME, { line, down: true, held: i / 12 });
     else await shot(0.16, { line, down: true });
