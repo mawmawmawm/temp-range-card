@@ -5,7 +5,7 @@ const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only'
 const charts = [];
 w.loadCardHelpers = async () => ({ createCardElement: (cfg) => { const el = w.document.createElement('div'); el.cfg = cfg; charts.push(cfg); return el; } });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const t = (id, v) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], unit_of_measurement: '°C', device_class: 'temperature', state_class: 'measurement' } });
 const h = (id, v, dc = 'humidity') => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], unit_of_measurement: '%', ...(dc ? { device_class: dc } : {}), state_class: 'measurement' } });
 const states = Object.fromEntries([h('sensor.bad_humidity', 72), h('sensor.keller_humidity', 58), h('sensor.wohn_humidity', 35), h('sensor.mqtt_rh', 47, null),
@@ -15,7 +15,7 @@ const ws = [];
 const hass = { states, entities: {}, devices: {}, areas: {}, callWS: async (m) => { ws.push(m); const s = stats[m.statistic_id]; return s ? { min: s[0], max: s[1] } : null; } };
 const mk = async (cfg) => {
   const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
-  card.setConfig(cfg); card.hass = hass; await sleep(30); return card;
+  card.setConfig(cfg); card.hass = hass; await settle(); return card;
 };
 const show = (card) => {
   const r = card.shadowRoot;

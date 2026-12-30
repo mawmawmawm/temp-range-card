@@ -4,7 +4,7 @@ const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const w = new JSDOM('<!doctype html><html lang="de"><body></body></html>', { runScripts: 'outside-only' }).window;
 w.loadCardHelpers = async () => ({ createCardElement: () => w.document.createElement('div') });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const C = w.customElements.get('temp-range-card');
 const s = (id, v, attrs) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], state_class: 'measurement', ...attrs } });
 const states = {
@@ -36,7 +36,7 @@ const states = {
   for (const language of ['de', 'en', 'fr']) {
     const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
     card.setConfig({ entities: ['sensor.office_co2', 'sensor.door_battery', 'sensor.odd'], show_chart: false });
-    card.hass = { states, entities: {}, devices: {}, areas: {}, language, locale: { language, number_format: 'language' }, callWS: async () => ({ min: 1, max: 2000 }) }; await sleep(30);
+    card.hass = { states, entities: {}, devices: {}, areas: {}, language, locale: { language, number_format: 'language' }, callWS: async () => ({ min: 1, max: 2000 }) }; await settle();
     const r = card.shadowRoot;
     console.log(`card ${language}: ${r.querySelector('.warn').textContent} | mode: ${r.querySelector('.mode').getAttribute('aria-label')} | row: ${r.querySelector('.name').getAttribute('aria-label')}`);
     card.remove();

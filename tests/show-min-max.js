@@ -3,7 +3,7 @@ const { JSDOM } = require('jsdom');
 const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const s = (id, v, attrs) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], state_class: 'measurement', ...attrs } });
 const states = {
   'sensor.kitchen_temperature': s('sensor.kitchen_temperature', 21.4, { device_class: 'temperature', unit_of_measurement: '°C' }),
@@ -13,7 +13,7 @@ const states = {
 const hass = { states, entities: {}, locale: { language: 'en', number_format: 'language' }, callWS: async (m) => (m.statistic_id === 'sensor.bare' ? { min: null, max: null } : { min: 18, max: 23.5 }) };
 const draw = async (config) => {
   const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
-  card.setConfig({ show_chart: false, ...config }); card.hass = hass; await sleep(20);
+  card.setConfig({ show_chart: false, ...config }); card.hass = hass; await settle();
   return card.shadowRoot.querySelector('.rows');
 };
 

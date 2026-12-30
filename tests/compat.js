@@ -5,7 +5,7 @@ const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only'
 const charts = [];
 w.loadCardHelpers = async () => ({ createCardElement: (cfg) => { const el = w.document.createElement('div'); el.cfg = cfg; charts.push(cfg); return el; } });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const t = (id, v) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], unit_of_measurement: '°C', device_class: 'temperature' } });
 const states = { 'sensor.a': t('sensor.a', 20), 'sensor.b': t('sensor.b', 21), 'sensor.b_min': t('sensor.b_min', 18), 'sensor.b_max': t('sensor.b_max', 23) };
 const hass = { states, callWS: async () => ({ min: 19, max: 22 }) };
@@ -20,7 +20,7 @@ const old = {
   for (const [k, cfg] of Object.entries(old)) {
     const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
     try {
-      card.setConfig(cfg); card.hass = hass; await sleep(30);
+      card.setConfig(cfg); card.hass = hass; await settle();
       const r = card.shadowRoot;
       console.log(k.padEnd(28), '| rows', r.querySelectorAll('.row').length, '| names', [...r.querySelectorAll('.name')].map((n) => n.textContent).join('/'),
         '| width', r.querySelector('.rows').style.getPropertyValue('--trc-name-width'), '| chart', !!r.querySelector('.chart').children.length, '| icons', r.querySelectorAll('ha-icon').length - (cfg.icon ? 1 : 0));

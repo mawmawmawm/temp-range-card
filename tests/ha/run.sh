@@ -10,5 +10,5 @@ docker compose up -d --quiet-pull || exit 2
 node check.js "http://localhost:$PORT" "$deps"
 code=$?
 [ $code -eq 0 ] || docker compose logs --no-color | grep -v ' INFO ' | tail -60
-docker compose down -v >/dev/null 2>&1
+docker compose down -v -t 0 >/dev/null 2>&1 # at once: nothing of it is kept
 exit $code

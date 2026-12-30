@@ -4,7 +4,7 @@ const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
 w.loadCardHelpers = async () => ({ createCardElement: () => w.document.createElement('div') });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const t = (id, v) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], unit_of_measurement: '°C' } });
 const hass = { states: { 'sensor.a': t('sensor.a', 20), 'sensor.b': t('sensor.b', 12) }, callWS: async (m) => (m.statistic_id === 'sensor.a' ? { min: 19, max: 31 } : { min: 5, max: 14 }) };
 const EVIL = 'red);background:url(x)"><img src=x onerror="window.pwned=1">';
@@ -26,7 +26,7 @@ const cases = {
   for (const [k, stops] of Object.entries(cases)) {
     const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
     try {
-      card.setConfig({ entities: ['sensor.a', 'sensor.b'], stops, scale_min: 0, scale_max: 35 }); card.hass = hass; await sleep(30);
+      card.setConfig({ entities: ['sensor.a', 'sensor.b'], stops, scale_min: 0, scale_max: 35 }); card.hass = hass; await settle();
       const html = card.shadowRoot.innerHTML;
       const segs = [...card.shadowRoot.querySelectorAll('.seg')].map((s) => s.getAttribute('style').replace(/^.*linear-gradient\(to right, /, '').replace(/\)$/, ''));
       console.log(k.padEnd(32), '| accepted | img:', !!card.shadowRoot.querySelector('img'), '| raw stop text:', html.includes('onerror') || html.includes('blue'), '| segs:', segs.join(' / '));

@@ -4,7 +4,7 @@ const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
 w.loadCardHelpers = async () => ({ createCardElement: () => w.document.createElement('div') });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const EVIL = '<img src=x onerror="window.pwned=1">';
 const s = (id, v, attrs) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], state_class: 'measurement', ...attrs } });
 const states = {
@@ -21,7 +21,7 @@ const show = async (label, config) => {
   const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
   const t0 = Date.now();
   try {
-    card.setConfig(config); card.hass = hass; await sleep(30);
+    card.setConfig(config); card.hass = hass; await settle();
   } catch (e) { console.log(label.padEnd(34), '| error:', e.message); return; }
   const r = card.shadowRoot;
   const now = [...r.querySelectorAll('.now')].map((x) => x.textContent).join(' / ');
@@ -44,7 +44,7 @@ const show = async (label, config) => {
   const warm = { states: { 'sensor.temp': s('sensor.temp', 28, { device_class: 'temperature', unit_of_measurement: '°C' }) }, callWS: async () => ({ min: 26, max: 31 }) };
   for (const c of [{}, { scale_max: 25 }, { scale_max: 26 }, { scale_max: 27 }, { scale_min: 40 }, { scale_min: 30, scale_max: 10 }, { scale_min: 28, scale_max: 28 }, { name_width: -50 }, { name_width: 'wide' }, { name_width: 400 }, { row_gap: 20 }, { row_gap: '0' }, { row_gap: -5 }, { row_gap: 'wide' }, { row_gap: 1e9 }, { bar_height: 12 }, { bar_height: '4' }, { bar_height: 1 }, { bar_height: 99 }, { bar_height: 0 }, { bar_height: 'bold' }]) {
     const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
-    card.setConfig({ entities: ['sensor.temp'], ...c }); card.hass = warm; await sleep(30);
+    card.setConfig({ entities: ['sensor.temp'], ...c }); card.hass = warm; await settle();
     const q = (x) => card.shadowRoot.querySelector(x);
     console.log(JSON.stringify(c).padEnd(34), '| axis:', [...card.shadowRoot.querySelectorAll('.axis span')].map((x) => x.textContent).join(' '), '| dot:', q('.dot').style.left, '| name:', q('.rows').style.getPropertyValue('--trc-name-width'), '| gap:', q('.rows').style.getPropertyValue('--trc-row-gap') || 'default', '| bar:', q('.rows').style.getPropertyValue('--trc-bar-height') || 'default');
     card.remove();
@@ -53,7 +53,7 @@ const show = async (label, config) => {
   const damp = { states: { 'sensor.hum': s('sensor.hum', 55, { device_class: 'humidity', unit_of_measurement: '%' }) }, callWS: async () => ({ min: 45, max: 65 }) };
   for (const c of [{}, { humidity_comfort: [45, 55] }, { humidity_comfort: ['45', '55'] }, ...[[60, 40], [50, 50], [-10, 150], [40], [40, 50, 60], ['a', 'b'], [], 50, '40-60', null].map((b) => ({ humidity_comfort: b })), { scale_min: 20, scale_max: 20 }, { humidity_scale_min: 50, humidity_scale_max: 50 }]) {
     const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
-    card.setConfig(Object.freeze({ entities: ['sensor.hum'], ...c })); card.hass = damp; await sleep(30);
+    card.setConfig(Object.freeze({ entities: ['sensor.hum'], ...c })); card.hass = damp; await settle();
     console.log(JSON.stringify(c).padEnd(50), '| axis:', [...card.shadowRoot.querySelectorAll('.axis span')].map((x) => x.textContent).join(' '), '| band:', card.shadowRoot.querySelector('.band')?.getAttribute('style'));
     card.remove();
   }

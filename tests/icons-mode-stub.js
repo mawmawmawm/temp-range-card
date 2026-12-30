@@ -6,7 +6,7 @@ const charts = [];
 w.loadCardHelpers = async () => ({ createCardElement: (cfg) => { const el = w.document.createElement('div'); el.cfg = cfg; charts.push(cfg); return el; } });
 w.eval(src);
 const C = w.customElements.get('temp-range-card');
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const t = (id, v, extra = {}) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], unit_of_measurement: '°C', device_class: 'temperature', state_class: 'measurement', ...extra } });
 const h = (id, v) => ({ entity_id: id, state: String(v), attributes: { unit_of_measurement: '%', device_class: 'humidity', state_class: 'measurement' } });
 const states = Object.fromEntries([t('sensor.wohn_temperature', 21), h('sensor.wohn_humidity', 50), t('sensor.kueche_temperature', 22), t('sensor.bad_temperature', 23, { icon: 'mdi:shower' }),
@@ -26,31 +26,31 @@ const rows = (card) => [...card.shadowRoot.querySelectorAll('.row')].map((r) => 
 (async () => {
   const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
   const ents = [{ entity: 'sensor.wohn_temperature', name: 'Wohn', color: '#2a78d6' }, { entity: 'sensor.kueche_temperature', name: 'Küche' }, { entity: 'sensor.bad_temperature' }, { entity: 'sensor.lonely_temperature', icon: 'mdi:bed' }, { entity: 'sensor.diag_temperature' }];
-  card.setConfig({ row_label: 'icon', entities: ents }); card.hass = hass; await sleep(30);
+  card.setConfig({ row_label: 'icon', entities: ents }); card.hass = hass; await settle();
   console.log('icon mode:\n ' + rows(card).join('\n '));
   console.log('  expect: sofa (device area) / stove (entity area) / water-thermometer (no area icon -> entity icon) / bed (row icon) / server');
   console.log('name width icon mode:', card.shadowRoot.querySelector('.rows').style.getPropertyValue('--trc-name-width'), '(expect 24px) | swatches:', card.shadowRoot.querySelectorAll('.sw').length);
-  card.setConfig({ row_label: 'both', entities: ents }); card.hass = hass; await sleep(30);
+  card.setConfig({ row_label: 'both', entities: ents }); card.hass = hass; await settle();
   console.log('both mode first row:', rows(card)[0], '| width', card.shadowRoot.querySelector('.rows').style.getPropertyValue('--trc-name-width'), '(expect 100px)');
-  card.setConfig({ row_label: 'icon', name_width: 30, show_chart: false, entities: ents }); card.hass = hass; await sleep(30);
+  card.setConfig({ row_label: 'icon', name_width: 30, show_chart: false, entities: ents }); card.hass = hass; await settle();
   console.log('icon + chart off:', rows(card)[0], '| width', card.shadowRoot.querySelector('.rows').style.getPropertyValue('--trc-name-width'), '(expect 30px, icon keeps the row colour)');
-  card.setConfig({ entities: ents }); card.hass = hass; await sleep(30);
+  card.setConfig({ entities: ents }); card.hass = hass; await settle();
   console.log('default name mode:', rows(card)[0], '| swatches', card.shadowRoot.querySelectorAll('.sw').length);
   // remembered mode
   const cfg = { entities: [{ entity: 'sensor.wohn_temperature' }] };
   w.localStorage.clear();
-  card.setConfig(cfg); card.hass = hass; await sleep(30);
+  card.setConfig(cfg); card.hass = hass; await settle();
   console.log('first load mode:', card._mode, '(expect temp)');
-  card.shadowRoot.querySelector('[data-mode=hum]').click(); await sleep(30);
+  card.shadowRoot.querySelector('[data-mode=hum]').click(); await settle();
   console.log('stored:', JSON.stringify({ ...w.localStorage }));
   const card2 = w.document.createElement('temp-range-card'); w.document.body.appendChild(card2);
-  card2.setConfig(cfg); card2.hass = hass; await sleep(30);
+  card2.setConfig(cfg); card2.hass = hass; await settle();
   console.log('reload remembers:', card2._mode, '(expect hum) | pressed %:', card2.shadowRoot.querySelector('[data-mode=hum]').getAttribute('aria-pressed'), '| last chart entity:', charts.at(-1).entities[0].entity);
   w.localStorage.clear();
   const card3 = w.document.createElement('temp-range-card'); w.document.body.appendChild(card3);
-  card3.setConfig({ ...cfg, chart_mode: 'humidity' }); card3.hass = hass; await sleep(30);
+  card3.setConfig({ ...cfg, chart_mode: 'humidity' }); card3.hass = hass; await settle();
   console.log('chart_mode humidity, nothing stored:', card3._mode, '(expect hum)');
-  card3.setConfig({ entities: [{ entity: 'sensor.kueche_temperature' }], chart_mode: 'humidity' }); card3.hass = hass; await sleep(30);
+  card3.setConfig({ entities: [{ entity: 'sensor.kueche_temperature' }], chart_mode: 'humidity' }); card3.hass = hass; await settle();
   console.log('chart_mode humidity without humidity rows:', card3._mode, '(expect temp) | switch:', card3.shadowRoot.querySelector('.mode').classList.contains('on'));
   // stub
   console.log('stub:', JSON.stringify(C.getStubConfig(hass)));

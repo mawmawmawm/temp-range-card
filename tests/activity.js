@@ -33,7 +33,7 @@ w.loadCardHelpers = async () => ({ createCardElement: (cfg) => {
   return el;
 } });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const s = (id, state, attributes = {}, t = NOW - 30 * H) => ({ entity_id: id, state, last_updated: new Date(t).toISOString(), attributes: { friendly_name: id.split('.')[1], ...attributes } });
 const T = { device_class: 'temperature', unit_of_measurement: '°C', state_class: 'measurement' };
 const states = {
@@ -52,7 +52,7 @@ let asked = [];
 const hass = { config: { version: '2026.12.1' }, states, entities: {}, devices: {}, areas: {}, language: 'en', locale: { language: 'en', number_format: 'language' },
   callWS: async (m) => { if (m.type !== 'history/history_during_period') return { min: 18, max: 23 }; asked.push(m); return history; },
   formatEntityState: (st, v) => (st.attributes.device_class === 'window' && v === 'on' ? 'Open' : v) };
-const make = async (config, h = hass) => { const c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.opened = []; c.addEventListener('hass-more-info', (e) => c.opened.push(e.detail.entityId)); c.setConfig(config); c.hass = h; await sleep(40); return c; };
+const make = async (config, h = hass) => { const c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.opened = []; c.addEventListener('hass-more-info', (e) => c.opened.push(e.detail.entityId)); c.setConfig(config); c.hass = h; await settle(); return c; };
 // the picked row's total: icon (or the entity's own for that state), colour, text
 const total = (c) => [...c.shadowRoot.querySelectorAll('.total > span')].map((x) => { const i = x.firstChild; return `[${i.getAttribute('icon') || `own icon of ${i.stateObj.entity_id} when ${i.stateValue}`} ${i.style.color}] ${x.querySelector('.word').textContent} ${x.lastChild.textContent}`; }).join(' + ');
 const kids = (ec, id) => ec.get(id)?.out.children.map((k) => `${k.style.stroke ? 'border' : k.shape.height === 2 ? 'rest' : 'full'} ${Math.floor(k.shape.x)}+${Math.round(k.shape.width) + (k.style.stroke ? 1 : 0)}@${k.shape.y} ${k.style.stroke || k.style.fill}/${k.style.opacity}`);
@@ -79,7 +79,7 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   names(c)[2].click(); c.shadowRoot.querySelector('.bar').click(); c.shadowRoot.querySelector('.val').click();
   console.log('row without activity, bar, reading open:', c.opened.join(', '));
 
-  let n = ec.sets(); ec.newData(); await sleep(0); // the first frame is drawn inside setOption, which drops nested calls
+  let n = ec.sets(); ec.newData(); await settle(); // the first frame is drawn inside setOption, which drops nested calls
   console.log('HA replaced the series: strip back', !!ec.get('trc-strip'), '| extra setOption', ec.sets() - n);
   n = ec.sets(); ec.idle(); console.log('nothing changed: extra setOption', ec.sets() - n);
   n = ec.sets(); c.hass = { ...hass, states: { ...states, 'sensor.living': s('sensor.living', '21.5', T) } };
@@ -165,7 +165,7 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   c = await make({ entities: rows }); c.style.setProperty('--primary-text-color', '#e1e1e1'); names(c)[1].click();
   console.log("theme's text colour: filling", kids(bases.at(-1).chart, 'trc-strip').filter((k) => k.startsWith('full')).at(-1), '| back', kids(bases.at(-1).chart, 'trc-back')[0]); c.remove();
   c = w.document.createElement('temp-range-card'); c.style.setProperty('--deep-purple-color', '#6e41ab'); w.document.body.appendChild(c); // the chart knows no var()
-  c.setConfig({ entities: ['deep-purple', 'amber', 'salmon'].map((color) => ({ ...rows[0], color })) }); c.hass = hass; await sleep(40);
+  c.setConfig({ entities: ['deep-purple', 'amber', 'salmon'].map((color) => ({ ...rows[0], color })) }); c.hass = hass; await settle();
   console.log('named colours, amber not in the theme:', [...new Set(kids(bases.at(-1).chart, 'trc-strip').filter((k) => k.startsWith('border')).map((k) => /\S+$/.exec(k)[0]))].join(' ')); c.remove();
 
   // a set chart.height grows by the lines that are drawn
@@ -205,14 +205,14 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   // an entity that goes away while its history is on the way does not cost the others theirs
   let arrive; const late = answer(() => new Promise((r) => { arrive = () => r({ 'climate.quiet': history['climate.quiet'] }); }));
   const { 'climate.living': _gone, ...left } = states;
-  c = await make({ entities: [quiet('climate.living'), quiet('climate.quiet')] }, late); c.hass = { ...late, states: left }; arrive(); await sleep(5);
+  c = await make({ entities: [quiet('climate.living'), quiet('climate.quiet')] }, late); c.hass = { ...late, states: left }; arrive(); await settle();
   console.log('entity gone during the request: histories', Object.keys(c._activity).join(), '| total', JSON.stringify(total(c))); c.remove();
 
   // the room for the lines is there from the first moment: nothing jumps while the chart and the history load
   const steps = async (label, version, ids) => {
-    const slow = { ...hass, config: { version }, callWS: async (m) => { if (!m.type.startsWith('history')) return { min: 18, max: 23 }; await sleep(30); return history; } };
+    let arrive; const slow = answer(() => new Promise((r) => { arrive = () => r(history); }), { ...hass, config: { version } }); // no arrive: not asked for
     c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.setConfig({ entities: ids.map(quiet), chart: { height: 248 } }); c.hass = slow;
-    const el = c.shadowRoot.querySelector('.chart'), seen = [el.style.height]; await sleep(15); seen.push(`${el.style.height} margin ${bases.at(-1).chart?.margin()} marks ${bases.at(-1).chart?.get('trc-strip')?.out.children.length}`); await sleep(40); seen.push(`${el.style.height} margin ${bases.at(-1).chart?.margin()}`);
+    const el = c.shadowRoot.querySelector('.chart'), seen = [el.style.height]; await settle(); seen.push(`${el.style.height} margin ${bases.at(-1).chart?.margin()} marks ${bases.at(-1).chart?.get('trc-strip')?.out.children.length}`); arrive?.(); await settle(); seen.push(`${el.style.height} margin ${bases.at(-1).chart?.margin()}`);
     console.log(`loading, ${label}: at once ${seen[0]} | chart ${seen[1]} | history ${seen[2]}`); c.remove(); };
   await steps('2026.12', '2026.12.2', ['climate.quiet', 'climate.living', 'binary_sensor.unknown']);
   await steps('one without history', '2027.1.0', ['climate.quiet', 'binary_sensor.nohistory']);
@@ -220,7 +220,7 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   refuse = true; await steps('chart refuses', '2026.12.2', ['climate.quiet']); refuse = false;
 
   // the whole window once, then only what is new; what was there stays, repeats and states from before the window go
-  const real = w.Date.now, later = async (min) => { w.eval(`Date.now = () => ${NOW + min * 60000}`); c._update(false); await sleep(10); };
+  const real = w.Date.now, later = async (min) => { w.eval(`Date.now = () => ${NOW + min * 60000}`); c._update(false); await settle(); };
   const span = () => { const { start_time, end_time } = asked.at(-1); return `${(Date.parse(end_time) - Date.parse(start_time)) / 60000} min`; };
   const log = () => c._activity['climate.busy'].map(([t, state]) => `${Math.round((t - NOW) / 60000)}:${state}`).join(' ');
   const busy = (min, state) => ({ s: state, a: {}, lu: (NOW + min * 60000) / 1000 });
@@ -236,10 +236,10 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   let clock = NOW, open = 0; const wait = []; w.Date.now = () => clock;
   const stuck = { ...hass, config: { version: '2026.12.1' }, callWS: (m) => (m.type.startsWith('history') ? (open++, new Promise((r) => wait.push(r))) : Promise.resolve({ min: 18, max: 23 })) };
   c = await make({ entities: rows }, stuck);
-  const tick = async () => { clock += 6 * 60000; c.hass = { ...stuck }; await sleep(5); };
+  const tick = async () => { clock += 6 * 60000; c.hass = { ...stuck }; await settle(); };
   await tick(); await tick(); const pending = open;
-  c.setConfig({ entities: rows, title: 'Rooms' }); await sleep(5); const reset = open;
-  wait[0]({}); await tick(); const stale = open; wait[1](history); await sleep(5); await tick();
+  c.setConfig({ entities: rows, title: 'Rooms' }); await settle(); const reset = open;
+  wait[0]({}); await tick(); const stale = open; wait[1](history); await settle(); await tick();
   console.log('slow history: open after 12 min', pending, '| new config', reset, '| old answer arrives', stale, '| after the answer', open); c.remove(); w.Date.now = real;
 
   // HA disposed the chart (out of view), then the thermostat changes: an error in set hass would replace the card with HA's error card

@@ -4,7 +4,7 @@ const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
 w.loadCardHelpers = async () => ({ createCardElement: () => w.document.createElement('div') });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const s = (id, v, attrs) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], state_class: 'measurement', ...attrs } });
 const states = {
   'sensor.kitchen_temperature': s('sensor.kitchen_temperature', 21.4, { device_class: 'temperature', unit_of_measurement: '°C' }),
@@ -22,7 +22,7 @@ const hass = { states, entities, devices: {}, areas: {}, locale: { language: 'en
   for (const reading_position of [undefined, 'end', 'start', 'bogus']) {
     for (const humidity of [true, false]) {
       const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
-      card.setConfig({ entities: ['sensor.kitchen_temperature', 'sensor.office_temperature'], show_chart: false, humidity, reading_position }); card.hass = hass; await sleep(30);
+      card.setConfig({ entities: ['sensor.kitchen_temperature', 'sensor.office_temperature'], show_chart: false, humidity, reading_position }); card.hass = hass; await settle();
       const rows = card.shadowRoot.querySelector('.rows');
       const row = rows.querySelector('.row');
       console.log(`${reading_position} humidity=${humidity}: rows.${[...rows.classList].join('.')} | ${[...row.children].map((c) => c.className.split(' ')[0]).join(' ')} | now "${row.querySelector('.now').textContent}"`);

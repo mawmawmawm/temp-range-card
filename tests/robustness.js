@@ -7,19 +7,19 @@ w.loadCardHelpers = async () => ({ createCardElement: () => w.document.createEle
 const ro = { observe: 0, disconnect: 0 };
 w.ResizeObserver = class { observe() { ro.observe += 1; } disconnect() { ro.disconnect += 1; } };
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const s = (id, v, attrs) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], state_class: 'measurement', ...attrs } });
 const states = {
   'sensor.a': s('sensor.a', 20.4, { device_class: 'temperature', unit_of_measurement: '°C' }),
   'sensor.b': s('sensor.b', 21.1, { device_class: 'temperature', unit_of_measurement: '°C' }),
   'sensor.h': s('sensor.h', 52, { device_class: 'humidity', unit_of_measurement: '%' }),
 };
-let msgs = [], fail = false;
+let msgs = [], fail = false, clock = Date.now(); w.Date.now = () => clock;
 const hass = { states, callWS: async (m) => { msgs.push(m.statistic_id); if (fail) throw new Error('backend down'); return { min: 18, max: 23 }; } };
 
 const mount = async (config) => {
   const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
-  card.setConfig(config); card.hass = hass; await sleep(30);
+  card.setConfig(config); card.hass = hass; await settle();
   return card;
 };
 
@@ -50,15 +50,15 @@ const mount = async (config) => {
   fail = false;
   card = await mount({ entities: ['sensor.a', 'sensor.b'] });
   const mins = () => [...card.shadowRoot.querySelectorAll('.mn')].map((x) => x.textContent).join(' ');
-  const due = () => Math.round((300000 - (Date.now() - card._fetchedAt)) / 1000);
+  const due = () => Math.round((300000 - (clock - card._fetchedAt)) / 1000);
   console.log('first fetch   | min:', mins(), '| next in', due(), 's');
   fail = true;
   for (const n of [1, 2, 3, 4, 5, 6]) {
-    card._fetchedAt = 0; card.hass = { ...hass }; await sleep(30);
+    card._fetchedAt = 0; card.hass = { ...hass }; await settle();
     console.log(`failure ${n}     | min:`, mins(), '| next in', due(), 's');
   }
   fail = false;
-  card._fetchedAt = 0; card.hass = { ...hass }; await sleep(30);
+  card._fetchedAt = 0; card.hass = { ...hass }; await settle();
   console.log('back again    | min:', mins(), '| next in', due(), 's');
   card.remove();
   fail = true;

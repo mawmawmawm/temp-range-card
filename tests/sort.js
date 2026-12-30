@@ -6,7 +6,7 @@ const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only'
 let charted;
 w.loadCardHelpers = async () => ({ createCardElement: (cfg) => { charted = cfg.entities.map((e) => e.entity.split('.')[1]); return w.document.createElement('div'); } });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 let clock = Date.now(); w.Date.now = () => clock;
 const s = (name, v, unit = '%') => [`sensor.${name}`, { entity_id: `sensor.${name}`, state: String(v), last_updated: new Date(clock).toISOString(), attributes: { friendly_name: name, state_class: 'measurement', device_class: 'battery', unit_of_measurement: unit } }];
 const start = { ...Object.fromEntries([s('door', 80), s('window', 12), s('dead', 'unavailable'), s('hall', 27), s('volts', 3, 'V'), s('smoke', 80)]),
@@ -16,7 +16,7 @@ const hassOf = (states) => ({ states, entities: {}, devices: {}, areas: {}, conf
 const names = (c) => [...c.shadowRoot.querySelectorAll('.row')].map((r) => r.querySelector('.name').textContent).join(' ');
 const colours = (c) => [...c.shadowRoot.querySelectorAll('.row')].map((r) => `${r.querySelector('.name').textContent}=${r.querySelector('.sw')?.style.background}`).sort().join(' ');
 const list = ['door', 'window', 'dead', 'hall', 'volts', 'smoke'].map((n) => ({ entity: `sensor.${n}` }));
-const make = async (config, states = start) => { const c = w.document.createElement('temp-range-card'); w.document.body.append(c); c.setConfig(config); c.hass = hassOf(states); await sleep(30); return c; };
+const make = async (config, states = start) => { const c = w.document.createElement('temp-range-card'); w.document.body.append(c); c.setConfig(config); c.hass = hassOf(states); await settle(); return c; };
 
 (async () => {
   let plain;
@@ -28,13 +28,13 @@ const make = async (config, states = start) => { const c = w.document.createElem
   }
   const c = await make({ entities: list, sort: 'lowest' });
   const later = { ...start, ...Object.fromEntries([s('door', 5), s('dead', 50)]) };
-  c.hass = hassOf(later); await sleep(10);
+  c.hass = hassOf(later); await settle();
   console.log('new readings at once:', names(c), '|', c.shadowRoot.querySelector('.row:nth-child(3) .now').textContent);
-  clock += 301000; c.hass = hassOf({ ...later }); await sleep(30);
+  clock += 301000; c.hass = hassOf({ ...later }); await settle();
   console.log('5 minutes later:     ', names(c));
-  c.setConfig({ entities: list, sort: 'highest' }); await sleep(30);
+  c.setConfig({ entities: list, sort: 'highest' }); await settle();
   console.log('option changed:      ', names(c));
-  c.setConfig({ entities: list }); await sleep(30);
+  c.setConfig({ entities: list }); await settle();
   console.log('option removed:      ', names(c));
   c.remove();
 

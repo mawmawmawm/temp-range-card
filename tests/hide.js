@@ -14,7 +14,7 @@ w.loadCardHelpers = async () => ({ createCardElement: (cfg) => {
   return el;
 } });
 w.eval(src);
-const settle = async () => { for (let i = 0; i < 20; i += 1) await new Promise(setImmediate); };
+const settle = require('./lib/settle');
 const s = (id, v, device_class, unit_of_measurement) => [id, { entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], state_class: 'measurement', device_class, unit_of_measurement } }];
 const range = { living: [20, 22], kitchen: [19, 23], porch: [-4, 6], wet: [70, 95], damp: [45, 55] };
 const states = Object.fromEntries([s('sensor.living', 21, 'temperature', '°C'), s('sensor.kitchen', 22, 'temperature', '°C'), s('sensor.porch', 2, 'temperature', '°C'), s('sensor.damp', 50, 'humidity', '%'), s('sensor.wet', 85, 'humidity', '%')]);

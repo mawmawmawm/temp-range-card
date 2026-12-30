@@ -5,7 +5,7 @@ const w = dom.window;
 const charts = [];
 w.loadCardHelpers = async () => ({ createCardElement: (cfg) => { const el = w.document.createElement('div'); el.className = 'fakechart'; el.cfg = cfg; charts.push(cfg); return el; } });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const mk = (id, v) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], unit_of_measurement: '°C' } });
 let release; const gate = new Promise((r) => { release = r; });
 let calls = 0;
@@ -14,10 +14,10 @@ const hass = { states, callWS: async (m) => { calls++; await gate; return { min:
 (async () => {
   const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
   card.setConfig({ entities: ['sensor.a', 'sensor.b'], chart: { min_y_axis: 18, max_y_axis: 24, fit_y_data: false, period: 'hour', type: 'bogus', entities: [] } });
-  card.hass = hass; await sleep(20);
+  card.hass = hass; await settle();
   const rows = card.shadowRoot.querySelector('.rows');
   console.log('loading while fetch pending:', rows.classList.contains('loading'));
-  release(); await sleep(20);
+  release(); await settle();
   console.log('loading after fetch:', rows.classList.contains('loading'), '| row a:', card.shadowRoot.querySelector('.row').textContent);
   console.log('chart cfg:', JSON.stringify(charts.at(-1)));
   let n = 0; const orig = card._render.bind(card); card._render = () => { n++; orig(); };
@@ -27,9 +27,9 @@ const hass = { states, callWS: async (m) => { calls++; await gate; return { min:
   console.log('renders after own change:', n, '| now:', card.shadowRoot.querySelector('.now').textContent);
   // editor: setConfig again with hass present -> chart rebuilt without a state change
   const before = charts.length;
-  card.setConfig({ entities: ['sensor.a'], chart: true }); await sleep(20);
+  card.setConfig({ entities: ['sensor.a'], chart: true }); await settle();
   console.log('chart rebuilt after setConfig:', charts.length === before + 1, JSON.stringify(charts.at(-1)));
-  card.setConfig({ entities: ['sensor.a'], chart: false }); await sleep(20);
+  card.setConfig({ entities: ['sensor.a'], chart: false }); await settle();
   console.log('chart false -> no chart:', !card.shadowRoot.querySelector('.fakechart'));
   card.setConfig({ entities: [{ entity: 'sensor.a', min_entity: 'sensor.b', max_entity: 'sensor.a' }], chart: false });
   console.log('overrides only -> not loading, no fetch needed:', !card.shadowRoot.querySelector('.rows').classList.contains('loading'));

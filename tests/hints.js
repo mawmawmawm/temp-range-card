@@ -2,7 +2,7 @@
 const { JSDOM } = require('jsdom');
 const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const NOW = Date.now(), H = 3600000;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const page = (url, stored) => {
   const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only', url }).window;
   if (stored) w.localStorage.setItem('temp-range-card:tapped', '1');
@@ -26,7 +26,7 @@ const states = { 'sensor.kitchen': s('sensor.kitchen', '21', M), 'sensor.new': s
   'binary_sensor.fresh': { ...s('binary_sensor.fresh', 'off'), last_updated: new Date(NOW - H).toISOString() }, 'sensor.away': s('sensor.away', 'unavailable', { device_class: 'temperature' }) };
 const hass = (language = 'en', history = { 'binary_sensor.window': [{ s: 'on', a: {}, lu: (NOW - 5 * H) / 1000 }, { s: 'off', lu: (NOW - 4 * H) / 1000 }] }) => ({ config: { version: '2026.12.1' }, states, entities: {}, devices: {}, areas: {}, language, locale: { language, number_format: 'language' },
   callWS: async (m) => (m.type.startsWith('history') ? history : ['sensor.kitchen', 'sensor.kept'].includes(m.statistic_id) ? { min: 18, max: 23 } : null) });
-const make = async (w, config, h = hass()) => { const c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.setConfig(config); c.hass = h; await sleep(40); return c; };
+const make = async (w, config, h = hass()) => { const c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.setConfig(config); c.hass = h; await settle(); return c; };
 const hint = (c) => c.shadowRoot.querySelector('.total .hint')?.textContent ?? '-', name = (c) => c.shadowRoot.querySelector('.name');
 const warn = (c) => [...c.shadowRoot.querySelectorAll('.warn')].map((x) => x.textContent).join(' + ') || '-';
 const row = { entity: 'sensor.kitchen', activity_entity: 'binary_sensor.window' };

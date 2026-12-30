@@ -4,7 +4,7 @@ const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only', url: 'http://localhost' }).window;
 w.loadCardHelpers = async () => ({ createCardElement: () => w.document.createElement('div') });
 w.eval(src);
-const settle = async () => { for (let i = 0; i < 20; i += 1) await new Promise(setImmediate); }; // every answer that is there has been used
+const settle = require('./lib/settle');
 const s = (id, v, device_class, unit_of_measurement) => [id, { entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], state_class: 'measurement', device_class, unit_of_measurement } }];
 const states = Object.fromEntries([s('sensor.kitchen', 21, 'temperature', '°C'), s('sensor.bath', 23, 'temperature', '°C'), s('sensor.cellar', 12, 'temperature', '°C'), s('sensor.porch', 60, 'temperature', '°F'),
   s('sensor.damp', 55, 'humidity', '%'), s('sensor.low', 20, 'temperature', '°C'), s('sensor.high', 22, 'temperature', '°C')]);

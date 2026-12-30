@@ -5,7 +5,7 @@ const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only'
 const charts = [];
 w.loadCardHelpers = async () => ({ createCardElement: (cfg) => { const el = w.document.createElement('div'); el.cfg = cfg; charts.push(cfg); return el; } });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const t = (id, v, extra = {}) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], unit_of_measurement: '°C', device_class: 'temperature', state_class: 'measurement', ...extra } });
 const h = (id, v) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], unit_of_measurement: '%', device_class: 'humidity', state_class: 'measurement' } });
 const states = Object.fromEntries([
@@ -33,7 +33,7 @@ const ws = [];
 const hass = { states, entities, devices, areas, callWS: async (m) => { ws.push(m.statistic_id); return { min: 17, max: 25 }; } };
 const mk = async (cfg, hs = hass) => {
   const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
-  card.setConfig(cfg); card.hass = hs; await sleep(30); return card;
+  card.setConfig(cfg); card.hass = hs; await settle(); return card;
 };
 const rows = (card) => [...card.shadowRoot.querySelectorAll('.row')].map((r) => `${r.dataset.entity}=${r.querySelector('.name').textContent}`).join(', ')
   + (card.shadowRoot.querySelector('.warn') ? ` | warn: ${card.shadowRoot.querySelector('.warn').textContent}` : '');
@@ -63,10 +63,10 @@ const rows = (card) => [...card.shadowRoot.querySelectorAll('.row')].map((r) => 
   const c2 = await mk({ include: { area_id: 'buero' } });
   const ents2 = { ...entities, 'sensor.buero2_temperature': { entity_id: 'sensor.buero2_temperature', area_id: 'buero', labels: [] } };
   const n = charts.length;
-  c2.hass = { ...hass, states: { ...states, 'sensor.buero2_temperature': t('sensor.buero2_temperature', 21.5) }, entities: ents2 }; await sleep(30);
+  c2.hass = { ...hass, states: { ...states, 'sensor.buero2_temperature': t('sensor.buero2_temperature', 21.5) }, entities: ents2 }; await settle();
   console.log('new sensor in area:', rows(c2), '| chart rebuilt:', charts.length > n);
   const n2 = charts.length;
-  c2.hass = { ...c2._hass, states: { ...c2._hass.states, 'sensor.buero_temperature': t('sensor.buero_temperature', 25) } }; await sleep(30);
+  c2.hass = { ...c2._hass, states: { ...c2._hass.states, 'sensor.buero_temperature': t('sensor.buero_temperature', 25) } }; await settle();
   console.log('state change only: no rebuild:', charts.length === n2, '| now:', c2.shadowRoot.querySelector('.now').textContent);
 
   console.log('no registry (old HA):', rows(await mk({ entities: ['sensor.lonely_temperature'], include: { label_id: 'climate' } }, { states, callWS: hass.callWS })));
@@ -78,9 +78,9 @@ const rows = (card) => [...card.shadowRoot.querySelectorAll('.row')].map((r) => 
   // auto-entities: an empty list first, the rows later, sometimes empty again, all on the same card
   const c4 = await mk({ entities: [] }), n4 = charts.length;
   console.log('empty list:', rows(c4), '| chart made:', charts.length > n4, '| size', c4.getCardSize());
-  c4.setConfig({ entities: [{ entity: 'sensor.keller_temperature' }] }); await sleep(30);
+  c4.setConfig({ entities: [{ entity: 'sensor.keller_temperature' }] }); await settle();
   console.log('  then a row:', rows(c4), c4.shadowRoot.querySelector('.now').textContent, '| hidden:', c4._rowsEl.classList.contains('loading'), '| charts made:', charts.length - n4);
-  c4.setConfig({ entities: [] }); await sleep(30);
+  c4.setConfig({ entities: [] }); await settle();
   console.log('  empty again:', rows(c4), '| German:', rows(await mk({ entities: [] }, { ...hass, language: 'de' })));
   console.log('expect: union like an action target, hidden/diagnostic/no-statistics left out for areas/devices/labels, exclude works, entities first and once, area names unless shared, palette continues, rebuild only on registry change');
   process.exit(0);

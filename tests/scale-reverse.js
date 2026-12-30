@@ -4,7 +4,7 @@ const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
 const charts = []; w.loadCardHelpers = async () => ({ createCardElement: (cfg) => { charts.push(JSON.stringify(cfg)); return w.document.createElement('div'); } });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const s = (id, v, device_class, unit_of_measurement) => [id, { entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], state_class: 'measurement', device_class, unit_of_measurement } }];
 const states = Object.fromEntries([s('sensor.kitchen', 21.4, 'temperature', '°C'), s('sensor.bath', 23, 'temperature', '°C'), s('sensor.damp', 55, 'humidity', '%'), s('sensor.door', 12, 'battery', '%'), s('sensor.fridge', 90, 'power', 'W')]);
 const stats = { 'sensor.kitchen': [18, 23.5], 'sensor.bath': [20, 26], 'sensor.damp': [35, 62], 'sensor.door': [12, 80], 'sensor.fridge': [0, 140] };
@@ -12,7 +12,7 @@ const hass = { states, entities: {}, locale: { language: 'en', number_format: 'l
 const draw = async (config) => {
   charts.length = 0;
   const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
-  card.setConfig(config); card.hass = hass; await sleep(20);
+  card.setConfig(config); card.hass = hass; await settle();
   const rows = card.shadowRoot.querySelector('.rows'), $ = (sel) => [...rows.querySelectorAll(sel)];
   const at = (el) => [parseFloat(el.style.left), parseFloat(el.style.left) + (parseFloat(el.style.width) || 0)];
   return {

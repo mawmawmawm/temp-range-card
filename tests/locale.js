@@ -4,7 +4,7 @@ const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
 w.loadCardHelpers = async () => ({ createCardElement: () => w.document.createElement('div') });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const s = (id, v, attrs) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], state_class: 'measurement', ...attrs } });
 const states = {
   'sensor.kitchen_temperature': s('sensor.kitchen_temperature', 21.37, { device_class: 'temperature', unit_of_measurement: '°C' }),
@@ -23,7 +23,7 @@ const show = async (label, config, locale, precision = {}) => {
   for (const [id, e] of Object.entries(entities)) ents[id] = { ...e, ...(precision[id] != null ? { display_precision: precision[id] } : {}) };
   const hass = { states, entities: ents, devices: {}, areas: {}, locale, language: locale?.language, callWS: async (m) => stats[m.statistic_id] };
   const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
-  card.setConfig({ show_chart: false, ...config }); card.hass = hass; await sleep(30);
+  card.setConfig({ show_chart: false, ...config }); card.hass = hass; await settle();
   const r = card.shadowRoot;
   const rows = [...r.querySelectorAll('.row')].map((row) => [...row.querySelectorAll('.mn, .mx, .now > span, .now:not(:has(span))')]
     .map((x) => x.textContent).join(' | '));
@@ -51,7 +51,7 @@ const show = async (label, config, locale, precision = {}) => {
   // the user changes language and number format: no reading needed
   const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
   const hass = { states, entities, devices: {}, areas: {}, locale: { language: 'en', number_format: 'language' }, language: 'en', callWS: async (m) => stats[m.statistic_id] };
-  card.setConfig({ show_chart: false, ...temp }); card.hass = hass; await sleep(30);
+  card.setConfig({ show_chart: false, ...temp }); card.hass = hass; await settle();
   const now = () => `${card.shadowRoot.querySelector('.now').textContent} | ${card.shadowRoot.querySelector('.name').getAttribute('aria-label')}`;
   console.log('before:', now());
   card.hass = { ...hass, language: 'de', locale: { language: 'de', number_format: 'language' } };

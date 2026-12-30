@@ -2,9 +2,10 @@
 // is missing, the chart is replaced or a finger scrolls. The chart is a stand-in; tests/ha/ does it with Home Assistant's.
 const { JSDOM } = require('jsdom');
 const src = require('fs').readFileSync(process.argv[2], 'utf8');
-const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only', pretendToBeVisual: true }).window;
+const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
 const NOW = Date.UTC(2026, 11, 17, 12), H = 3600000, START = NOW - 24 * H;
 let now = NOW; w.Date.now = () => now;
+w.requestAnimationFrame = setImmediate; // a frame is a turn of the event loop, see settle
 const timers = []; const real = w.setTimeout; // the 5 seconds of a tap: rung by hand
 w.setTimeout = (f, ms, ...x) => (ms === 5000 ? timers.push(f) : real.call(w, f, ms, ...x));
 const PLOT = { x: 40, y: 30, width: 240, height: 150 }; // 10 px an hour
@@ -26,7 +27,7 @@ w.loadCardHelpers = async () => ({ createCardElement: () => {
   return el;
 } });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const s = (id, state, unit = '°C', device_class = 'temperature') => ({ entity_id: id, state, last_updated: new Date(NOW).toISOString(), attributes: { friendly_name: id.split('.')[1], unit_of_measurement: unit, device_class, state_class: 'measurement' } });
 const states = { 'sensor.a': s('sensor.a', '21'), 'sensor.b': s('sensor.b', '19'), 'sensor.f': s('sensor.f', '68', '°F'), 'sensor.h': s('sensor.h', '50', '%', 'humidity'), 'sensor.new': s('sensor.new', '18') };
 const hour = (h, mean) => ({ start: NOW - h * H, end: NOW - (h - 1) * H, mean });
@@ -36,9 +37,9 @@ const locale = { language: 'en', number_format: 'language', time_format: 'langua
 const hass = (l = {}) => ({ config: { version: '2026.12.1', time_zone: 'Europe/Berlin' }, states, entities: {}, devices: {}, areas: {}, language: l.language || 'en', locale: { ...locale, ...l },
   callWS: async (m) => { if (m.type !== 'recorder/statistics_during_period') return { min: 15, max: 23, mean: 19 }; asked.push(m); return answer(); } });
 const rows = [{ entity: 'sensor.a', humidity_entity: 'sensor.h' }, { entity: 'sensor.b' }];
-const make = async (config = {}, h = hass()) => { asked = []; const c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.setConfig({ entities: rows, ...config }); c.hass = h; await sleep(40); return c; };
+const make = async (config = {}, h = hass()) => { asked = []; const c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.setConfig({ entities: rows, ...config }); c.hass = h; await settle(); return c; };
 const show = (c) => `${[...c.shadowRoot.querySelectorAll('.now')].map((x) => x.textContent.trim().replace(/\s+/g, ' ')).join(' | ')} @ ${c.shadowRoot.querySelector('.past .moment')?.textContent ?? 'now'}`.replace(/[\u202f\u00a0]/g, ' ');
-const at = async (hours) => { bases.at(-1).chart.point(hours); await sleep(40); };
+const at = async (hours) => { bases.at(-1).chart.point(hours); await settle(); };
 
 (async () => {
   let c = await make(), ec = bases.at(-1).chart;
@@ -49,7 +50,7 @@ const at = async (hours) => { bases.at(-1).chart.point(hours); await sleep(40); 
   console.log('9.5 h ago:', show(c), '| dot', c.shadowRoot.querySelector('.bar .dot').style.left, '| time at', c.shadowRoot.querySelector('.moment').style.cssText);
   await at(8.5); console.log('8.5 h ago:', show(c)); await at(5); console.log('in a gap:', show(c)); await at(0.1); console.log('newer than the statistics:', show(c));
   for (let i = 0; i < 100; i += 1) ec.point(9 - i / 100);
-  c.hass = { ...hass(), states: { ...states, 'sensor.b': s('sensor.b', '19.4') } }; await sleep(40);
+  c.hass = { ...hass(), states: { ...states, 'sensor.b': s('sensor.b', '19.4') } }; await settle();
   console.log('100 moves and a new reading:', show(c), '| asked', asked.length);
   await at(null); console.log('left:', show(c), '| asked', asked.length); c.remove();
 
@@ -62,7 +63,7 @@ const at = async (hours) => { bases.at(-1).chart.point(hours); await sleep(40); 
   for (const [what, config] of Object.entries({ 'statistics of the first end 3 h ago': {}, 'the same, hourly': { chart: { period: 'hour' } } })) {
     answer = async () => ends; c = await make({ ...two, ...config }); const seen = [];
     for (const h of [3.5, 2.5, 1.3, 1.2, 0.26, 0.24, 0.05]) { await at(h); seen.push(`${h} h: ${show(c).split(' @')[0]}`); }
-    console.log(`${what}:`, seen.join(', ')); await at(2.5); c.hass = { ...hass(), states: { ...states, 'sensor.a': s('sensor.a', '25') } }; await sleep(40); console.log('  pointer still at 2.5 h, a new reading comes:', show(c)); c.remove();
+    console.log(`${what}:`, seen.join(', ')); await at(2.5); c.hass = { ...hass(), states: { ...states, 'sensor.a': s('sensor.a', '25') } }; await settle(); console.log('  pointer still at 2.5 h, a new reading comes:', show(c)); c.remove();
   }
   answer = async () => log;
 
@@ -72,30 +73,30 @@ const at = async (hours) => { bases.at(-1).chart.point(hours); await sleep(40); 
   for (const [what, config] of Object.entries({ '3 days': { hours: 72 }, '30 days': { hours: 720 }, '30 days, hourly': { hours: 720, chart: { period: 'hour' } } })) { c = await make(config); await at(9.5); console.log(`${what}:`, show(c), '| period', asked[0].period); c.remove(); }
 
   for (const [what, f] of Object.entries({ refused: async () => { throw new Error('no'); }, 'no answer': () => new Promise(() => {}) })) {
-    answer = f; c = await make(); for (let i = 0; i < 60; i += 1) { ec = bases.at(-1).chart; ec.point(9 - i / 60); if (i % 20 === 0) await sleep(5); } await sleep(30);
+    answer = f; c = await make(); for (let i = 0; i < 60; i += 1) { ec = bases.at(-1).chart; ec.point(9 - i / 60); if (i % 20 === 0) await settle(); } await settle();
     console.log(`${what}, 60 moves:`, show(c), '| asked', asked.length);
     if (what === 'refused') { answer = async () => log; now += 301000; await c._fetch(); await at(8.5); console.log('after the next refresh:', show(c), '| asked', asked.length); now = NOW; }
     c.remove();
   }
   answer = async () => log;
 
-  c = await make(); await at(9.5); console.log('before:', show(c)); bases.at(-1).fire(); await sleep(40); console.log('chart replaced (theme):', show(c));
-  await at(9.5); c.setConfig({ entities: rows, title: 'New' }); c.hass = hass(); await sleep(40); console.log('new config:', show(c)); await at(9.5); console.log('and again:', show(c)); c.remove();
+  c = await make(); await at(9.5); console.log('before:', show(c)); bases.at(-1).fire(); await settle(); console.log('chart replaced (theme):', show(c));
+  await at(9.5); c.setConfig({ entities: rows, title: 'New' }); c.hass = hass(); await settle(); console.log('new config:', show(c)); await at(9.5); console.log('and again:', show(c)); c.remove();
 
   // a sensor changes its unit: nothing in the old one stays, nor comes with a late answer
   const inF = { ...hass(), states: { ...states, 'sensor.b': s('sensor.b', '66.2', '°F') } }, logF = { ...log, 'sensor.b': [hour(10, 59), hour(9, 60.8), hour(1.5, 65.3)] };
-  c = await make(); await at(9.5); answer = async () => logF; c.hass = inF; await sleep(40); console.log('°C to °F:', show(c)); await at(9.5); console.log('and pointed at again:', show(c), '| asked', asked.length); c.remove();
-  let late; answer = () => new Promise((go) => { late = go; }); c = await make(); await at(9.5); const old = late; c.hass = inF; await sleep(40); await at(9.5); late(logF); await sleep(40); old(log); await sleep(40); console.log('late answer in °C, after the new one:', show(c), '| asked', asked.length); c.remove();
-  c = await make(); await at(9.5); c.hass = inF; await sleep(40); late(log); await sleep(40); await at(9.5); console.log('before it:', show(c)); late(logF); await sleep(40); console.log('then the new one:', show(c)); c.remove(); answer = async () => log;
+  c = await make(); await at(9.5); answer = async () => logF; c.hass = inF; await settle(); console.log('°C to °F:', show(c)); await at(9.5); console.log('and pointed at again:', show(c), '| asked', asked.length); c.remove();
+  let late; answer = () => new Promise((go) => { late = go; }); c = await make(); await at(9.5); const old = late; c.hass = inF; await settle(); await at(9.5); late(logF); await settle(); old(log); await settle(); console.log('late answer in °C, after the new one:', show(c), '| asked', asked.length); c.remove();
+  c = await make(); await at(9.5); c.hass = inF; await settle(); late(log); await settle(); await at(9.5); console.log('before it:', show(c)); late(logF); await settle(); console.log('then the new one:', show(c)); c.remove(); answer = async () => log;
 
   c = await make(); ec = bases.at(-1).chart;
   const finger = (type, x, y, on = bases.at(-1).firstChild, n = 1) => { const e = new w.Event(type, { bubbles: true, composed: true, cancelable: true }); e.touches = type === 'touchend' ? [] : Array(n).fill({ clientX: x, clientY: y }); on.dispatchEvent(e); return e.defaultPrevented ? 'kept' : 'left'; };
   const move = () => { let passed = 0; const seen = () => { passed += 1; }; bases.at(-1).firstChild.addEventListener('pointermove', seen); bases.at(-1).firstChild.dispatchEvent(new w.Event('pointermove', { bubbles: true, composed: true })); bases.at(-1).firstChild.removeEventListener('pointermove', seen); return passed ? 'passed on' : 'held back'; };
   finger('touchstart', 100, 60);
   console.log('sideways:', finger('touchmove', 185, 62), finger('touchmove', 185, 700), finger('touchmove', 900, -50), finger('touchmove', 0, 60), '|', ec.said.join(' '), '| pointermove', move());
-  finger('touchmove', 185, 700); await sleep(40); console.log('finger below the card:', show(c)); finger('touchend'); await sleep(40); console.log('lifted:', show(c), '|', ec.said.at(-1));
+  finger('touchmove', 185, 700); await settle(); console.log('finger below the card:', show(c)); finger('touchend'); await settle(); console.log('lifted:', show(c), '|', ec.said.at(-1));
   ec.said.length = 0; finger('touchstart', 100, 60); console.log('up and down:', finger('touchmove', 102, 90), finger('touchmove', 180, 95), '|', ec.said.length, 'moves | pointermove', move()); finger('touchend'); timers.length = 0;
-  finger('touchstart', 100, 60); await at(9.5); finger('touchend'); console.log('tap:', show(c), '| timers', timers.length); timers.pop()(); await sleep(40); console.log('5 s later:', show(c));
+  finger('touchstart', 100, 60); await at(9.5); finger('touchend'); console.log('tap:', show(c), '| timers', timers.length); timers.pop()(); await settle(); console.log('5 s later:', show(c));
   finger('touchstart', 100, 60); finger('touchmove', 185, 60); finger('touchstart', 185, 60, undefined, 2); console.log('second finger:', finger('touchmove', 190, 60, undefined, 2), '|', ec.said.at(-1));
   ec.said.length = 0; const row = c.shadowRoot.querySelector('.bar'); finger('touchstart', 100, 300, row); console.log('finger on a row:', finger('touchmove', 180, 300, row), '|', ec.said.length, 'moves'); c.remove();
 

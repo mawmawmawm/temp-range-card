@@ -3,6 +3,7 @@ const { JSDOM } = require('jsdom');
 const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
 w.eval(src);
+const settle = require('./lib/settle');
 const C = w.customElements.get('temp-range-card');
 const f = C.getConfigForm();
 const names = [];
@@ -31,8 +32,8 @@ try { f.assertConfig({ include: { floor_id: 'eg' } }); console.log('include only
   const look = async (more) => {
     charts.length = 0; w.localStorage?.clear?.();
     const c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c);
-    c.setConfig({ title: 'T', entities: [{ entity: 'sensor.t', humidity_entity: 'sensor.h' }], ...more }); c.hass = hass; await new Promise((r) => setTimeout(r, 15));
-    c._setMode('hum'); await new Promise((r) => setTimeout(r, 15)); c.remove();
+    c.setConfig({ title: 'T', entities: [{ entity: 'sensor.t', humidity_entity: 'sensor.h' }], ...more }); c.hass = hass; await settle();
+    c._setMode('hum'); await settle(); c.remove();
     return c.shadowRoot.innerHTML + JSON.stringify(charts.map((x) => Object.entries({ fit_y_data: false, ...x }).sort()));
   };
   const plain = await look({}), wrong = []; let n = 0;

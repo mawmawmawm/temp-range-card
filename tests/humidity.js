@@ -5,7 +5,7 @@ const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only'
 const charts = [];
 w.loadCardHelpers = async () => ({ createCardElement: (cfg) => { const el = w.document.createElement('div'); el.cfg = cfg; charts.push(cfg); return el; } });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const t = (id, v) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], unit_of_measurement: '°C', device_class: 'temperature' } });
 const h = (id, v) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], unit_of_measurement: '%', device_class: 'humidity' } });
 const states = Object.fromEntries([
@@ -33,7 +33,7 @@ const hass = { states, entities, callWS: async (m) => { ws.push(m); return stats
     { entity: 'sensor.floor_smooth', name: 'Floor', humidity: false },
     { entity: 'sensor.cellar', name: 'Cellar', humidity_entity: 'sensor.cellar_moisture' },
   ], chart: { min_y_axis: 18, max_y_axis: 24, height: 248, period: 'hour' } });
-  card.hass = hass; await sleep(30);
+  card.hass = hass; await settle();
   const root = card.shadowRoot;
   console.log('resolved:', JSON.stringify(card._rows.map((r) => r.hum)));
   console.log('  expect: ["sensor.living_humidity","sensor.bath_moisture","sensor.meter_humidity",null,"sensor.cellar_moisture"]');
@@ -51,29 +51,29 @@ const hass = { states, entities, callWS: async (m) => { ws.push(m); return stats
   root.querySelectorAll('.row')[1].querySelector('.bar').click();
   console.log('more-info targets:', ev.join(', '));
   const n = charts.length;
-  root.querySelector('[data-mode=hum]').click(); await sleep(30);
+  root.querySelector('[data-mode=hum]').click(); await settle();
   const hc = charts.at(-1);
   console.log('hum chart created:', charts.length === n + 1, JSON.stringify(hc));
   const kids = [...root.querySelector('.chart').children];
   console.log('displays after flip:', kids.map((k) => k.cfg.entities[0].entity + '=' + JSON.stringify(k.style.display)).join(' '), '| pressed:', root.querySelector('[data-mode=hum]').getAttribute('aria-pressed'));
-  root.querySelector('[data-mode=temp]').click(); await sleep(10);
+  root.querySelector('[data-mode=temp]').click(); await settle();
   console.log('back to °C, no new chart:', charts.length === n + 1, kids.map((k) => JSON.stringify(k.style.display)).join(' '));
   // registry change -> re-resolve (Bath loses its device humidity)
   const e2 = { ...entities }; delete e2['sensor.bath_moisture']; delete e2['sensor.bath_moisture_diag'];
-  card.hass = { ...hass, entities: e2 }; await sleep(30);
+  card.hass = { ...hass, entities: e2 }; await settle();
   console.log('after registry change:', JSON.stringify(card._rows.map((r) => r.hum)), '| row 2 hbar:', root.querySelectorAll('.row')[1].querySelector('.hbar').className);
   // card-level off: plain v0.3 layout, no switch
-  card.setConfig({ humidity: false, entities: [{ entity: 'sensor.living_temperature' }] }); card.hass = hass; await sleep(30);
+  card.setConfig({ humidity: false, entities: [{ entity: 'sensor.living_temperature' }] }); card.hass = hass; await settle();
   console.log('humidity:false ->', 'hbar:', !!root.querySelector('.hbar'), 'bars:', !!root.querySelector('.bars'), 'switch:', root.querySelector('.mode').classList.contains('on'), 'rows.hum:', root.querySelector('.rows').classList.contains('hum'));
   // title -> switch in header; chart:false -> no switch
-  card.setConfig({ title: 'T', entities: ['sensor.living_temperature'] }); card.hass = hass; await sleep(30);
+  card.setConfig({ title: 'T', entities: ['sensor.living_temperature'] }); card.hass = hass; await settle();
   console.log('title -> switch in header:', !!root.querySelector('.header .mode.on'));
-  card.setConfig({ chart: false, entities: ['sensor.living_temperature'] }); card.hass = hass; await sleep(30);
+  card.setConfig({ chart: false, entities: ['sensor.living_temperature'] }); card.hass = hass; await settle();
   console.log('chart:false -> switch:', root.querySelector('.mode').classList.contains('on'), '| hbar still:', !!root.querySelector('.hbar:not(.none)'));
   // humidity_chart override + no hass.entities (manual only)
   card.setConfig({ humidity_chart: { min_y_axis: 20, fit_y_data: false, height: 999 }, humidity_comfort: [30, 50], entities: [{ entity: 'sensor.cellar', humidity_entity: 'sensor.cellar_moisture' }] });
-  card.hass = { states, callWS: hass.callWS }; await sleep(30);
-  root.querySelector('[data-mode=hum]').click(); await sleep(30);
+  card.hass = { states, callWS: hass.callWS }; await settle();
+  root.querySelector('[data-mode=hum]').click(); await settle();
   console.log('humidity_chart override:', JSON.stringify(charts.at(-1)), '| hnow class (64 > 50):', root.querySelector('.hnow').className);
   process.exit(0);
 })();

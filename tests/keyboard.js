@@ -4,7 +4,7 @@ const src = require('fs').readFileSync(process.argv[2], 'utf8');
 const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only' }).window;
 w.loadCardHelpers = async () => ({ createCardElement: () => w.document.createElement('div') });
 w.eval(src);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const settle = require('./lib/settle');
 const s = (id, v, attrs) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], state_class: 'measurement', ...attrs } });
 const states = {
   'sensor.kitchen_temperature': s('sensor.kitchen_temperature', 21.4, { device_class: 'temperature', unit_of_measurement: '°C' }),
@@ -25,7 +25,7 @@ const key = (el, k) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k,
     const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
     const opened = [];
     card.addEventListener('hass-more-info', (e) => opened.push(e.detail.entityId));
-    card.setConfig({ entities: ['sensor.kitchen_temperature', 'sensor.office_temperature'], show_chart: false, row_label }); card.hass = hass; await sleep(30);
+    card.setConfig({ entities: ['sensor.kitchen_temperature', 'sensor.office_temperature'], show_chart: false, row_label }); card.hass = hass; await settle();
     const r = card.shadowRoot;
     const buttons = [...r.querySelectorAll('.rows [role="button"]')];
     console.log(`${row_label}: buttons`, buttons.map((b) => `${b.className}[tabindex=${b.getAttribute('tabindex')}] "${b.getAttribute('aria-label')}"`).join(' ; '));
@@ -34,7 +34,7 @@ const key = (el, k) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k,
     const office = r.querySelectorAll('.name')[1];
     office.focus();
     hass.states = { ...states, 'sensor.office_temperature': s('sensor.office_temperature', 19.9, { device_class: 'temperature', unit_of_measurement: '°C' }) };
-    card.hass = { ...hass }; await sleep(10);
+    card.hass = { ...hass }; await settle();
     const a = r.activeElement;
     console.log(`${row_label}: after an update, focus on`, a?.dataset.focus, '| redrawn:', a !== office, '| reads', `"${a?.getAttribute('aria-label')}"`);
     card.remove();

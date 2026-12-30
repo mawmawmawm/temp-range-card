@@ -12,11 +12,20 @@ if [ ! -d "$deps/node_modules/jsdom" ]; then
 fi
 node --check temp-range-card.js
 mkdir -p tests/expected
+results=$(mktemp -d)
+trap 'rm -rf "$results"' EXIT
+trap 'exit 1' HUP INT TERM
+# side by side, as many at a time as there are cores; what they printed is compared below, in order
+export NODE_PATH="$deps/node_modules" results
+printf '%s\n' tests/*.js | xargs -n 1 -P "$(getconf _NPROCESSORS_ONLN || echo 2)" sh -c '
+  n=$(basename "$1" .js)
+  node "$1" temp-range-card.js > "$results/$n" 2>&1 || touch "$results/$n.crashed"' sh
 fail=0
 for t in tests/*.js; do
   n=$(basename "$t" .js)
   exp=tests/expected/$n.txt
-  if ! out=$(NODE_PATH="$deps/node_modules" node "$t" temp-range-card.js 2>&1); then
+  out=$(cat "$results/$n")
+  if [ -e "$results/$n.crashed" ]; then
     echo "FAIL $n (crashed)"; printf '%s\n' "$out"; fail=1; continue
   fi
   out=$(printf '%s\n' "$out" | grep -vE '^ ?Temperature Range Card.*github\.com' || true)  # version banner changes every release
