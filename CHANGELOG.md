@@ -14,6 +14,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 ### Fixed
 - The page no longer moves up and down while a finger drags sideways on the chart.
 - [Activity strip](README.md#activity-strip): on a wide card, times under 30 minutes were a dot although there was room for their real length. They are a pill now. A limit you set with `activity_dot` counts as before.
+- An option left empty in YAML (`chart:`, `scale_min:`, `activity_dot:`) counts as not set: the chart stays, and so does the other end of the scale.
 
 ### Editor
 - The group Humidity is now called Humidity with temperature, and its text says where sensors go that measure only humidity.

@@ -1,0 +1,4 @@
+alone: all options | different when left empty: none
+with scale_max: -5: all options | different when left empty: none
+with scale_min: 5: all options | different when left empty: none
+on a row: all options | different when left empty: none
