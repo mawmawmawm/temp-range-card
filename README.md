@@ -2,7 +2,7 @@
 
 <p align="center"><img src="art/hero.png" alt="Temperature Range Card for Home Assistant: a chart, and per room a bar with minimum, maximum and current temperature; next to it a card with the kitchen tapped: its heating and cooling times behind the curve. Demo data" width="880"></p>
 
-Dashboard (Lovelace) card: minimum, maximum and current temperature of every room on one scale, below Home Assistant's own chart, with the times the heating was on or a window open. No helpers needed.
+Dashboard (Lovelace) card: minimum, maximum and current temperature of every room on one scale, below Home Assistant's own chart, with the times the heating was on or a window open. Point at the chart and every row shows that moment; tap a name for its times, hold a row to hide it. No helpers needed.
 
 Also for humidity, battery, CO2, PM2.5 and most [other sensors](#other-sensors).
 
@@ -16,17 +16,17 @@ Also for humidity, battery, CO2, PM2.5 and most [other sensors](#other-sensors).
 
 ## Parts of the card
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="images/labelled-dark.png"><img alt="The card with every part labelled: °C / % chart switch; the chart, where the rows follow the pointer; under the chart the activity strip, a line per room with marks for heating, cooling, open or on and an own state, dots for times under 30 minutes; per room chart colour, name, 24 h min, temperature range, humidity range, 24 h max, current temperature and humidity; in the kitchen's row also the average" src="images/labelled-light.png" width="481"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="images/tapped-dark.png"><img alt="The same card after a tap on Kitchen: its curve stands out, its heating and cooling times are shaded behind it, their total is above the chart, the other rooms are faded" src="images/tapped-light.png" width="339"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="images/labelled-dark.png"><img alt="The card with every part labelled: °C / % chart switch; the chart, where the rows follow the pointer; under the chart the activity strip, a line per room with marks for heating, cooling, open or on and an own state, dots for times under 30 minutes; per room chart colour, name, 24 h min, temperature range, humidity range, 24 h max, current temperature and humidity; in the kitchen's row also the average" src="images/labelled-light.png" width="481"></picture><picture><source media="(prefers-color-scheme: dark)" srcset="images/tapped-dark.gif"><img alt="A hand on the same card, with the cellar as eighth row: held, the cellar is hidden, and chart and bars scale to the rooms; a tap on Kitchen shades its heating and cooling times behind the curve, their totals above the chart; a tap on Kids shows when the window was open" src="images/tapped-light.gif" width="339"></picture>
 
 All pictures show demo data. The average (`Ø`) is [off by default](EXAMPLES.md#average-per-row).
 
 <details>
 <summary>YAML</summary>
 
-<!-- picture: labelled-dark.png theme=dark annotate=1 mean=2 -->
-<!-- picture: labelled-light.png theme=light annotate=1 mean=2 -->
-<!-- picture: tapped-dark.png theme=dark annotate=tap mean=2 pick=2 -->
-<!-- picture: tapped-light.png theme=light annotate=tap mean=2 pick=2 -->
+<!-- picture: labelled-dark.png theme=dark annotate=1 mean=2 without=cellar -->
+<!-- picture: labelled-light.png theme=light annotate=1 mean=2 without=cellar -->
+<!-- picture: tapped-dark.gif theme=dark annotate=tap tall=890 -->
+<!-- picture: tapped-light.gif theme=light annotate=tap tall=890 -->
 ```yaml
 type: custom:temp-range-card
 title: Indoor
@@ -47,6 +47,8 @@ entities:
     activity_entity: binary_sensor.bedroom_window
   - entity: sensor.kids_temperature
     activity_entity: binary_sensor.kids_window
+  - entity: sensor.cellar_temperature          # only in the picture on the right
+    humidity_entity: sensor.cellar_humidity
 chart:
   min_y_axis: 18
   max_y_axis: 24

@@ -30,6 +30,7 @@ picked 0: rows picked | row me,row,row | opened 0
   curves: 2.2/1 1.5/0.3 1.5/0.3
 Enter on 1: [own icon of binary_sensor.window when on var(--primary-text-color)] Open 30 min (2×) | back: full 200+5@15 #898781/0.24 ; full 260+3@15 #898781/0.24 | focus kept on names: true
 same again: rows | total "" | back 0 | curves: 1 1.5
+hidden, picked, unpicked: 1 1 0.15 | back: 1 1 1
 row without activity, bar, reading open: sensor.plain, sensor.living, sensor.living
 HA replaced the series: strip back true | extra setOption 1
 nothing changed: extra setOption 0

@@ -182,6 +182,14 @@ const api = async (route, body, form) => {
   await row('Bedroom').click({ button: 'right' }); await sleep(900);
   check('a right click hides, too, and again: back', clicked.off === 'Bedroom' && JSON.stringify(await state()) === JSON.stringify(all4), JSON.stringify(clicked));
 
+  if (strips) { // hidden, another row picked and let go, back: its curve must not stay faded
+    const curve = () => page.evaluate(() => base().chart.getOption().series.find((x) => String(x.id).startsWith('sensor.bedroom_temperature-'))?.lineStyle?.opacity ?? 1);
+    await row('Bedroom').click({ button: 'right' }); await sleep(500);
+    for (let i = 0; i < 2; i += 1) { await row('Kitchen').click(); await sleep(400); }
+    await row('Bedroom').click(); await sleep(900);
+    check('… after another row was picked meanwhile: its curve is back in full', await curve() === 1 && JSON.stringify(await state()) === JSON.stringify(all4), String(await curve()));
+  }
+
   // the rows follow the pointer on the chart
   const look = (p = page) => p.evaluate(() => look());
   await page.mouse.move(5, 5); await sleep(400);

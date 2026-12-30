@@ -1220,7 +1220,7 @@ class TempRangeCard extends HTMLElement {
       rows.forEach(({ r, i }) => ids.filter((id) => id.startsWith(`${mode === 'hum' ? r.hum : r.entity}-`)).forEach((id) => {
         series.push({ id, z: picked === i ? 4 : 2, lineStyle: { opacity: fade(i), width: picked === i ? 2.2 : 1.5 }, itemStyle: { opacity: fade(i) } });
       }));
-      strip.styled = picked != null;
+      strip.styled = picked != null || this._hidden.size > 0; // a hidden row's curve was faded, too: put it right once the row is back
     }
     return { xAxis: [{ axisLabel: { margin: 8 + strip.room } }], series };
   }

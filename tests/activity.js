@@ -76,6 +76,8 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   console.log('Enter on 1:', total(c), '| back:', kids(ec, 'trc-back').join(' ; '), '| focus kept on names:', names(c)[1].getAttribute('aria-pressed'));
   names(c)[1].click();
   console.log('same again:', c.shadowRoot.querySelector('.rows').className, '| total', JSON.stringify(total(c)), '| back', kids(ec, 'trc-back').length, '| curves:', ec.get('sensor.living-mean').lineStyle.opacity, ec.get('sensor.office-mean').lineStyle.width);
+  const opacity = () => rows.map((r) => ec.get(r.entity + '-mean').lineStyle.opacity).join(' '); // a row hidden while another is picked: its curve must not stay faded once it is back
+  c._hideRow('sensor.plain'); names(c)[0].click(); names(c)[0].click(); const hidden = opacity(); c._hideRow('sensor.plain'); console.log('hidden, picked, unpicked:', hidden, '| back:', opacity());
   names(c)[2].click(); c.shadowRoot.querySelector('.bar').click(); c.shadowRoot.querySelector('.val').click();
   console.log('row without activity, bar, reading open:', c.opened.join(', '));
 

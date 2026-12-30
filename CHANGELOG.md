@@ -17,6 +17,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - [Activity strip](README.md#activity-strip): on a wide card, times under 30 minutes were a dot although there was room for their real length. They are a pill now. A limit you set with `activity_dot` counts as before.
 - An option left empty in YAML (`chart:`, `scale_min:`, `activity_dot:`) counts as not set.
 - The rows keep following the chart when one of the sensors no longer exists.
+- The curve of a hidden row comes back in full, also when another row was tapped meanwhile.
 - The mark for a humidity reading off the scale has the same shape as the one for temperature.
 
 ### Editor

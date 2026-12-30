@@ -13,7 +13,11 @@ console.log('options found:', options.length);
 console.log('without a picture:', options.filter((k) => !new RegExp(`(^|[\\s{,-])${k}:`, 'm').test(shown)).join(', ') || 'none');
 const all = examples + read('STYLES.md');
 const files = [...all.matchAll(/<!-- picture: (\S+)/g)].map((m) => m[1]), dir = fs.readdirSync(path.join(root, 'images'));
-console.log('pictures not taken:', files.filter((f) => !dir.includes(f)).join(', ') || 'none', '| on no page:', dir.filter((f) => f.endsWith('.png') && !all.includes(`images/${f}`)).join(', ') || 'none');
+console.log('pictures not taken:', files.filter((f) => !dir.includes(f)).join(', ') || 'none', '| on no page:', dir.filter((f) => /\.(png|gif)$/.test(f) && !all.includes(`images/${f}`)).join(', ') || 'none');
+// The parts of the card and the tapped card stand side by side: at the widths in the README both have to be equally high
+const size = (f) => { const b = fs.readFileSync(path.join(root, 'images', f)); return f.endsWith('.gif') ? [b.readUInt16LE(6), b.readUInt16LE(8)] : [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+const side = [...md.matchAll(/images\/((?:labelled|tapped)-light\.\w+)" width="(\d+)"/g)].map(([, f, width]) => { const [x, y] = size(f); return (width * y) / x; });
+console.log('panel:', side.length, 'pictures | equally high:', Math.abs(side[0] - side[1]) < 1, '| dark like light:', ['labelled', 'tapped'].every((n) => { const [a, b] = dir.filter((f) => f.startsWith(`${n}-`)); return String(size(a)) === String(size(b)); }));
 // Lines of small pictures (README, galleries of STYLES.md): the widths are in percent, the gaps between them are not. On a 320 px
 // phone GitHub leaves 254 px, and a gap takes up to 5.5 px.
 const lines = [...all.matchAll(/(?:^<a href="[^"]*#[^"]*"><img [^>]*width="[\d.]+%"[^>]*><\/a>\n)+/gm)].map(([line]) => [...line.matchAll(/images\/(\S+?)\.png" width="([\d.]+)%"/g)]);
