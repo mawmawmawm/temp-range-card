@@ -269,10 +269,10 @@ const api = async (route, body, form) => {
     check(`readings whole on a card of ${px} px`, !bad.length, bad.join(', '));
   }
 
-  // bar_height: humidity bar, dots and rings follow; a reading off the scale stays off the numbers
+  // bar_height: humidity bar, dots and rings follow; a reading off the scale stays off the numbers and has no dot's ring behind its mark
   const sizes = (height) => page.evaluate(async (bar_height) => {
     const card = cards()[0], find = (sel) => card.shadowRoot.querySelector(sel), px = (sel) => find(sel).getBoundingClientRect().height;
-    card.setConfig({ ...card._config, bar_height, scale_min: 40, scale_max: 50 });
+    card.setConfig({ ...card._config, bar_height, scale_min: 40, scale_max: 50, humidity_scale_min: 90, humidity_scale_max: 100 });
     for (let i = 0; i < 40 && !find('.rows:not(.loading) .hbar .dot'); i += 1) await new Promise((r) => setTimeout(r, 250));
     const row = find('.row:has(.hbar)'), text = document.createRange(); text.selectNodeContents(row.querySelector('.mn'));
     const mark = row.querySelector('.bar .dot.out svg').getBoundingClientRect(), ring = px('.bar .dot') / 4;
@@ -280,11 +280,12 @@ const api = async (route, body, form) => {
     const dot = [...card.shadowRoot.querySelectorAll('.hbar .dot')].map((d) => [d.closest('.row'), d.getBoundingClientRect()]);
     const free = dot.map(([r, d]) => (r.nextElementSibling?.querySelector('.bar .mean span')?.getBoundingClientRect().top ?? Infinity) - d.bottom - d.height / 4);
     // the mark is drawn on half of its box, the ring around it
-    return { parts: [px('.bar'), px('.hbar'), px('.bar .dot'), px('.hbar .dot')].join(), room: mark.x + mark.width / 4 - ring - text.getBoundingClientRect().right, free: Math.min(...free) };
+    return { parts: [px('.bar'), px('.hbar'), px('.bar .dot'), px('.hbar .dot')].join(), room: mark.x + mark.width / 4 - ring - text.getBoundingClientRect().right, free: Math.min(...free),
+      rings: ['.bar .dot.out', '.hbar .dot.out'].map((sel) => getComputedStyle(find(sel)).boxShadow).join() };
   }, height);
   for (const [height, parts] of [[undefined, '8,4,8,6'], [4, '4,2,6,5'], [16, '16,8,12,8']]) {
     const s = await sizes(height);
-    check(`bar_height ${height ?? 'not set'}: bars and dots`, s.parts === parts && s.room >= -0.5 && s.free >= 0, JSON.stringify(s));
+    check(`bar_height ${height ?? 'not set'}: bars and dots`, s.parts === parts && s.room >= -0.5 && s.free >= 0 && s.rings === 'none,none', JSON.stringify(s));
   }
 
   // the visual editor: open it, change settings by hand, save, and read back what Home Assistant has stored

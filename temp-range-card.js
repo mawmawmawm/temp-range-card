@@ -411,9 +411,9 @@ const STYLE = `
   :where(.tick:not(.end)) { background: var(--divider-color); } /* none in the bar's round ends; a look that colours .tick has them all */
   .seg { position: absolute; top: 0; bottom: 0; border-radius: calc(var(--_bar) / 2); }
   .dot { position: absolute; top: 50%; border-radius: 50%; background: var(--trc-dot-color, #fff); }
-  /* off the scale: OUT, whatever size a look gives the dot */
-  .dot.out { background: none; box-shadow: none; }
   .dot, .hbar .dot { width: var(--_dot); height: var(--_dot); margin: calc(var(--_dot) / -2) 0 0 calc(var(--_dot) / -2); box-shadow: 0 0 0 calc(var(--_dot) / 4) var(--trc-dot-ring-color, #000); }
+  /* off the scale: OUT, whatever size a look gives the dot; after .hbar .dot, which counts as much */
+  .dot.out { background: none; box-shadow: none; }
   .dot svg { position: absolute; left: 50%; top: 50%; overflow: visible; fill: var(--trc-dot-color, #fff); stroke: var(--trc-dot-ring-color, #000); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
   .dot svg, .hbar .dot svg { width: calc(var(--_dot) * 2); height: calc(var(--_dot) * 2); margin: calc(var(--_dot) * -1) 0 0 calc(var(--_dot) * -1); }
   .dot.right svg { transform: scaleX(-1); }
