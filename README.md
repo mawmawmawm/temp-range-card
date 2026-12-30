@@ -4,7 +4,7 @@ A chart shows how temperatures moved. It is bad at telling you which room ran wa
 
 \*The name stopped being accurate in v0.7. Humidity, batteries, CO2, PM2.5 and most other sensors with statistics work too ([other sensors](#other-sensors)).
 
-[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-custom_repository-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
+[![Marketplace: in the catalog](https://img.shields.io/badge/Marketplace-in_the_catalog-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Release](https://img.shields.io/github/v/release/mawmawmawm/temp-range-card)](https://github.com/mawmawmawm/temp-range-card/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/mawmawmawm/temp-range-card)](LICENSE)
 
@@ -53,9 +53,9 @@ chart:
 
 ## Installation
 
-**Marketplace** (Home Assistant 2026.11 or newer): click the button above, or go to *Settings → Marketplace*, select **Add from link** and paste `https://github.com/mawmawmawm/temp-range-card`. The card is not in the catalog, so Home Assistant wants to be connected to GitHub first. Install it, then reload the browser. The Companion app is more attached to its cache: Settings → Debugging → Reset frontend cache.
+**Marketplace** (Home Assistant 2026.11 or newer): go to *Settings → Marketplace*, search for **Temperature Range Card** and install it, then reload the browser. The button above opens the card there directly. The Companion app is more attached to its cache: Settings → Debugging → Reset frontend cache.
 
-**HACS** (before 2026.11, when it became the Marketplace): the same button, or HACS → ⋮ → **Custom repositories** (type **Dashboard**).
+**HACS** (before 2026.11, when it became the Marketplace): search for **Temperature Range Card** in HACS, or use the same button.
 
 **By hand:** copy `temp-range-card.js` to `/config/www/` and add `/local/temp-range-card.js` as a JavaScript module under *Settings → Dashboards → ⋮ → Resources*.
 
