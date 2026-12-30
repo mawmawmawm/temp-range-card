@@ -6,7 +6,7 @@ const w = new JSDOM('<!doctype html><body></body>', { runScripts: 'outside-only'
 let charts = [], said = [];
 w.console.warn = (...x) => said.push(x[0]); w.loadCardHelpers = async () => ({ createCardElement: (cfg) => { charts.push(cfg); return w.document.createElement('div'); } });
 w.eval(src);
-const settle = require('./lib/settle');
+const { turns: settle } = require('./lib/settle');
 const s = (id, state, device_class, unit_of_measurement) => [id, { entity_id: id, state, last_updated: new Date().toISOString(), attributes: { device_class, unit_of_measurement, state_class: 'measurement' } }];
 const states = Object.fromEntries([s('sensor.freezer', '-18', 'temperature', '°C'), s('sensor.fridge', '5', 'temperature', '°C'), s('sensor.damp', '50', 'humidity', '%'), s('switch.fridge', 'on')]);
 const hass = { states, entities: {}, language: 'en', config: { version: '2026.12.4' }, callWS: async (m) => (m.entity_ids ? {} : { min: -20, max: 8 }) };

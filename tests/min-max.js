@@ -12,7 +12,7 @@ w.clearTimeout = (id) => timers.delete(id);
 let clock = Date.UTC(2026, 0, 1, 12, 1);
 w.Date.now = () => clock;
 w.eval(src);
-const settle = require('./lib/settle');
+const { turns: settle } = require('./lib/settle');
 const later = async () => { const due = [...timers.values()]; timers.clear(); due.forEach((f) => f()); await settle(); };
 const MIN = 60000;
 const s = (id, v, more) => ({ entity_id: id, state: String(v), attributes: { friendly_name: id.split('.')[1], device_class: 'temperature', state_class: 'measurement', unit_of_measurement: '°C', ...more } });

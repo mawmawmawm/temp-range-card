@@ -8,7 +8,7 @@ w.Date.now = () => now;
 w.console.warn = (text) => warned.push(text);
 w.loadCardHelpers = async () => { tries += 1; if (broken) throw new Error('no chart'); return { createCardElement: () => w.document.createElement('div') }; };
 w.eval(src);
-const settle = require('./lib/settle');
+const { turns: settle } = require('./lib/settle');
 const states = { 'sensor.a': { entity_id: 'sensor.a', state: '20', attributes: { device_class: 'temperature', unit_of_measurement: '°C' } } };
 const hass = { states, callWS: async () => ({ min: 18, max: 22 }) };
 (async () => {
