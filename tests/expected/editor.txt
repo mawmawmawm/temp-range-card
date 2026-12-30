@@ -1,4 +1,4 @@
-fields: entities, include, sensor_type, title, icon, hours, frame, row_label, name_width, reading_position, sort, show_min_max, show_mean, show_scale, scale_reverse, scale_min, scale_max, decimals, dot_ring_color, row_gap, hold_to_hide, hidden_opacity, show_chart, chart, min_y_axis, max_y_axis, chart, fit_y_data, activity_dot, chart, height, period, humidity, humidity_scale_min, humidity_scale_max, humidity_chart, min_y_axis, max_y_axis, humidity_chart, fit_y_data, chart_mode
+fields: entities, include, sensor_type, title, icon, hours, frame, row_label, name_width, reading_position, sort, show_min_max, show_mean, show_scale, scale_reverse, scale_min, scale_max, decimals, dot_ring_color, bar_height, row_gap, hold_to_hide, hidden_opacity, show_chart, chart, min_y_axis, max_y_axis, chart, fit_y_data, activity_dot, chart, height, period, humidity, humidity_scale_min, humidity_scale_max, humidity_chart, min_y_axis, max_y_axis, humidity_chart, fit_y_data, chart_mode
 objects: accepted
 chart:false: rejected -> The visual editor needs "show_chart: false" instead of "chart: false"
 chart:true + show_chart:false: accepted

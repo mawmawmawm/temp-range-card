@@ -212,6 +212,7 @@ Only `entities` or `include` is required.
 | `sensor_type` | from the first sensor | `temperature`, `humidity`, `battery`, `carbon_dioxide` or `pm25`. Set it for sensors without a device class, or for a card of `include` rows only |
 | `row_label` | `name` | `name`, `icon` (name on hover) or `both` |
 | `name_width` | `100`, with `icon` `24` | name column in px; cards with the same width line up |
+| `bar_height` | `8` | height of the bars in px, `4` (fine) to `16` (bold); dots and humidity bars follow |
 | `row_gap` | `8` | space between the rows in px |
 | `hold_to_hide` | `true` | hold or right-click a row to [hide it for a while](#hide-a-row-for-a-while); `false`: off |
 | `hidden_opacity` | `15` | how much of a hidden row is left, in percent; `0`: an empty line |

@@ -840,6 +840,7 @@ entities:
 - The colours in `.seg` and `.name` are set on the element, so replacing them needs `!important`.
 - With `scale_reverse: true`, `.mx` comes before `.mn`. Looks that give them a fixed `grid-column` or turn the bar upright are made for the normal direction.
 - `.dot` with a shape of its own: `.dot, .dot.out { … }` and `.dot svg { display: none; }` keep it for readings off the scale.
+- A look's own size for `.bar` or `.dot` wins over `bar_height`.
 - The scale lines at the two ends of a bar have no colour. A `background` on `.tick` shows them too.
 - All looks below also work with `show_mean: true`.
 - `.row` has no box of its own, so a background or border on it does nothing. Style the cells.

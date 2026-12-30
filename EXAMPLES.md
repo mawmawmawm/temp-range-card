@@ -3,7 +3,7 @@
 Every option with YAML and picture (demo data). Tables of all options: [README](README.md#options). Other looks: [STYLES.md](STYLES.md).
 
 - **[Chart and activity](#chart-and-activity):** [Heating and open windows](#heating-and-open-windows) · [CO2 and open windows](#co2-and-open-windows) · [Dryer, washing machine and other states](#dryer-washing-machine-and-other-states) · [Ignore short heating times](#ignore-short-heating-times) · [Thermostats without hvac_action, and Evohome](#thermostats-without-hvac_action-and-evohome) · [Daily min and max since midnight](#daily-min-and-max-since-midnight) · [Chart height and axis](#chart-height-and-axis)
-- **[Rows](#rows):** [Names, icons and colours](#names-icons-and-colours) · [More space between the rows](#more-space-between-the-rows) · [Current reading on the left](#current-reading-on-the-left) · [Hide the min and max numbers](#hide-the-min-and-max-numbers) · [Average per row](#average-per-row) · [Hide a row for a while](#hide-a-row-for-a-while) · [High values on the left](#high-values-on-the-left) · [Sensors by area, floor or label](#sensors-by-area-floor-or-label)
+- **[Rows](#rows):** [Names, icons and colours](#names-icons-and-colours) · [Bolder or finer bars](#bolder-or-finer-bars) · [More space between the rows](#more-space-between-the-rows) · [Current reading on the left](#current-reading-on-the-left) · [Hide the min and max numbers](#hide-the-min-and-max-numbers) · [Average per row](#average-per-row) · [Hide a row for a while](#hide-a-row-for-a-while) · [High values on the left](#high-values-on-the-left) · [Sensors by area, floor or label](#sensors-by-area-floor-or-label)
 - **[Layout](#layout):** [On a phone, inside a section](#on-a-phone-inside-a-section) · [On a tablet](#on-a-tablet) · [Without chart, humidity, scale or frame](#without-chart-humidity-scale-or-frame)
 - **[Sensors](#sensors):** [Humidity](#humidity) · [Batteries](#batteries) · [PM2.5, power and other sensors](#pm25-power-and-other-sensors)
 - **[Scale and colours](#scale-and-colours):** [Fixed scale](#fixed-scale) · [Fahrenheit and your own colours](#fahrenheit-and-your-own-colours) · [Ring around the dot](#ring-around-the-dot)
@@ -219,6 +219,26 @@ entities:
 chart:
   min_y_axis: 18
   max_y_axis: 24
+```
+
+<br clear="right">
+
+### Bolder or finer bars
+
+`bar_height` is in px, from 4 to 16; the default is 8. Dots and humidity bars follow.
+
+<img align="right" width="372" alt="Rows with bold bars, 14 px high, and larger dots" src="images/bar-height.png">
+
+<!-- picture: bar-height.png -->
+```yaml
+type: custom:temp-range-card
+title: Indoor
+bar_height: 14
+show_chart: false
+entities:
+  - entity: sensor.living_room_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: sensor.bedroom_temperature
 ```
 
 <br clear="right">

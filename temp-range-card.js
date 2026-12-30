@@ -137,7 +137,7 @@ const I18N = {
   en: {
     labels: {
       entities: 'Sensors', include: 'Areas, floors, labels or devices', title: 'Title', icon: 'Title icon', hours: 'Time window', sensor_type: 'Sensor type', frame: 'Card background',
-      row_label: 'Label', name_width: 'Label width', reading_position: 'Current reading position', sort: 'Order of values', show_min_max: 'Min and max', show_mean: 'Average', decimals: 'Decimals', dot_ring_color: 'Ring colour', row_gap: 'Space between rows', hold_to_hide: 'Hold a row to hide it', hidden_opacity: 'Opacity of hidden rows',
+      row_label: 'Label', name_width: 'Label width', reading_position: 'Current reading position', sort: 'Order of values', show_min_max: 'Min and max', show_mean: 'Average', decimals: 'Decimals', dot_ring_color: 'Ring colour', bar_height: 'Bar height', row_gap: 'Space between rows', hold_to_hide: 'Hold a row to hide it', hidden_opacity: 'Opacity of hidden rows',
       show_scale: 'Scale under the bars', scale_min: 'Bars from', scale_max: 'Bars to', scale_reverse: 'Reverse the bars',
       show_chart: 'Show chart', min_y_axis: 'Chart from', max_y_axis: 'Chart to', fit_y_data: 'Extend chart to fit data', height: 'Height', period: 'One point per', activity_dot: 'Activity: dot up to',
       humidity: 'Add humidity to temperature rows', chart_mode: 'Chart starts on', humidity_scale_min: 'Bars from', humidity_scale_max: 'Bars to',
@@ -149,6 +149,7 @@ const I18N = {
       frame: 'Turn off in a section that has its own background.',
       row_label: 'Default: name. Icons leave the bars more room.',
       name_width: 'Default: 100 px, 24 px with icons only.',
+      bar_height: 'Default: 8 px. From 4 (fine) to 16 (bold); dots and humidity bars follow.',
       row_gap: 'Default: 8 px. More gives the rows more room.',
       hold_to_hide: 'Or right-click it. Chart and bars scale to the other rows; a tap brings it back.',
       hidden_opacity: 'Default: 15 %.',
@@ -227,7 +228,7 @@ const I18N = {
   de: {
     labels: {
       entities: 'Sensoren', include: 'Bereiche, Etagen, Labels oder Geräte', title: 'Titel', icon: 'Titelsymbol', hours: 'Zeitraum', sensor_type: 'Sensortyp', frame: 'Kartenhintergrund',
-      row_label: 'Beschriftung', name_width: 'Breite der Beschriftung', reading_position: 'Position aktueller Wert', sort: 'Reihenfolge der Werte', show_min_max: 'Min und Max', show_mean: 'Durchschnitt', decimals: 'Nachkommastellen', dot_ring_color: 'Ringfarbe', row_gap: 'Abstand der Zeilen', hold_to_hide: 'Zeile halten blendet sie aus', hidden_opacity: 'Deckkraft ausgeblendeter Zeilen',
+      row_label: 'Beschriftung', name_width: 'Breite der Beschriftung', reading_position: 'Position aktueller Wert', sort: 'Reihenfolge der Werte', show_min_max: 'Min und Max', show_mean: 'Durchschnitt', decimals: 'Nachkommastellen', dot_ring_color: 'Ringfarbe', bar_height: 'Balkenhöhe', row_gap: 'Abstand der Zeilen', hold_to_hide: 'Zeile halten blendet sie aus', hidden_opacity: 'Deckkraft ausgeblendeter Zeilen',
       show_scale: 'Skala unter den Balken', scale_min: 'Balken von', scale_max: 'Balken bis', scale_reverse: 'Balken umkehren',
       show_chart: 'Diagramm zeigen', min_y_axis: 'Diagramm von', max_y_axis: 'Diagramm bis', fit_y_data: 'An Daten anpassen', height: 'Höhe', period: 'Ein Punkt pro', activity_dot: 'Aktivität: Punkt bis',
       humidity: 'Luftfeuchtigkeit in Temperatur-Zeilen', chart_mode: 'Diagramm startet mit', humidity_scale_min: 'Balken von', humidity_scale_max: 'Balken bis',
@@ -239,6 +240,7 @@ const I18N = {
       frame: 'Ausschalten in einem Abschnitt mit eigenem Hintergrund.',
       row_label: 'Standard: Name. Symbole lassen den Balken mehr Platz.',
       name_width: 'Standard: 100 px, 24 px nur mit Symbolen.',
+      bar_height: 'Standard: 8 px. Von 4 (fein) bis 16 (kräftig); Punkte und Feuchtebalken richten sich danach.',
       row_gap: 'Standard: 8 px. Mehr gibt den Zeilen mehr Luft.',
       hold_to_hide: 'Oder Rechtsklick. Diagramm und Balken passen sich den anderen Zeilen an; Antippen holt sie zurück.',
       hidden_opacity: 'Standard: 15 %.',
@@ -358,7 +360,7 @@ const formSchema = (l) => {
       field('reading_position', choice('end', 'start'), 'end'), field('sort', choice('lowest', 'highest')),
       field('show_min_max', bool, true), field('show_mean', bool, false),
       field('show_scale', bool, true), field('scale_reverse', bool, false),
-      field('scale_min', box({ step: 1 })), field('scale_max', box({ step: 1 })), field('decimals', box({ min: 0, max: 2 })), field('dot_ring_color', colour), field('row_gap', px(0, 30)),
+      field('scale_min', box({ step: 1 })), field('scale_max', box({ step: 1 })), field('decimals', box({ min: 0, max: 2 })), field('dot_ring_color', colour), field('bar_height', px(4, 16)), field('row_gap', px(0, 30)),
       field('hold_to_hide', bool, true), field('hidden_opacity', percent))),
     // several grids for the one chart object: activity_dot, which is not in it, sits next to fit_y_data
     fold('chart', 'mdi:chart-line', field('show_chart', bool, true),
@@ -400,7 +402,9 @@ const STYLE = `
   .name[tabindex]:focus-visible, .hnow[tabindex]:focus-visible, .val[tabindex]:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
   .mode button[aria-pressed="true"] { background: var(--primary-color); color: var(--text-primary-color, #fff); }
   .rows { display: grid; grid-template-columns: ${NAME} ${END} ${BAR} ${END} ${NOW};
-    column-gap: 6px; row-gap: var(--trc-row-gap, 8px); align-items: center; padding: 12px 12px 0; font-size: 13px; }
+    column-gap: max(6px, var(--_dot) * 0.75); row-gap: var(--trc-row-gap, var(--_gap, 8px)); align-items: center; padding: 12px 12px 0; font-size: 13px;
+    /* everything in a bar follows its height: the humidity bar is half of it, a dot half of its bar and 4 px, the ring a quarter of the dot */
+    --_bar: var(--trc-bar-height, 8px); --_hbar: calc(var(--_bar) / 2); --_dot: calc(var(--_bar) / 2 + 4px); --_hdot: calc(var(--_hbar) / 2 + 4px); }
   .rows.loading { visibility: hidden; }
   .row { display: contents; cursor: pointer; }
   .name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; color: var(--primary-text-color); }
@@ -412,16 +416,16 @@ const STYLE = `
   .mn, .now, .flip .mx { text-align: right; }
   .flip .mn { text-align: left; }
   .now { font-size: 15px; font-weight: 600; color: var(--primary-text-color); }
-  .bar { position: relative; height: 8px; border-radius: 4px; background: var(--secondary-background-color); }
+  .bar { position: relative; height: var(--_bar); border-radius: calc(var(--_bar) / 2); background: var(--secondary-background-color); }
   .tick { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -0.5px; }
   :where(.tick:not(.end)) { background: var(--divider-color); } /* none in the bar's round ends; a look that colours .tick has them all */
-  .seg { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
-  .dot { position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
-    background: var(--trc-dot-color, #fff); box-shadow: 0 0 0 2px var(--trc-dot-ring-color, #000); }
+  .seg { position: absolute; top: 0; bottom: 0; border-radius: calc(var(--_bar) / 2); }
+  .dot { position: absolute; top: 50%; width: var(--_dot); height: var(--_dot); margin: calc(var(--_dot) / -2) 0 0 calc(var(--_dot) / -2); border-radius: 50%;
+    background: var(--trc-dot-color, #fff); box-shadow: 0 0 0 calc(var(--_dot) / 4) var(--trc-dot-ring-color, #000); }
   /* off the scale: half a dot and a triangle to where the reading would be, whatever size a look gives the dot */
   .dot.out { background: none; box-shadow: none; }
-  .dot svg { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; overflow: visible; fill: var(--trc-dot-color, #fff); stroke: var(--trc-dot-ring-color, #000); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
-  .hbar .dot svg { width: 12px; height: 12px; margin: -6px 0 0 -6px; }
+  .dot svg { position: absolute; left: 50%; top: 50%; width: calc(var(--_dot) * 2); height: calc(var(--_dot) * 2); margin: calc(var(--_dot) * -1) 0 0 calc(var(--_dot) * -1); overflow: visible; fill: var(--trc-dot-color, #fff); stroke: var(--trc-dot-ring-color, #000); stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+  .hbar .dot svg { width: calc(var(--_hdot) * 2); height: calc(var(--_hdot) * 2); margin: calc(var(--_hdot) * -1) 0 0 calc(var(--_hdot) * -1); }
   .dot.right svg { transform: scaleX(-1); }
   .mean { position: absolute; bottom: 100%; width: 0; font-size: 10px; line-height: 10px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
   .mean::before { content: ''; position: absolute; bottom: 0; left: -4.5px; width: 9px; height: 6px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }
@@ -431,17 +435,18 @@ const STYLE = `
   .hbar .mean::before { bottom: auto; top: 0; transform: scaleY(-1); }
   .hbar .mean span { bottom: auto; top: 2px; }
   .rows.hum.means .axis:not(.haxis) { margin-top: -2px; }
+  .rows.hum.means { --_gap: max(8px, var(--_bar) * 1.5 - 10px); } /* from 13 px on the averages would run into the bars of the row above */
   .axis { grid-column: 3; position: relative; height: 14px; font-size: 11px; color: var(--secondary-text-color); margin-top: -6px; }
   .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
   .bars { display: flex; flex-direction: column; gap: 5px; }
-  .hbar { position: relative; height: 4px; border-radius: 2px; background: var(--secondary-background-color); }
+  .hbar { position: relative; height: var(--_hbar); border-radius: calc(var(--_hbar) / 2); background: var(--secondary-background-color); }
   .bar.none, .hbar.none { visibility: hidden; }
   .hbar .band, .bar .band { position: absolute; top: -1px; bottom: -1px; margin-left: -0.5px; padding-right: 1px; background: var(--divider-color); } /* as far as the ticks at its ends */
-  .band.first { margin-left: 0; border-radius: 4px 0 0 4px; }
-  .band.last { padding-right: 0; border-radius: 0 4px 4px 0; }
-  .band.first.last { border-radius: 4px; }
-  .hbar .seg { border-radius: 2px; }
-  .hbar .dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; box-shadow: 0 0 0 1.5px var(--trc-dot-ring-color, #000); }
+  .band.first { margin-left: 0; border-radius: calc(var(--_bar) / 2) 0 0 calc(var(--_bar) / 2); }
+  .band.last { padding-right: 0; border-radius: 0 calc(var(--_bar) / 2) calc(var(--_bar) / 2) 0; }
+  .band.first.last { border-radius: calc(var(--_bar) / 2); }
+  .hbar .seg { border-radius: calc(var(--_hbar) / 2); }
+  .hbar .dot { width: var(--_hdot); height: var(--_hdot); margin: calc(var(--_hdot) / -2) 0 0 calc(var(--_hdot) / -2); box-shadow: 0 0 0 calc(var(--_hdot) / 4) var(--trc-dot-ring-color, #000); }
   .rows.hum .now { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
   .hnow { font-size: 11px; font-weight: 400; color: var(--secondary-text-color); }
   .hnow.dry, .now.dry { color: var(--trc-dry-color, #d08a2e); }
@@ -546,6 +551,8 @@ class TempRangeCard extends HTMLElement {
     this._hidden.clear();
     const gap = toNumber(config.row_gap);
     this._config.row_gap = gap >= 0 ? Math.min(gap, 200) : undefined;
+    const bar = toNumber(config.bar_height);
+    this._config.bar_height = bar > 0 ? Math.min(Math.max(bar, 4), 16) : undefined;
     // numbers typed in YAML (the editor limits them): unusable values fall back to the default instead of breaking the card
     for (const k of ['scale_min', 'scale_max', 'humidity_scale_min', 'humidity_scale_max', 'hours', 'decimals', 'activity_dot']) {
       const v = config[k];
@@ -614,7 +621,7 @@ class TempRangeCard extends HTMLElement {
     const mods = [...root.children].filter((el) => el.localName === 'card-mod'); // card-mod's own element: it is added once, a new config keeps it
     root.innerHTML = `<style>${STYLE}</style><ha-card class="${[c.frame === false && 'frameless', c.hold_to_hide !== false && 'hold'].filter(Boolean).join(' ')}">${header}`
       + `<div class="chartbox"><div class="chart"></div>${header ? '' : mode}<div class="hit" aria-hidden="true"></div><div class="total" aria-hidden="true"></div><div class="moment" aria-hidden="true"></div></div>`
-      + `<div class="rows" style="--trc-name-width:${c.name_width}px${c.hidden_opacity === undefined ? '' : `;--trc-hidden-opacity:${c.hidden_opacity / 100}`}${c.row_gap === undefined ? '' : `;--trc-row-gap:${c.row_gap}px`}${c.dot_ring_color ? `;--trc-dot-ring-color:${esc(cssColor(c.dot_ring_color))}` : ''}"></div></ha-card>`;
+      + `<div class="rows" style="--trc-name-width:${c.name_width}px${c.hidden_opacity === undefined ? '' : `;--trc-hidden-opacity:${c.hidden_opacity / 100}`}${c.row_gap === undefined ? '' : `;--trc-row-gap:${c.row_gap}px`}${c.bar_height === undefined ? '' : `;--trc-bar-height:${c.bar_height}px`}${c.dot_ring_color ? `;--trc-dot-ring-color:${esc(cssColor(c.dot_ring_color))}` : ''}"></div></ha-card>`;
     root.append(...mods);
     // hit = over the activity lines (the row's name does the same from the keyboard); total = the picked row's (screen readers get it with the name)
     for (const k of ['chart', 'rows', 'mode', 'total', 'hit', 'moment']) this[`_${k}El`] = root.querySelector(`.${k}`);

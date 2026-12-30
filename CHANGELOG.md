@@ -8,6 +8,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - **The rows follow the chart.** Move the mouse along it, or drag a finger sideways, and every row shows that moment, with the time above the line ([any moment of the day](README.md#any-moment-of-the-day)). This replaces the tooltip over the curves. Needs Home Assistant 2026.11; older versions keep their tooltip.
 - **Hide a row for a while.** Hold it for half a second, or right-click it (two fingers on a trackpad): it fades, its curve goes, and chart and bars scale to the other rows. A tap brings it back ([hide a row](README.md#hide-a-row-for-a-while)). `hidden_opacity` sets how much of the row is left, `hold_to_hide: false` turns it off.
 - **Readings off the scale** have a mark of their own at the end of the bar: half a dot with a tip that points to where the reading is. For hidden rows, and for `scale_min` and `scale_max`.
+- **Bolder or finer bars:** `bar_height`, from 4 to 16 px. Dots and humidity bars follow ([example](EXAMPLES.md#bolder-or-finer-bars)). Default: 8, as before.
 - **Rows stand closer together:** 8 px between them instead of 14, or 10 with humidity. `row_gap` changes it ([example](EXAMPLES.md#more-space-between-the-rows)).
 
 ### Fixed
