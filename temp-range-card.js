@@ -514,7 +514,8 @@ class TempRangeCard extends HTMLElement {
     });
     this._rows = this._explicit;
     this._kind = config.sensor_type || 'temperature';
-    this._config = { chart: true, show_scale: true, humidity: true, row_label: 'name', ...config };
+    const given = Object.fromEntries(Object.entries(config).filter(([, v]) => v != null)); // left empty in YAML = not set
+    this._config = { chart: true, show_scale: true, humidity: true, row_label: 'name', ...given };
     const width = Number(config.name_width);
     this._config.name_width = width > 0 && width < Infinity ? width : this._config.row_label === 'icon' ? 24 : 100;
     // numbers typed in YAML (the editor limits them): unusable values fall back to the default instead of breaking the card

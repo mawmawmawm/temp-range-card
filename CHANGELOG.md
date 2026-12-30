@@ -4,6 +4,9 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 
 ## Unreleased
 
+### Fixed
+- An option left empty in YAML (`chart:`, `scale_min:`, `activity_dot:`) counts as not set: the chart stays, and so does the other end of the scale.
+
 ## [0.9.0](https://github.com/mawmawmawm/temp-range-card/releases/tag/v0.9.0) - 2026-12-29
 
 ### New
