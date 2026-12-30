@@ -111,7 +111,7 @@ entities:
 
 - **Marketplace** (Home Assistant 2026.11 or newer): *Settings → Marketplace*, search for **Temperature Range Card**, or use the button above.
 - **HACS** (before 2026.11): search for **Temperature Range Card** in HACS, or use the button above.
-- **By hand:** copy `temp-range-card.js` to `/config/www/` and add `/local/temp-range-card.js` as a JavaScript module under *Settings → Dashboards → ⋮ → Resources*.
+- **By hand:** copy [`temp-range-card.js`](https://github.com/mawmawmawm/temp-range-card/releases/latest/download/temp-range-card.js) from the latest release to `/config/www/` and add `/local/temp-range-card.js` as a JavaScript module under *Settings → Dashboards → ⋮ → Resources*.
 
 Then reload the browser; in the Companion app: Settings → Debugging → Reset frontend cache.
 

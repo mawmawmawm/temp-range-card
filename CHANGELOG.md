@@ -26,6 +26,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - The card is in the catalog of the Marketplace and HACS: search for **Temperature Range Card**. If you added it by link, there is nothing to change.
 - A shorter README. The examples are in [EXAMPLES.md](EXAMPLES.md), the requests to Home Assistant in [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
 - `SECURITY.md`: the card now also asks for `recorder/statistics_during_period`, once you point at the chart.
+- [SECURITY.md](SECURITY.md#the-released-file): how to rebuild the released file and compare it.
 - [STYLES.md](STYLES.md#card-mod): `.moment`, the time above the chart, `.dot.out`, a reading off the scale, and `.row.off`, a hidden row, can be styled with card-mod.
 
 ### Upgrading

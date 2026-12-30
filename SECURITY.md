@@ -29,6 +29,17 @@ Like every dashboard card, it runs in the browser inside the Home Assistant fron
 
 Text that comes from sensors or the config (names, units, device classes, ids, icons, colours) is escaped before it goes into the page. Row, activity and ring colours must be a hex value, a colour name, `rgb()`/`hsl()` with numbers or a single `var(--…)`; anything else is dropped. Colours in `stops` must be hex values; the card writes only the colours it computes from them. `tests/hardening.js` and `tests/robustness.js` check this.
 
+## The released file
+
+After 1.0.0-beta.3, the file attached to a release is `temp-range-card.js` of the same tag, minified. To check that, download it as `released.js` next to the tag's `temp-range-card.js`, build it again and compare; the first line is only a comment:
+
+```sh
+npx terser@5.51.4 temp-range-card.js --compress --mangle --enclose --output rebuilt.js
+tail -n +2 released.js | cmp - rebuilt.js && echo same
+```
+
+Up to 1.0.0-beta.3 it is the tag's file as it is.
+
 ## Past reports
 
 | found in | what | fixed in |
