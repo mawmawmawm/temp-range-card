@@ -28,4 +28,9 @@ hidden_opacity x: default
 hidden_opacity null: default
 hold_to_hide: false: full full full | menu of the browser: true | text can be selected: true
 a tap opens: porch
+a sensor for two rows, curves gone | living off: none | on: none | kitchen off: none | living off, too: damp | living on: none | kitchen on: none
+the same, both on its device, curves gone | living off: none | on: none | kitchen off: none | living off, too: damp | living on: none | kitchen on: none
+the mouse goes to the next cell, out of the rows: true false
+the card goes meanwhile: false
+a new config meanwhile: false
 fixed scale: full full full | scale 5…20 and 40…60 % | oo (> <)(> | turned around: full full full | scale 20…5 and 60 %…40 | oo <) (><)

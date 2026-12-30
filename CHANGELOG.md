@@ -19,6 +19,9 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - The rows keep following the chart when one of the sensors no longer exists.
 - The curve of a hidden row comes back in full, also when another row was tapped meanwhile.
 - The mark for a humidity reading off the scale has the same shape as the one for temperature.
+- Two rows with the same humidity sensor: its curve stays until both are hidden.
+- A press on a row that ends outside the rows does not hide it.
+- Min, max and average ignore an answer from the recorder that is older than the card's time window.
 
 ### Editor
 - The group Humidity is now called Humidity with temperature, and its text says where sensors go that measure only humidity.
@@ -27,7 +30,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - The card is in the catalog of the Marketplace and HACS: search for **Temperature Range Card**. If you added it by link, there is nothing to change.
 - A shorter README. The examples are in [EXAMPLES.md](EXAMPLES.md), the requests to Home Assistant in [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
 - `SECURITY.md`: the card now also asks for `recorder/statistics_during_period`, once you point at the chart.
-- [SECURITY.md](SECURITY.md#the-released-file): how to rebuild the released file and compare it.
+- [SECURITY.md](SECURITY.md#the-released-file): how to rebuild the released file and compare every byte.
 - [STYLES.md](STYLES.md#card-mod): `.moment`, the time above the chart, `.dot.out`, a reading off the scale, and `.row.off`, a hidden row, can be styled with card-mod.
 
 ### Upgrading

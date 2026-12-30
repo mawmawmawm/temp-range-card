@@ -66,6 +66,7 @@ Move the mouse along the chart, or drag a finger sideways: the rows show that mo
 
 - A tap shows its moment for 5 seconds.
 - The readings are averages, like the curves: over 5 minutes, on windows of more than 10 days over a day or a week.
+- Statistics come a few minutes late: for up to 15 minutes without them (75 on charts by hour, day or week) the rows show the current reading.
 - `–`: no statistics for that moment.
 - Needs Home Assistant 2026.11.
 

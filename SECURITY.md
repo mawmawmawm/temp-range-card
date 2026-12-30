@@ -31,12 +31,15 @@ Text that comes from sensors or the config (names, units, device classes, ids, i
 
 ## The released file
 
-After 1.0.0-beta.3, the file attached to a release is `temp-range-card.js` of the same tag, minified. To check that, download it as `released.js` next to the tag's `temp-range-card.js`, build it again and compare; the first line is only a comment:
+After 1.0.0-beta.3, the file attached to a release is `temp-range-card.js` of the same tag, minified, with one line of comment on top. To check that, download it as `released.js` next to the tag's `temp-range-card.js`, build it again and compare every byte:
 
 ```sh
-npx terser@5.51.4 temp-range-card.js --compress --mangle --enclose --output rebuilt.js
-tail -n +2 released.js | cmp - rebuilt.js && echo same
+version=$(sed -n "s/^const VERSION = '\(.*\)';/\1/p" temp-range-card.js)
+npx --yes terser@5.51.4 temp-range-card.js --compress --mangle --enclose --format "preamble='/* Temperature Range Card $version, MIT, source: https://github.com/mawmawmawm/temp-range-card */'" --output rebuilt.js
+cmp released.js rebuilt.js && echo same
 ```
+
+`tests/run.sh --minified` builds it with these lines and runs the tests on it, on GitHub with every push.
 
 Up to 1.0.0-beta.3 it is the tag's file as it is.
 

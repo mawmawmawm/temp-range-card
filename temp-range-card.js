@@ -586,6 +586,7 @@ class TempRangeCard extends HTMLElement {
 
   disconnectedCallback() {
     clearInterval(this._timer);
+    this._endHold();
     this._resize?.disconnect();
   }
 
@@ -599,6 +600,7 @@ class TempRangeCard extends HTMLElement {
   }
 
   _build() {
+    this._endHold();
     const c = this._config, root = this.shadowRoot;
     const mode = `<div class="mode" role="group" aria-label="${esc(this._text('chart'))}"><button data-mode="temp">°C</button><button data-mode="hum">%</button></div>`;
     const header = c.title ? `<div class="header">${c.icon ? `<ha-icon icon="${esc(c.icon)}"></ha-icon>` : ''}${esc(c.title)}${mode}</div>` : '';
@@ -637,8 +639,8 @@ class TempRangeCard extends HTMLElement {
     const el = this._rowsEl, on = (type, f) => el.addEventListener(type, f, true);
     const sensor = (ev) => ev.composedPath().find((n) => n.classList?.contains('row'))?.dataset.entity;
     const stop = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
-    let timer = null, from, finger = false, done = false; // done: this press has hidden something, its click is no tap
-    const end = () => { clearTimeout(timer); timer = null; };
+    let from, finger = false, done = false; // done: this press has hidden something, its click is no tap
+    const end = () => this._endHold();
     on('pointerdown', (ev) => {
       end();
       done = false;
@@ -646,14 +648,15 @@ class TempRangeCard extends HTMLElement {
       const id = ev.isPrimary && ev.button === 0 && sensor(ev);
       if (!id) return;
       from = [ev.clientX, ev.clientY];
-      timer = setTimeout(() => {
-        timer = null;
+      this._hold = setTimeout(() => {
+        this._hold = null;
         done = this._hideRow(id);
         if (done) this.dispatchEvent(new CustomEvent('haptic', { detail: 'medium', bubbles: true, composed: true }));
       }, HOLD_MS);
     });
-    on('pointermove', (ev) => { if (timer && Math.hypot(ev.clientX - from[0], ev.clientY - from[1]) > HOLD_PX) end(); });
+    on('pointermove', (ev) => { if (this._hold && Math.hypot(ev.clientX - from[0], ev.clientY - from[1]) > HOLD_PX) end(); });
     for (const type of ['pointerup', 'pointercancel']) on(type, end);
+    el.addEventListener('pointerleave', end); // a mouse let go out there is not reported here; not on(): that hears of every cell left, too
     on('contextmenu', (ev) => {
       const id = sensor(ev);
       if (!id) return;
@@ -665,6 +668,12 @@ class TempRangeCard extends HTMLElement {
     const back = (ev) => { const id = sensor(ev); if (this._hidden.has(id)) { stop(ev); this._hideRow(id); } };
     on('click', (ev) => { if (done) { done = false; stop(ev); } else back(ev); });
     on('keydown', (ev) => { finger = done = false; if (ev.key === 'Enter' || ev.key === ' ') back(ev); });
+  }
+
+  // a press that has not hidden anything yet no longer will
+  _endHold() {
+    clearTimeout(this._hold);
+    this._hold = null;
   }
 
   // Hides a row or brings it back; hiding the last one brings all back. false: nothing to hide it from
@@ -679,15 +688,14 @@ class TempRangeCard extends HTMLElement {
   }
 
   // What a tap on the legend does in Home Assistant's chart, so that its axis follows. Not public: without it the curve stays.
+  // Rows can share a humidity sensor: its curve goes with the last of them.
   _hideCurves() {
     const find = (root) => root && (root.querySelector('ha-chart-base') || [...root.querySelectorAll('*')].map((el) => find(el.shadowRoot)).find(Boolean));
     for (const [mode, chart] of Object.entries(this._charts)) {
       const base = find(chart.shadowRoot);
       if (!base?._hiddenDatasets?.has || !base._handleDatasetToggle) continue;
-      for (const r of this._rows) {
-        const id = mode === 'hum' ? r.hum : r.entity;
-        if (id && base._hiddenDatasets.has(id) !== this._hidden.has(r.entity)) base._handleDatasetToggle(id);
-      }
+      const sensor = (r) => (mode === 'hum' ? r.hum : r.entity), shown = new Set(this._rows.filter((r) => !this._hidden.has(r.entity)).map(sensor));
+      for (const id of new Set(this._rows.map(sensor))) if (id && base._hiddenDatasets.has(id) === shown.has(id)) base._handleDatasetToggle(id);
     }
   }
 
@@ -790,6 +798,10 @@ class TempRangeCard extends HTMLElement {
 
   _hours() {
     return this._config.hours ?? profile(this._kind)?.hours ?? 24;
+  }
+
+  _windowStart() {
+    return Date.now() - this._hours() * HOUR_MS;
   }
 
   _setMode(mode) {
@@ -945,7 +957,7 @@ class TempRangeCard extends HTMLElement {
           type: 'recorder/statistic_during_period', statistic_id: id, types: ['min', 'max', ...(this._config.show_mean === true ? ['mean'] : [])], rolling_window: { duration: { hours: this._hours() } },
           ...(['°C', '°F', 'K'].includes(unit) ? { units: { temperature: unit } } : {}),
         }, (stats, asked) => {
-          if (known !== this._units[id]) return; // still in the old unit
+          if (known !== this._units[id] || asked < this._windowStart()) return; // still in the old unit, or about a window that is over
           this._stats[id] = { ...stats, asked };
           const keep = Math.min(1, this._hours()) * HOUR_MS;
           this._live[id] = this._live[id]?.filter((x) => (x.period + 1) * PERIOD_MS + keep > asked); // the rest is in the statistics now
@@ -967,7 +979,7 @@ class TempRangeCard extends HTMLElement {
   // Statistics without a newer answer for a whole window say nothing about the current one: only the card's own readings count then.
   // Only after a request, or a page that was asleep would lose them while it asks.
   _dropOld(ids) {
-    const start = Date.now() - this._hours() * HOUR_MS;
+    const start = this._windowStart();
     for (const id of ids) {
       if (!(this._stats[id]?.asked < start)) continue;
       this._stats[id] = { asked: 0, own: true };

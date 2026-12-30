@@ -182,6 +182,21 @@ const api = async (route, body, form) => {
   await row('Bedroom').click({ button: 'right' }); await sleep(900);
   check('a right click hides, too, and again: back', clicked.off === 'Bedroom' && JSON.stringify(await state()) === JSON.stringify(all4), JSON.stringify(clicked));
 
+  await page.mouse.move(at.x + 20, at.y + 5); await page.mouse.down(); await sleep(100); await page.mouse.move(at.x + 20, 5); await page.mouse.up(); await sleep(900);
+  check('a press let go outside the rows hides nothing', JSON.stringify(await state()) === JSON.stringify(all4), JSON.stringify(await state()));
+  await page.mouse.move(at.x + 20, at.y + 5); await page.mouse.down(); await sleep(100); await page.evaluate(() => { const c = cards()[0]; c._html = null; c._render(); }); await sleep(600); await page.mouse.up(); await sleep(900);
+  check('rows drawn anew during a press: it still hides', (await state()).off === 'Bedroom', JSON.stringify(await state()));
+  await row('Bedroom').click(); await sleep(900);
+
+  { // two rows with one humidity sensor: its curve goes with the last of them
+    const hum = (f) => page.evaluate(f), shown = () => hum(() => all('ha-chart-base', cards()[1]._charts.hum.shadowRoot)[0].chart.getOption().series.filter((s) => String(s.id).startsWith('sensor.living_room_humidity') && s.data?.length).length);
+    await hum(() => { const c = cards()[1]; window.plain = c._config; const humidity_entity = 'sensor.living_room_humidity'; c.setConfig({ type: plain.type, title: 'Plain', chart_mode: 'humidity', entities: [...['living_room', 'office'].map((r) => ({ entity: `sensor.${r}_temperature`, humidity_entity })), 'sensor.kitchen_temperature'] }); });
+    await until('shared humidity curve', shown).catch(() => {});
+    const seen = [await shown()];
+    for (const i of [0, 0, 1, 0, 0, 1]) { await page.evaluate((n) => cards()[1]._hideRow(cards()[1]._rows[n].entity), i); await sleep(400); seen.push(await shown()); }
+    check('a humidity sensor for two rows: its curve stays with either', seen.map((n) => (n ? 1 : 0)).join('') === '1111011', seen.join());
+  }
+
   if (strips) { // hidden, another row picked and let go, back: its curve must not stay faded
     const curve = () => page.evaluate(() => base().chart.getOption().series.find((x) => String(x.id).startsWith('sensor.bedroom_temperature-'))?.lineStyle?.opacity ?? 1);
     await row('Bedroom').click({ button: 'right' }); await sleep(500);

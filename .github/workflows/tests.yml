@@ -19,3 +19,4 @@ jobs:
         with:
           node-version: 26
       - run: tests/run.sh
+      - run: tests/run.sh --minified # the file a release carries

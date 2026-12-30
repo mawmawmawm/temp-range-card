@@ -21,10 +21,10 @@ const states = Object.fromEntries([s('sensor.living', 21, 'temperature', '°C'),
 const hass = { states, entities: {}, locale: { language: 'en', number_format: 'language' }, callWS: async (m) => { const [min, max] = range[m.statistic_id.split('.')[1]]; return { min, max, mean: (min + max) / 2 }; } };
 const base = { entities: [{ entity: 'sensor.living', humidity_entity: 'sensor.damp' }, 'sensor.kitchen', { entity: 'sensor.porch', humidity_entity: 'sensor.wet' }] };
 const opened = [], haptic = [];
-const draw = async (config) => {
+const draw = async (config, h = hass) => {
   const card = w.document.createElement('temp-range-card'); w.document.body.replaceChildren(card);
   card.addEventListener('hass-more-info', (ev) => opened.push(ev.detail.entityId.split('.')[1])); card.addEventListener('haptic', (ev) => haptic.push(ev.detail));
-  card.setConfig(config); card.hass = hass; await settle();
+  card.setConfig(config); card.hass = h; await settle();
   return card;
 };
 const $ = (card, sel) => [...card.shadowRoot.querySelectorAll(sel)];
@@ -65,6 +65,21 @@ const lost = () => Object.entries(curves).map(([k, c]) => `${k}: ${[...c.gone].m
   for (const hidden_opacity of [undefined, 40, '40', 0, 100, -1, 101, 'x', null]) console.log(`hidden_opacity ${hidden_opacity}:`, css(await draw({ ...base, hidden_opacity })));
   card = await draw({ ...base, hold_to_hide: false }); press(cell(card, 2)); console.log('hold_to_hide: false:', look(card).split(' |')[0], '| menu of the browser:', send(cell(card, 2), 'contextmenu'), '| text can be selected:', !card.shadowRoot.querySelector('ha-card.hold'));
   lift(cell(card, 2)); console.log('a tap opens:', opened.splice(0).join());
+
+  // two rows with one humidity sensor: its curve stays as long as one of them does, whichever is listed first
+  for (const [what, own] of Object.entries({ 'a sensor for two rows': true, 'the same, both on its device': false })) {
+    const devices = own ? {} : Object.fromEntries([['living', 'one'], ['kitchen', 'one'], ['damp', 'one'], ['porch', 'two']].map(([id, device_id]) => [`sensor.${id}`, { entity_id: `sensor.${id}`, device_id }]));
+    const more = own ? { humidity_entity: 'sensor.damp' } : {}, seen = [];
+    card = await draw({ entities: [{ entity: 'sensor.living', ...more }, { entity: 'sensor.kitchen', ...more }, { entity: 'sensor.porch', humidity_entity: 'sensor.wet' }], chart_mode: 'humidity' }, { ...hass, entities: devices });
+    for (const [step, i] of [['living off', 0], ['on', 0], ['kitchen off', 1], ['living off, too', 0], ['living on', 0], ['kitchen on', 1]]) { card._hideRow(card._rows[i].entity); seen.push(`${step}: ${[...curves.hum.gone].map((id) => id.split('.')[1]).join() || 'none'}`); }
+    console.log(`${what}, curves gone |`, seen.join(' | '));
+  }
+
+  // a press that ends where the rows do not hear of it hides nothing
+  card = await draw(base); const pressed = () => send(cell(card, 2), 'pointerdown'), leaves = (el) => send(el, 'pointerleave', { bubbles: false });
+  pressed(); leaves(cell(card, 2)); const inside = !!held; leaves($(card, '.rows')[0]); console.log('the mouse goes to the next cell, out of the rows:', inside, !!held);
+  pressed(); card.remove(); console.log('the card goes meanwhile:', !!held); w.document.body.append(card);
+  pressed(); card.setConfig({ ...base, hold_to_hide: false }); console.log('a new config meanwhile:', !!held);
 
   const fixed = { ...base, scale_min: 5, scale_max: 21, humidity_scale_min: 40, humidity_scale_max: 60 };
   console.log('fixed scale:', look(await draw(fixed)), '| turned around:', look(await draw({ ...fixed, scale_reverse: true })));

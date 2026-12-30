@@ -85,6 +85,17 @@ const set = async (c, h) => { c.hass = h; await settle(); };
   wake({ min: 20, max: 22, mean: 21 }); await settle(); gone.push(`answered ${all(c)}`);
   console.log(`recorder fails, 1 h     | ${gone.join(' | ')}`); c.remove();
 
+  // the same, and then an answer to a question from before the window: about a time that is over. One from within it still counts
+  for (const [hours, wait] of [[1, 75], [24, 75]]) {
+    const held = [], seen = [], sent = clock; let calls = 0;
+    answers = { 'sensor.a': good }; c = await mount({ hours, show_mean: true, entities: ['sensor.a'] }, hass(20));
+    answers = { 'sensor.a': () => ((calls += 1) === 1 ? new Promise((yes) => held.push(yes)) : down()) };
+    for (let i = 0; i < wait; i += 6) { clock += 6 * MIN; await set(c, hass(21)); await later(); }
+    seen.push(`before ${all(c)}`); held[0]({ min: 15, max: 25, mean: 18.5 }); await settle(); seen.push(`after ${all(c)}`);
+    answers = { 'sensor.a': async () => ({ min: 19, max: 23, mean: 21 }) }; clock += 6 * MIN; await set(c, hass(21)); await settle(); seen.push(`recorder back ${all(c)}`);
+    console.log(`answer ${(clock - sent) / MIN - 12} min late, ${hours} h`.padEnd(23), `| ${seen.join(' | ')}`); c.remove();
+  }
+
   // a sensor changes its unit while the card is open: nothing in the old unit stays, nor comes with a late answer
   const unit = (v, u) => { const h = hass(v); h.states['sensor.a'] = s('sensor.a', v, { unit_of_measurement: u }); return h; };
   const F = { min: 59, max: 77, mean: 64.4 }, one = { show_mean: true, entities: ['sensor.a'] }; const units = [];
@@ -119,6 +130,6 @@ const set = async (c, h) => { c.hass = h; await settle(); };
   await set(c, hass(20)); console.log('min_entity, no statistics |', shown(c), '| hint', text(c, 'warn') || 'none'); c.remove();
 
   console.log('expect: rows after 10 s with – for sensor.b; an open request is not repeated, a late answer still shown, lost after 15 min; an older answer never replaces a newer one;'
-    + ' old config ignored; 25 and 16 stay for an hour, then the statistics decide; without statistics for a day; after a window without the recorder no average, 21.5 and 26.5 are what the card saw itself; 59 to 77 right after the change to °F, never 15, 20 or 25; late history used and continued from 1 min before it was asked; own sensor plus statistics');
+    + ' old config ignored; 25 and 16 stay for an hour, then the statistics decide; without statistics for a day; after a window without the recorder no average, 21.5 and 26.5 are what the card saw itself; a late answer from before the window changes nothing, one from within it brings 18.5; 59 to 77 right after the change to °F, never 15, 20 or 25; late history used and continued from 1 min before it was asked; own sensor plus statistics');
   process.exit(0);
 })();
