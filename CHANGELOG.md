@@ -16,6 +16,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - The group Humidity is now called Humidity with temperature, and its text says where sensors go that measure only humidity.
 
 ### Docs
+- The card is in the catalog of the Marketplace and HACS: search for **Temperature Range Card**. If you added it by link, there is nothing to change.
 - A shorter README. The examples are in [EXAMPLES.md](EXAMPLES.md), the requests to Home Assistant in [HOW-IT-WORKS.md](HOW-IT-WORKS.md).
 - `SECURITY.md`: the card now also asks for `recorder/statistics_during_period`, once you point at the chart.
 - [STYLES.md](STYLES.md#card-mod): `.moment`, the time above the chart, can be styled with card-mod.

@@ -6,7 +6,7 @@ Dashboard (Lovelace) card: minimum, maximum and current temperature of every roo
 
 Also for humidity, battery, CO2, PM2.5 and most [other sensors](#other-sensors).
 
-[![Marketplace: custom repository](https://img.shields.io/badge/Marketplace-custom_repository-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
+[![Marketplace: in the catalog](https://img.shields.io/badge/Marketplace-in_the_catalog-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Release](https://img.shields.io/github/v/release/mawmawmawm/temp-range-card)](https://github.com/mawmawmawm/temp-range-card/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -85,8 +85,8 @@ chart:
 
 ## Installation
 
-- **Marketplace** (Home Assistant 2026.11 or newer): the button above, or *Settings → Marketplace* → **Add from link** with `https://github.com/mawmawmawm/temp-range-card`. Home Assistant asks for a connection to GitHub first.
-- **HACS** (before 2026.11): the button above, or HACS → ⋮ → **Custom repositories** (type **Dashboard**).
+- **Marketplace** (Home Assistant 2026.11 or newer): *Settings → Marketplace*, search for **Temperature Range Card**, or use the button above.
+- **HACS** (before 2026.11): search for **Temperature Range Card** in HACS, or use the button above.
 - **By hand:** copy `temp-range-card.js` to `/config/www/` and add `/local/temp-range-card.js` as a JavaScript module under *Settings → Dashboards → ⋮ → Resources*.
 
 Then reload the browser; in the Companion app: Settings → Debugging → Reset frontend cache.
