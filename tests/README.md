@@ -11,7 +11,7 @@ Each script prints its results; `tests/expected/<name>.txt` holds the reviewed o
 
 `promises.js` reads the card's code instead of running it: no requests of its own, no code loaded at runtime, no service calls, as [SECURITY.md](../SECURITY.md) says.
 
-The tests run side by side, as many at a time as there are cores. So none of them counts on being fast: `await settle()` (`lib/settle.js`) goes on once every answer that is there has been used, and 10 ms later, and a test that depends on time brings its own clock (`min-max.js`). One that waits a few milliseconds and looks can fail on a busy computer.
+The tests run side by side, as many at a time as there are cores. So none of them counts on being fast: `await settle()` (`lib/settle.js`) goes on once every answer that is there has been used, and 40 ms later, and a test that depends on time brings its own clock (`min-max.js`). One that waits a few milliseconds and looks can fail on a busy computer.
 
 GitHub runs them for every push and pull request (`.github/workflows/tests.yml`).
 
