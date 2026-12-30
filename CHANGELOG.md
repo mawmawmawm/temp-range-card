@@ -27,6 +27,8 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 ### Upgrading
 No config change needed. For the space between the rows as it was, set `row_gap: 14`, or `row_gap: 10` on a card with humidity.
 
+Copied one of these looks from [STYLES.md](STYLES.md#makeovers)? Aquarium, Arcade, Bauhaus, Blueprint, Candles, Cockpit, LED bars, Mixing desk, Notebook, Patient monitor, Skyline, Windows XP: copy it again, or the mark for readings off the scale covers the look's own dot.
+
 ## [0.9.0](https://github.com/mawmawmawm/temp-range-card/releases/tag/v0.9.0) - 2026-12-29
 
 ### New
