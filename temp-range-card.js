@@ -489,7 +489,7 @@ class TempRangeCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
-    // the frame around the focus is for the keyboard; Safari on iPhones also shows it when a dialog is closed and the focus comes back
+    // the frame around the focus is for the keyboard; Safari on iPhones and iPads also shows it when a dialog is closed and the focus comes back
     for (const type of ['pointerdown', 'keydown', 'keyup']) this.addEventListener(type, () => this.shadowRoot.querySelector('ha-card')?.classList.toggle('touched', type === 'pointerdown'));
   }
 

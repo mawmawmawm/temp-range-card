@@ -18,7 +18,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - An option left empty in YAML (`chart:`, `scale_min:`, `activity_dot:`) counts as not set.
 - `min_entity` and `max_entity` in another unit than the row's sensor: the row shows `–` and the card says which sensor it is.
 - Min, max and average ignore an answer from the recorder that is older than the card's time window.
-- iPhone: no frame around a name or icon after closing its dialog.
+- iPhone and iPad: no frame around a name or icon after closing its dialog.
 
 ### Editor
 - The group Humidity is now called Humidity with temperature, and its text says where sensors go that measure only humidity.
