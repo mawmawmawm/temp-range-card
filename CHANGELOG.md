@@ -10,12 +10,14 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 - **Readings off the scale** have a mark of their own at the end of the bar: half a dot with a tip that points to where the reading is. For hidden rows, and for `scale_min` and `scale_max`.
 - **Bolder or finer bars:** `bar_height`, from 4 to 16 px. Dots and humidity bars follow ([example](EXAMPLES.md#bolder-or-finer-bars)). Default: 8, as before.
 - **Rows stand closer together:** 8 px between them instead of 14, or 10 with humidity. `row_gap` changes it ([example](EXAMPLES.md#more-space-between-the-rows)).
-- **Smaller download:** releases carry the card minified, 65 KB instead of 91 (24 instead of 31 compressed). The readable file is [temp-range-card.js](temp-range-card.js) in the repository.
+- **Smaller download:** the released file is minified, 65 KB instead of 91. The readable one is [temp-range-card.js](temp-range-card.js).
 
 ### Fixed
 - The page no longer moves up and down while a finger drags sideways on the chart.
 - [Activity strip](README.md#activity-strip): on a wide card, times under 30 minutes were a dot although there was room for their real length. They are a pill now. A limit you set with `activity_dot` counts as before.
-- An option left empty in YAML (`chart:`, `scale_min:`, `activity_dot:`) counts as not set: the chart stays, and so does the other end of the scale.
+- An option left empty in YAML (`chart:`, `scale_min:`, `activity_dot:`) counts as not set.
+- The rows keep following the chart when one of the sensors no longer exists.
+- The mark for a humidity reading off the scale has the same shape as the one for temperature.
 
 ### Editor
 - The group Humidity is now called Humidity with temperature, and its text says where sensors go that measure only humidity.
