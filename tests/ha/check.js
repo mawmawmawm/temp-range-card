@@ -253,6 +253,11 @@ const api = async (route, body, form) => {
     await touch('touchEnd'); await sleep(500); const after = await look(small);
     check('… lifted: now again', !after.time && after.rows === p.rows, JSON.stringify(after));
     await zoom(0, 100); await sleep(800);
+    const two = (type, apart) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [-1, 1].map((side, id) => ({ x: p.left + p.width / 2 + side * apart, y: p.y, id })) });
+    await two('touchStart', 30); for (let i = 30; i <= 110; i += 8) { await two('touchMove', i); await sleep(16); }
+    const pinched = await range(), during = await look(small); await two('touchEnd'); await sleep(700); const free = await look(small);
+    check('zoomed with two fingers, lifted: now again', String(pinched) !== '0,100' && !!during.time && !free.time && free.rows === p.rows, JSON.stringify([pinched, during.time, free.time]));
+    await zoom(0, 100); await sleep(800);
   }
   const name = await small.locator('temp-range-card').first().locator('.name').first().boundingBox(), spot = [name.x + 20, name.y + 5];
   await touch('touchStart', ...spot); await sleep(800); await touch('touchEnd'); await sleep(500);

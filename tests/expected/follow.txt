@@ -39,5 +39,6 @@ up and down: left left | 0 moves | pointermove passed on
 tap: 17.5°40 % | 15.0° @ 3:30 AM | timers 1
 5 s later: 21.0°50 % | 19.0° @ now
 second finger: left | leave
+zoomed with two, one lifted, both: 17.5°40 % | 15.0° @ 3:30 AM ; leave ; leave | timers 0
 finger on a row: left | 0 moves
 chart without the parts we need: 21.0°50 % | 19.0° @ now | tooltip box as it was | finger left | asked 0

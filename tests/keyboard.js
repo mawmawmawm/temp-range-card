@@ -37,9 +37,15 @@ const key = (el, k) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k,
     card.hass = { ...hass }; await settle();
     const a = r.activeElement;
     console.log(`${row_label}: after an update, focus on`, a?.dataset.focus, '| redrawn:', a !== office, '| reads', `"${a?.getAttribute('aria-label')}"`);
+    const frame = () => (r.querySelector('ha-card').classList.contains('touched') ? 'no frame' : 'frame'), was = [frame()];
+    r.activeElement.dispatchEvent(new w.MouseEvent('pointerdown', { bubbles: true, composed: true })); was.push(frame());
+    hass.states = { ...hass.states, 'sensor.office_temperature': s('sensor.office_temperature', 20.3, { device_class: 'temperature', unit_of_measurement: '°C' }) };
+    card.hass = { ...hass }; await settle(); was.push(frame());
+    r.activeElement.dispatchEvent(new w.KeyboardEvent('keyup', { key: 'Tab', bubbles: true, composed: true })); was.push(frame());
+    console.log(`${row_label}: by key, touched, redrawn, Tab:`, was.join(', '), '| focus still on', r.activeElement?.dataset.focus);
     card.remove();
   }
   console.log('expect: label + humidity reading are buttons with tabindex 0 and a spoken row; Enter opens the temperature, Space the humidity, other keys nothing;'
-    + ' focus stays on the office row after it redraws with the new reading');
+    + ' focus stays on the office row after it redraws with the new reading; the frame around it is there for the keyboard only');
   process.exit(0);
 })();

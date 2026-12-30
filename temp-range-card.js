@@ -390,6 +390,7 @@ const STYLE = `
   .mode button { all: unset; cursor: pointer; padding: 2px 10px; font-size: 12px; font-weight: 500; line-height: 18px; color: var(--secondary-text-color); }
   .mode button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; border-radius: 12px; }
   :is(.name, .hnow, .val)[tabindex]:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; border-radius: 4px; }
+  ha-card.touched :is([data-focus], .mode button):focus-visible { outline: none; }
   .mode button[aria-pressed="true"] { background: var(--primary-color); color: var(--text-primary-color, #fff); }
   .rows { display: grid; grid-template-columns: ${NAME} ${END} ${BAR} ${END} ${NOW};
     column-gap: max(6px, var(--_dot) * 0.75); row-gap: var(--trc-row-gap, var(--_gap, 8px)); align-items: center; padding: 12px 12px 0; font-size: 13px;
@@ -488,6 +489,8 @@ class TempRangeCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
+    // the frame around the focus is for the keyboard; Safari on iPhones also shows it when a dialog is closed and the focus comes back
+    for (const type of ['pointerdown', 'keydown', 'keyup']) this.addEventListener(type, () => this.shadowRoot.querySelector('ha-card')?.classList.toggle('touched', type === 'pointerdown'));
   }
 
   _text(key, vars) {
@@ -614,9 +617,9 @@ class TempRangeCard extends HTMLElement {
     for (const k of ['chart', 'rows', 'mode', 'total', 'hit', 'moment']) this[`_${k}El`] = root.querySelector(`.${k}`);
     const box = this._hitEl.parentNode; // the chart only: scrolling over the rows stays the browser's
     box.addEventListener('chart-setup', (ev) => { this._followable(ev.composedPath()[0]?.chart); this._hideCurves(); });
-    box.addEventListener('touchstart', (ev) => this._touch(ev), { passive: true });
+    box.addEventListener('touchstart', (ev) => this._touch(ev), { passive: true, capture: true }); // ECharts keeps the second finger to itself
     box.addEventListener('touchmove', (ev) => this._steer(ev), { passive: false });
-    for (const end of ['touchend', 'touchcancel']) box.addEventListener(end, () => this._touch()); // after ECharts, which takes the end of a quick drag for a tap
+    for (const end of ['touchend', 'touchcancel']) box.addEventListener(end, (ev) => this._touch(null, ev.touches?.length)); // after ECharts, which takes the end of a quick drag for a tap
     box.addEventListener('pointermove', (ev) => { if (this._drag?.sideways) ev.stopPropagation(); }, true); // Home Assistant drops the line once the finger is above or below the chart
     this._hitEl.addEventListener('click', (ev) => this._tapStrip(ev.clientY - this._hitEl.getBoundingClientRect().top));
     this._resize?.disconnect();
@@ -1322,21 +1325,24 @@ class TempRangeCard extends HTMLElement {
     }).format(t);
   }
 
-  // one finger on the chart, or on the activity lines, whose tap area lies over it; without ev: lifted
-  _touch(ev) {
+  // a finger on the chart, or on the activity lines, whose tap area lies over it; without ev: lifted, left = how many are still there
+  _touch(ev, left) {
     const last = this._drag, leave = () => { if (!last.ec.isDisposed?.()) last.ec.dispatchAction({ type: 'updateAxisPointer', currTrigger: 'leave' }); };
     clearTimeout(this._tapped);
-    if (last?.sideways) leave();
+    if (last?.two && !ev) { // zoomed: Home Assistant's chart leaves its line there
+      leave();
+      if (left) return;
+    } else if (last?.sideways) leave();
     else if (last && !ev) this._tapped = setTimeout(leave, TAP_MS); // a tap: old readings must not stay
     const path = ev?.composedPath() || [], ec = path.includes(this._hitEl) ? this._liveStrip()?.ec
       : path.some((el) => el.classList?.contains('touch-scrub')) && path.find((el) => el.localName === 'ha-chart-base').chart;
-    this._drag = ec && ev.touches.length === 1 && ec.getOption().tooltip?.[0]?.showContent === false ? { ec, x: ev.touches[0].clientX, y: ev.touches[0].clientY } : null;
+    this._drag = ec && ec.getOption().tooltip?.[0]?.showContent === false ? { ec, x: ev.touches[0].clientX, y: ev.touches[0].clientY, two: ev.touches.length > 1 } : null;
   }
 
   // The first move decides: sideways moves the line and keeps the page still, wherever the finger goes; up or down scrolls.
   _steer(ev) {
     const drag = this._drag, { clientX: x, clientY: y } = ev.touches[0];
-    if (!drag || (x === drag.x && y === drag.y)) return;
+    if (!drag || drag.two || (x === drag.x && y === drag.y)) return;
     drag.sideways ??= Math.abs(x - drag.x) > Math.abs(y - drag.y);
     if (!drag.sideways || drag.ec.isDisposed?.()) return;
     if (ev.cancelable) ev.preventDefault();

@@ -94,14 +94,16 @@ const at = async (hours) => { bases.at(-1).chart.point(hours); await settle(); }
   c = await make(); await at(9.5); c.hass = inF; await settle(); late(log); await settle(); await at(9.5); console.log('before it:', show(c)); late(logF); await settle(); console.log('then the new one:', show(c)); c.remove(); answer = async () => log;
 
   c = await make(); ec = bases.at(-1).chart;
-  const finger = (type, x, y, on = bases.at(-1).firstChild, n = 1) => { const e = new w.Event(type, { bubbles: true, composed: true, cancelable: true }); e.touches = type === 'touchend' ? [] : Array(n).fill({ clientX: x, clientY: y }); on.dispatchEvent(e); return e.defaultPrevented ? 'kept' : 'left'; };
+  const finger = (type, x, y, on = bases.at(-1).firstChild, n = 1) => { const e = new w.Event(type, { bubbles: true, composed: true, cancelable: true }); e.touches = Array(type === 'touchend' ? n - 1 : n).fill({ clientX: x, clientY: y }); on.dispatchEvent(e); return e.defaultPrevented ? 'kept' : 'left'; };
   const move = () => { let passed = 0; const seen = () => { passed += 1; }; bases.at(-1).firstChild.addEventListener('pointermove', seen); bases.at(-1).firstChild.dispatchEvent(new w.Event('pointermove', { bubbles: true, composed: true })); bases.at(-1).firstChild.removeEventListener('pointermove', seen); return passed ? 'passed on' : 'held back'; };
   finger('touchstart', 100, 60);
   console.log('sideways:', finger('touchmove', 185, 62), finger('touchmove', 185, 700), finger('touchmove', 900, -50), finger('touchmove', 0, 60), '|', ec.said.join(' '), '| pointermove', move());
   finger('touchmove', 185, 700); await settle(); console.log('finger below the card:', show(c)); finger('touchend'); await settle(); console.log('lifted:', show(c), '|', ec.said.at(-1));
   ec.said.length = 0; finger('touchstart', 100, 60); console.log('up and down:', finger('touchmove', 102, 90), finger('touchmove', 180, 95), '|', ec.said.length, 'moves | pointermove', move()); finger('touchend'); timers.length = 0;
   finger('touchstart', 100, 60); await at(9.5); finger('touchend'); console.log('tap:', show(c), '| timers', timers.length); timers.pop()(); await settle(); console.log('5 s later:', show(c));
+  bases.at(-1).firstChild.addEventListener('touchstart', (e) => { if (e.touches.length > 1) e.stopPropagation(); }); // as ECharts does
   finger('touchstart', 100, 60); finger('touchmove', 185, 60); finger('touchstart', 185, 60, undefined, 2); console.log('second finger:', finger('touchmove', 190, 60, undefined, 2), '|', ec.said.at(-1));
+  await at(9.5); const zoomed = [show(c)]; for (const n of [2, 1]) { ec.said.length = 0; finger('touchend', 0, 0, undefined, n); zoomed.push(ec.said.join() || 'nothing said'); } console.log('zoomed with two, one lifted, both:', zoomed.join(' ; '), '| timers', timers.length); timers.length = 0;
   ec.said.length = 0; const row = c.shadowRoot.querySelector('.bar'); finger('touchstart', 100, 300, row); console.log('finger on a row:', finger('touchmove', 180, 300, row), '|', ec.said.length, 'moves'); c.remove();
 
   known = false; c = await make(); await at(9.5); finger('touchstart', 100, 60); console.log('chart without the parts we need:', show(c), '| tooltip box', bases.at(-1).chart.getOption().tooltip[0].showContent ?? 'as it was', '| finger', finger('touchmove', 185, 60), '| asked', asked.length);
