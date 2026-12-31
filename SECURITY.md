@@ -6,7 +6,7 @@ Please report security problems privately, not as a public issue: email **temp-r
 
 ## Supported versions
 
-The latest release and the latest beta. Fixes ship as a new version; older versions are not patched.
+The latest release and the latest beta or release candidate. Fixes ship as a new version; older versions are not patched.
 
 ## What the card does
 

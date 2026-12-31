@@ -64,7 +64,7 @@ chart:
 - **HACS** (before 2026.11): search for **Temperature Range Card** in HACS, or use the button above.
 - **By hand:** copy [`temp-range-card.js`](https://github.com/mawmawmawm/temp-range-card/releases/latest/download/temp-range-card.js) from the latest release to `/config/www/` and add `/local/temp-range-card.js` as a JavaScript module under *Settings → Dashboards → ⋮ → Resources*.
 
-Then reload the browser; in the Companion app: Settings → Debugging → Reset frontend cache.
+Then reload the browser. In the Companion app, clear its cache under *Settings → Companion app*: *Troubleshooting → Reset frontend cache* on Android, *Debugging → Clear web view cache* on iPhone and iPad.
 
 Needs Home Assistant 2024.8; [activity strip](#activity-strip) and [any moment of the day](#any-moment-of-the-day) need 2026.11.
 
@@ -94,7 +94,7 @@ The sensors need `state_class: measurement`; most temperature sensors have it. T
 Move the mouse along the chart, or drag a finger sideways: the rows show that moment instead of now. The bars keep the range of the whole window. Nothing to set.
 
 - A tap shows its moment for 5 seconds.
-- The readings are averages, like the curves: over 5 minutes, on windows of more than 10 days over a day or a week.
+- The readings are averages, like the curves: over 5 minutes, on windows of more than 10 days over a day or a week, or over the `period` you set.
 - Statistics come a few minutes late: for up to 15 minutes without them (75 on charts by hour, day or week) the rows show the current reading.
 - `–`: no statistics for that moment.
 - Needs Home Assistant 2026.11.
@@ -288,7 +288,7 @@ Colours follow your theme. Four more can be set in it:
 
 ## Troubleshooting
 
-- **"Custom element doesn't exist: temp-range-card".** Reload the browser, or reset the frontend cache in the Companion app.
+- **"Custom element doesn't exist: temp-range-card".** Reload the browser, or clear the [Companion app's cache](#installation).
 - **The visual editor says the config is not supported.** It needs `- entity: sensor.x` instead of `- sensor.x`, and `show_chart: false` instead of `chart: false`.
 - **Min and max show `–`.** The sensor needs `state_class: measurement`, or set `min_entity`/`max_entity`. New sensors take a few minutes.
 - **The temperature is only an attribute of a thermostat.** Make a template sensor of it, with device class temperature and `state_class: measurement`.

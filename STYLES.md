@@ -1033,9 +1033,7 @@ card_mod:
 
 ### Side by side
 
-For landscape displays: the chart on the left, the rows on the right. When the card is narrower than 700 px, the rows go back under the chart. In a sections view it needs a section that spans several columns.
-
-What counts is the width of the card, not of the screen: below 700 px the rows go back under the chart, so the same card works on a phone. In a sections view it only gets that wide in a section that spans several columns.
+For landscape displays: the chart on the left, the rows on the right. When the card (not the screen) is narrower than 700 px, the rows go back under the chart, so the same card works on a phone. In a sections view it only gets that wide in a section that spans several columns.
 
 <img width="820" alt="Wide card with the chart on the left and five rooms with their bars on the right" src="images/style-side-by-side.png">
 
