@@ -738,7 +738,7 @@ class TempRangeCard extends HTMLElement {
   _resetData() {
     const hidden = this._rows.map((r) => r.entity).filter((id) => this._hidden.has(id));
     this._hidden = new Set(hidden.length < this._rows.length ? hidden : []);
-    this._past = this._moment = this._pastAsked = null;
+    this._forget();
     this._token += 1;
     this._open = {}; // requests without an answer yet: when they were sent
     this._used = {}; // answers in use: when they were asked for
@@ -811,11 +811,12 @@ class TempRangeCard extends HTMLElement {
   _setMode(mode) {
     if (mode === this._mode) return;
     this._mode = this._wantMode = mode;
+    this._leave();
     stored(this._modeKey, mode);
     if (this._charts[mode]) this._charts[mode].hass = this._hass;
     else if (this._hass) this._makeChart(mode);
     this._syncMode();
-    if (this._hass && this._config.show_mean === true) this._render(); // the mean moves to the other bar
+    if (this._hass) this._render(); // now again, and the mean moves to the other bar
   }
 
   _syncMode() {
@@ -831,15 +832,14 @@ class TempRangeCard extends HTMLElement {
     try {
       const c = this._config, hours = this._hours(), P = profile(this._kind) || {}, band = c.humidity_comfort;
       const { height, ...opts } = typeof c.chart === 'object' ? c.chart : {};
-      if (!opts.period) delete opts.period; // cleared in the editor: back to the window's own period
       const { height: _h, ...humOpts } = typeof c.humidity_chart === 'object' ? c.humidity_chart : {};
-      // the % chart of a temperature card (its rows' humidity twins), or the only chart of a humidity card
+      // the % chart of a temperature card (its rows' humidity twins), or the only chart of a humidity card; as in _period
       const axis = mode === 'hum' || this._kind === 'humidity'
         ? { ...opts, min_y_axis: band[0] - 10, max_y_axis: band[1] + 10, fit_y_data: true, ...humOpts }
         : { min_y_axis: P.min, max_y_axis: P.max, ...opts };
       const { foreign } = this._misfits(), charted = mode === 'hum' ? this._rows : this._rows.filter((r) => !foreign.includes(r));
       const cfg = {
-        chart_type: 'line', period: chartPeriod(hours), stat_types: ['mean'], hide_legend: true, days_to_show: hours / 24, ...axis, type: 'statistics-graph',
+        chart_type: 'line', stat_types: ['mean'], hide_legend: true, days_to_show: hours / 24, ...axis, period: this._period(mode), type: 'statistics-graph',
         entities: charted.map((r) => ({ entity: mode === 'hum' ? r.hum : r.entity, color: r.color, ...(r.name ? { name: r.name } : {}) })).filter((x) => x.entity),
       };
       if (!cfg.entities.length) return;
@@ -902,11 +902,10 @@ class TempRangeCard extends HTMLElement {
       const unit = this._hass.states[id]?.attributes.unit_of_measurement, old = this._units[id];
       if (!unit || unit === old) continue;
       if (!old) { this._units[id] = unit; continue; }
-      this._units = { ...this._units, [id]: unit }; // a new object: _follow sees by it that its answer is in the old unit
+      this._units[id] = unit;
       for (const known of [this._stats, this._live, this._open]) delete known[id];
-      delete this._open.past;
-      this._past = this._moment = this._pastAsked = null; // the rows show now until the pointer moves again
-      this._momentEl.parentNode.classList.remove('past');
+      for (const period of Object.keys(this._pasts)) delete this._open[`past ${period}`];
+      this._forget();
       this._fetchedAt = 0;
     }
   }
@@ -950,7 +949,6 @@ class TempRangeCard extends HTMLElement {
   async _fetch() {
     if (this._fetching) return;
     this._fetching = true;
-    this._pastAsked = false;
     this._fetchedAt = Date.now();
     const token = this._token;
     try {
@@ -1233,8 +1231,11 @@ class TempRangeCard extends HTMLElement {
     const series = [{ ...own, id: 'trc-strip', z: 3, clip: false, renderItem: drawLines }, { ...own, id: 'trc-back', z: 1, clip: true, renderItem: drawBack }];
     if (picked != null || strip.styled) { // the picked row's curve stands out (HA's own lines are 1.5 px)
       const ids = (strip.ec.getOption().series || []).map((x) => String(x.id));
-      rows.forEach(({ r, i }) => ids.filter((id) => id.startsWith(`${mode === 'hum' ? r.hum : r.entity}-`)).forEach((id) => {
-        series.push({ id, z: picked === i ? 4 : 2, lineStyle: { opacity: fade(i), width: picked === i ? 2.2 : 1.5 }, itemStyle: { opacity: fade(i) } });
+      const curves = {}; // the rows of each sensor: ECharts refuses an update that names a curve twice
+      rows.forEach(({ r, i }) => (curves[mode === 'hum' ? r.hum : r.entity] ||= []).push(i));
+      Object.entries(curves).forEach(([sensor, of]) => ids.filter((id) => id.startsWith(`${sensor}-`)).forEach((id) => {
+        const mine = of.includes(picked), opacity = Math.max(...of.map(fade));
+        series.push({ id, z: mine ? 4 : 2, lineStyle: { opacity, width: mine ? 2.2 : 1.5 }, itemStyle: { opacity } });
       }));
       strip.styled = picked != null || this._hidden.size > 0; // a hidden row's curve was faded, too: put it right once the row is back
     }
@@ -1272,8 +1273,27 @@ class TempRangeCard extends HTMLElement {
   }
 
   // --- the rows follow the pointer on the chart
-  _period() {
-    return this._config.chart?.period || chartPeriod(this._hours());
+  // of the chart on screen; the % chart can have its own. Empty (cleared in the editor): the window's
+  _period(mode = this._mode) {
+    const { chart, humidity_chart: hum } = this._config;
+    return ((mode === 'hum' || this._kind === 'humidity') && hum?.period) || chart?.period || chartPeriod(this._hours());
+  }
+
+  // the readings of then, for the period of the chart on screen
+  get _past() {
+    return this._pasts[this._period()]?.log;
+  }
+
+  // the rows show now until the pointer moves again
+  _leave() {
+    this._moment = null;
+    this._momentEl.parentNode.classList.remove('past');
+  }
+
+  // the same, and what is known of then is not true any more
+  _forget() {
+    this._leave();
+    this._pasts = {}; // per period: { log, at: last asked, fails }; a new object: a late answer sees by it that it is not wanted
   }
 
   _followable(ec) {
@@ -1285,14 +1305,7 @@ class TempRangeCard extends HTMLElement {
 
   _follow(ec, moment) {
     this._moment = +moment || null;
-    if (this._moment && !this._pastAsked) { // once per refresh, also when it failed
-      this._pastAsked = true;
-      const units = this._units;
-      this._ask('past', { // no units: each sensor answers in its own, as its row shows it
-        type: 'recorder/statistics_during_period', statistic_ids: [...new Set(this._ids)], types: ['mean'], period: this._period(),
-        start_time: new Date(Date.now() - (this._hours() + 1) * HOUR_MS).toISOString(),
-      }, (log) => { if (units === this._units) { this._past = log; this._follow(ec, this._moment); } });
-    }
+    if (this._moment) this._askPast(ec);
     this._frame ??= requestAnimationFrame(() => {
       this._frame = null;
       this._render();
@@ -1304,6 +1317,18 @@ class TempRangeCard extends HTMLElement {
       el.style.left = `${Math.max(half, Math.min(to.width - half, dom.left - to.left + ec.convertToPixel({ xAxisIndex: 0 }, this._moment)))}px`;
       el.style.top = `${dom.top - to.top + plotOf(ec).y - 20}px`;
     });
+  }
+
+  // Only while someone points at the chart: every 5 minutes, sooner when it failed, but never with every move.
+  _askPast(ec) {
+    const pasts = this._pasts, period = this._period(), past = (pasts[period] ||= { at: 0, fails: 0 });
+    if (Date.now() - past.at <= (past.fails ? pause(past.fails) : REFRESH_MS)) return;
+    past.at = Date.now();
+    this._ask(`past ${period}`, { // no units: each sensor answers in its own, as its row shows it
+      type: 'recorder/statistics_during_period', statistic_ids: [...new Set(this._ids)], types: ['mean'], period,
+      start_time: new Date(Date.now() - (this._hours() + 1) * HOUR_MS).toISOString(),
+    }, (log) => { past.log = log; if (pasts === this._pasts && period === this._period() && this._moment) this._follow(ec, this._moment); })
+      .then((res) => { if (res !== undefined) past.fails = res ? 0 : past.fails + 1; });
   }
 
   // The mean of the period the moment lies in, null in a gap. After the last one the reading of now, as long as statistics can still be

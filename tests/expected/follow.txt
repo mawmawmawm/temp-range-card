@@ -41,4 +41,13 @@ tap: 17.5°40 % | 15.0° @ 3:30 AM | timers 1
 second finger: left | leave
 zoomed with two, one lifted, both: 17.5°40 % | 15.0° @ 3:30 AM ; leave ; leave | timers 0
 finger on a row: left | 0 moves
+a period each, °C, switched, %, °C, %: 18.0°70 % | 16.0° @ 4:30 AM ; 21.0°50 % | 19.0° @ now ; 18.0°50 % | 16.0° @ 4:30 AM ; 18.0°70 % | 16.0° @ 4:30 AM ; 18.0°50 % | 16.0° @ 4:30 AM | asked 5minute,hour
+only the °C chart has one: charts hour,hour | asked hour
+empty for %: charts hour,hour | asked hour
+only the % chart: charts 5minute,hour | asked 5minute,hour
+humidity card: 50 % @ 4:30 AM | asked hour
+answer for the other chart comes late: 21.0°50 % | 19.0° @ now | then its own: 18.0°42 % | 16.0° @ 4:30 AM
+own min and max, answered: 18.0° @ 4:30 AM | later 18.0° @ 4:30 AM | asked after 0.5 min 1, 1 min 1, 5 min 1, 5.5 min 2, 10 min 2, 30 min 6
+own min and max, refused at first: 21.0° @ now | later 18.0° @ 4:30 AM | asked after 0.5 min 1, 1 min 2, 5 min 2, 5.5 min 2, 10 min 3, 30 min 7
+refused for 30 min: asked 9
 chart without the parts we need: 21.0°50 % | 19.0° @ now | tooltip box as it was | finger left | asked 0

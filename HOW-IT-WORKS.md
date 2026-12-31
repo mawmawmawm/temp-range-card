@@ -5,7 +5,7 @@ You don't need any of this to use the card.
 ## Requests to Home Assistant
 
 - **Min, max, average:** `recorder/statistic_during_period` over the last `hours`, every 5 minutes. In between, the live state and the readings of the last hour widen the range, because the recorder writes statistics with a delay.
-- **Any moment of the day:** `recorder/statistics_during_period` for all sensors of the card, when you first point at the chart, then at most every 5 minutes. A reading is the average of the chart's period (5 minutes, a day or a week). The statistics come a few minutes late: for the last 15 minutes without them (75 on charts by hour, day or week) the row shows the current reading, before that `–`.
+- **Any moment of the day:** `recorder/statistics_during_period` for all sensors of the card, when you first point at the chart, then at most every 5 minutes, sooner after a failed request. A reading is the average of the period of the chart on screen (5 minutes, a day or a week, or the `period` you set). The statistics come a few minutes late: for the last 15 minutes without them (75 on charts by hour, day or week) the row shows the current reading, before that `–`.
 - **Activity strip:** `history/history_during_period` for the `activity_entity` ids, the whole window once, then only what is new.
 
 ## What the card looks up

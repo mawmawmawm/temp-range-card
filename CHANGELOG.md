@@ -15,6 +15,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 ### Fixed
 - The page no longer moves up and down while a finger drags sideways on the chart.
 - [Activity strip](README.md#activity-strip): on a wide card, times under 30 minutes were a dot although there was room for their real length. They are a pill now. A limit you set with `activity_dot` counts as before.
+- Activity strip: a tap on a name shows its times and total also when two rows share a humidity sensor, or show the same sensor with different activities.
 - An option left empty in YAML (`chart:`, `scale_min:`, `activity_dot:`) counts as not set.
 - `min_entity` and `max_entity` in another unit than the row's sensor: the row shows `–` and the card says which sensor it is.
 - Min, max and average ignore an answer from the recorder that is older than the card's time window.

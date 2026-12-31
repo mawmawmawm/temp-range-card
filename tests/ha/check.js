@@ -195,6 +195,19 @@ const api = async (route, body, form) => {
     const seen = [await shown()];
     for (const i of [0, 0, 1, 0, 0, 1]) { await page.evaluate((n) => cards()[1]._hideRow(cards()[1]._rows[n].entity), i); await sleep(400); seen.push(await shown()); }
     check('a humidity sensor for two rows: its curve stays with either', seen.map((n) => (n ? 1 : 0)).join('') === '1111011', seen.join());
+    if (strips) for (const [what, mode, ...entities] of [
+      ['a humidity sensor for two rows', 'humidity', { entity: 'sensor.living_room_temperature', humidity_entity: 'sensor.living_room_humidity', activity_entity: 'climate.living_room' }, { entity: 'sensor.kitchen_temperature', humidity_entity: 'sensor.living_room_humidity', activity_entity: 'climate.kitchen' }],
+      ['a sensor on two rows', 'temperature', { entity: 'sensor.living_room_temperature', activity_entity: 'climate.living_room' }, { entity: 'sensor.living_room_temperature', activity_entity: 'binary_sensor.bedroom_window' }],
+    ]) {
+      await page.evaluate(([chart_mode, rows]) => { cards()[1].setConfig({ type: plain.type, title: 'Plain', chart_mode, entities: rows }); }, [mode, entities]);
+      await until('its lines', () => page.evaluate(() => { const c = cards()[1]; return c._strips[c._mode]?.box && c._activityTo && c._hasHistory(c._rows[1]); })).catch(() => {});
+      const totals = [], total = () => page.evaluate(() => cards()[1]._totalEl.textContent.trim()), name = (n) => page.locator('temp-range-card').nth(1).locator('.name').nth(n);
+      for (const n of [0, 1]) { await name(n).click(); await sleep(400); totals.push(await total()); }
+      await page.evaluate(() => { const c = cards()[1], b = all('ha-chart-base', c._charts[c._mode].shadowRoot)[0]; window.before = b.chart; b.chart.dispose(); b._setupChart(); });
+      const anew = await until('new chart', () => page.evaluate(() => { const c = cards()[1], s = c._strips[c._mode]; return s?.box && s.ec !== before && s.ec.getOption().series.some((x) => x.id === 'trc-strip'); }), 10).catch(() => false);
+      totals.push(await total());
+      check(`${what}: each picked with its total, also on a new chart`, anew && /\d/.test(totals[0]) && /\d/.test(totals[1]) && totals[0] !== totals[1] && totals[2] === totals[1] && !(await dialogs()), JSON.stringify([anew, totals]));
+    }
   }
 
   if (strips) { // hidden, another row picked and let go, back: its curve must not stay faded
@@ -209,7 +222,7 @@ const api = async (route, body, form) => {
   const look = (p = page) => p.evaluate(() => look());
   await page.mouse.move(5, 5); await sleep(400);
   const rest = await look();
-  await page.evaluate(() => { const c = cards()[0], ask = c._ask; window.asked = 0; c._ask = function (key, ...x) { if (key === 'past') window.asked += 1; return ask.call(this, key, ...x); }; });
+  await page.evaluate(() => { const c = cards()[0], ask = c._ask; window.asked = 0; c._ask = function (key, ...x) { if (key.startsWith('past')) window.asked += 1; return ask.call(this, key, ...x); }; });
   for (let i = 0; i <= 30; i += 1) await page.mouse.move(rest.left + rest.width * (0.2 + i / 100), rest.y);
   await sleep(800);
   const over = await look();

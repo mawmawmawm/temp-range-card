@@ -18,8 +18,8 @@ const chart = () => {
     point: (hours) => on.updateAxisPointer?.({ axesInfo: hours === null ? [] : [{ axisDim: 'x', value: NOW - hours * H }] }),
     dispatchAction(a) { said.push(a.type === 'showTip' ? `${a.x},${a.y}` : a.currTrigger); this.point(a.type === 'showTip' ? 24 - (a.x - PLOT.x) / 10 : null); } };
 };
-w.loadCardHelpers = async () => ({ createCardElement: () => {
-  const el = w.document.createElement('div'), base = w.document.createElement('ha-chart-base');
+w.loadCardHelpers = async () => ({ createCardElement: (cfg) => {
+  const el = w.document.createElement('div'); el.period = cfg.period; const base = w.document.createElement('ha-chart-base');
   el.attachShadow({ mode: 'open' }).appendChild(base);
   base.innerHTML = '<div class="touch-scrub"></div>';
   base.fire = () => { base.chart = chart(); base.dispatchEvent(new w.Event('chart-setup', { bubbles: true, composed: true })); };
@@ -105,6 +105,24 @@ const at = async (hours) => { bases.at(-1).chart.point(hours); await settle(); }
   finger('touchstart', 100, 60); finger('touchmove', 185, 60); finger('touchstart', 185, 60, undefined, 2); console.log('second finger:', finger('touchmove', 190, 60, undefined, 2), '|', ec.said.at(-1));
   await at(9.5); const zoomed = [show(c)]; for (const n of [2, 1]) { ec.said.length = 0; finger('touchend', 0, 0, undefined, n); zoomed.push(ec.said.join() || 'nothing said'); } console.log('zoomed with two, one lifted, both:', zoomed.join(' ; '), '| timers', timers.length); timers.length = 0;
   ec.said.length = 0; const row = c.shadowRoot.querySelector('.bar'); finger('touchstart', 100, 300, row); console.log('finger on a row:', finger('touchmove', 180, 300, row), '|', ec.said.length, 'moves'); c.remove();
+
+  // °C and % chart with a period each: the rows' readings are those of the chart on screen, asked for once per period; empty = not set
+  const mode = async (m) => { c.shadowRoot.querySelector(`[data-mode="${m}"]`).click(); await settle(); }, periods = () => asked.map((m) => m.period).join();
+  answer = async () => (asked.at(-1).period === 'hour' ? { ...log, 'sensor.h': [hour(10, 40), hour(9, 50)] } : { ...log, 'sensor.h': [hour(10, 40), hour(9, 70)] });
+  c = await make({ chart: { period: '5minute' }, humidity_chart: { period: 'hour' } }); await at(8.5); const per = [show(c)]; await mode('hum'); per.push(show(c)); await at(8.5); per.push(show(c)); await mode('temp'); await at(8.5); per.push(show(c)); await mode('hum'); await at(8.5); per.push(show(c));
+  console.log('a period each, °C, switched, %, °C, %:', per.join(' ; '), '| asked', periods()); c.remove();
+  for (const [what, config] of Object.entries({ 'only the °C chart has one': { chart: { period: 'hour' } }, 'empty for %': { chart: { period: 'hour' }, humidity_chart: { period: '' } }, 'only the % chart': { humidity_chart: { period: 'hour' } } })) { c = await make(config); await at(8.5); await mode('hum'); await at(8.5); console.log(`${what}: charts`, Object.values(c._charts).map((x) => x.period).join(), '| asked', periods()); c.remove(); }
+  c = await make({ entities: [{ entity: 'sensor.h' }], chart: { period: '5minute' }, humidity_chart: { period: 'hour' } }); await at(8.5); console.log('humidity card:', show(c), '| asked', periods()); c.remove();
+  let slow; answer = () => new Promise((go) => { slow = go; }); c = await make({ chart: { period: '5minute' }, humidity_chart: { period: 'hour' } }); await at(8.5); const first = slow; await mode('hum'); await at(8.5); first({ ...log, 'sensor.h': [hour(9, 70)] }); await settle(); const wait = show(c); slow(log); await settle(); console.log('answer for the other chart comes late:', wait, '| then its own:', show(c)); c.remove();
+
+  // every row with its own min and max: nothing else is asked for, the readings of then are renewed all the same
+  const own = { entities: [{ entity: 'sensor.a', min_entity: 'sensor.b', max_entity: 'sensor.a' }] };
+  for (const what of ['answered', 'refused at first']) {
+    answer = what === 'answered' ? async () => log : async () => { throw new Error('no'); }; c = await make(own); await at(8.5); const was = show(c), counts = []; answer = async () => log;
+    for (let min = 0.5; min <= 30; min += 0.5) { now = NOW + min * 60000; ec = bases.at(-1).chart; ec.point(8.5); if ([0.5, 1, 5, 5.5, 10, 30].includes(min)) { await settle(); counts.push(`${min} min ${asked.length}`); } await settle(); }
+    console.log(`own min and max, ${what}:`, was, '| later', show(c), '| asked after', counts.join(', ')); c.remove(); now = NOW;
+  }
+  answer = async () => { throw new Error('no'); }; c = await make(own); for (let min = 0; min <= 30; min += 0.25) { now = NOW + min * 60000; await at(8.5); } console.log('refused for 30 min: asked', asked.length); c.remove(); now = NOW; answer = async () => log;
 
   known = false; c = await make(); await at(9.5); finger('touchstart', 100, 60); console.log('chart without the parts we need:', show(c), '| tooltip box', bases.at(-1).chart.getOption().tooltip[0].showContent ?? 'as it was', '| finger', finger('touchmove', 185, 60), '| asked', asked.length);
   process.exit(0);

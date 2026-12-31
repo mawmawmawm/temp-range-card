@@ -10,13 +10,13 @@ let setup = true, refuse = false; const bases = [];
 const drawn = (old, out) => (!out ? { children: [] } : out.children.length ? out : old || out);
 const ecFor = (cfg) => {
   let series = [], margin = null, sets = 0, busy = false, gone = false; const on = {};
-  const ha = () => cfg.entities.map((e) => ({ id: `${e.entity}-mean` }));
+  const ha = () => [...new Set(cfg.entities.map((e) => `${e.entity}-mean`))].map((id) => ({ id }));
   series = ha();
   return {
     on: (n, f) => { on[n] = f; }, isDisposed: () => gone, dispose: () => { gone = true; }, getDom: () => (gone ? null : { getBoundingClientRect: () => ({ left: 12, top: 8, width: 300 }) }), containPixel: ({ seriesId }) => series.some((s) => s.id === seriesId),
     getOption: () => ({ series }),
     setOption: (o) => {
-      sets++; if (refuse || busy) return; margin = o.xAxis[0].axisLabel.margin;
+      sets++; if (refuse || busy) return; if (new Set(o.series.map((x) => x.id)).size < o.series.length) throw new Error('Duplicated option on id'); margin = o.xAxis[0].axisLabel.margin;
       for (const s of o.series) { const old = series.find((x) => x.id === s.id); if (old) Object.assign(old, s); else series.push({ ...s }); }
       for (const s of series) if (s.renderItem) s.out = drawn(s.out, s.renderItem({ coordSys: { x: 40, y: 15, width: plot, height: 150 } }, { coord: ([t]) => [40 + plot * (t - (NOW - 24 * H)) / (24 * H), 0] }));
     },
@@ -90,6 +90,16 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   console.log('window opened half an hour ago:', kids(ec, 'trc-strip').filter((k) => k.startsWith('full')).at(-1), '|', names(c)[1].getAttribute('aria-label'), '| requests', asked.length);
   bases.at(-1).fire(); ec = bases.at(-1).chart;
   console.log('new chart instance (theme change): strip', !!ec.get('trc-strip')); c.remove();
+
+  // two rows with one curve: ECharts refuses an update that names it twice. It stands out with either, and stays while one is shown
+  states['sensor.damp'] = s('sensor.damp', '50', { device_class: 'humidity', unit_of_measurement: '%', state_class: 'measurement' });
+  const pair = [{ entity: 'sensor.living', activity_entity: 'climate.living', humidity_entity: 'sensor.damp' }, { entity: 'sensor.office', activity_entity: 'binary_sensor.window', humidity_entity: 'sensor.damp' }, { entity: 'sensor.plain', activity_entity: 'sensor.washer' }];
+  for (const [what, config] of Object.entries({ 'one humidity sensor': { chart_mode: 'humidity', entities: pair }, 'one sensor twice': { entities: [pair[0], { ...pair[1], entity: 'sensor.living' }, pair[2]] } })) {
+    c = await make(config); ec = bases.at(-1).chart; const seen = [], look = (step) => { const { lineStyle: l } = bases.at(-1).chart.get(what.includes('humidity') ? 'sensor.damp-mean' : 'sensor.living-mean'); seen.push(`${step} ${l ? `${l.width}/${l.opacity}` : '-'} ${c.shadowRoot.querySelectorAll('.total > span:not(.hint)').length}`); };
+    look('at rest'); for (const i of [0, 1]) { names(c)[i].click(); look(`row ${i}`); } bases.at(-1).fire(); await settle(); look('new chart'); names(c)[2].click(); look('row 2'); names(c)[2].click(); look('let go');
+    if (what.includes('humidity')) { c._hideRow('sensor.living'); names(c)[1].click(); look('0 hidden, row 1'); names(c)[2].click(); look('row 2'); c._hideRow('sensor.living'); names(c)[2].click(); look('back'); }
+    console.log(`${what} (curve, totals):`, seen.join(' | '), '| opened', c.opened.length); c.remove();
+  }
 
   c = await make({ entities: [{ entity: 'sensor.bath', activity_entity: 'climate.old' }] }); ec = bases.at(-1).chart;
   console.log('no hvac_action, mode counts as on:', names(c)[0].getAttribute('aria-label')); c.remove();

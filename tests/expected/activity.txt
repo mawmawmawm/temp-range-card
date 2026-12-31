@@ -37,6 +37,8 @@ nothing changed: extra setOption 0
 temperature change: extra setOption 0
 window opened half an hour ago: full 270+8@184 #898781/1 | office: 20.0°, min 18.0, max 23.0, Open 1.0 h (3×) | requests 1
 new chart instance (theme change): strip true
+one humidity sensor (curve, totals): at rest - 0 | row 0 2.2/1 2 | row 1 2.2/1 1 | new chart 2.2/1 1 | row 2 1.5/0.3 1 | let go 1.5/1 0 | 0 hidden, row 1 2.2/1 1 | row 2 1.5/0.3 1 | back 1.5/1 0 | opened 0
+one sensor twice (curve, totals): at rest - 0 | row 0 2.2/1 2 | row 1 2.2/1 1 | new chart 2.2/1 1 | row 2 1.5/0.3 1 | let go 1.5/1 0 | opened 0
 no hvac_action, mode counts as on: bath: 22.0°, min 18.0, max 23.0, On 2.0 h (2×)
 unknown entity, not an entity: 0 marks | margin 8 | pick=undefined "bath: 22.0°, min 18.0, max 23.0" ; pick=undefined "plain: 19.0°, min 18.0, max 23.0"
 history fails: rows 3 | marks 0
