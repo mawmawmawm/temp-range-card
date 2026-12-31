@@ -2,7 +2,7 @@
 
 ## Reporting a problem
 
-Please report security problems privately, not as a public issue: email **temp-range-card2026@webermartin.net**, or use [Report a vulnerability](https://github.com/mawmawmawm/temp-range-card/security/advisories/new) on GitHub. Say which version you looked at and, if you can, how to reproduce it. Reports are answered, fixed in a new version and credited in the changelog if you like.
+Please report security problems privately, not as a public issue: email **temp-range-card2027@webermartin.net**, or use [Report a vulnerability](https://github.com/mawmawmawm/temp-range-card/security/advisories/new) on GitHub. Say which version you looked at and, if you can, how to reproduce it. Reports are answered, fixed in a new version and credited in the changelog if you like.
 
 ## Supported versions
 
