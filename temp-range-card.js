@@ -926,7 +926,7 @@ class TempRangeCard extends HTMLElement {
   // undefined when there is no answer yet, so that one slow sensor does not hold up the rest.
   _ask(key, msg, use) {
     const open = this._open, used = this._used, token = this._token, at = Date.now();
-    if (at - open[key] < LOST_MS) return undefined;
+    if (at - open[key] < LOST_MS) return Promise.resolve(); // still open: no answer yet
     open[key] = at;
     let timer;
     const answer = this._hass.callWS(msg).catch(() => null).then((res) => {

@@ -49,5 +49,7 @@ humidity card: 50 % @ 4:30 AM | asked hour
 answer for the other chart comes late: 21.0°50 % | 19.0° @ now | then its own: 18.0°42 % | 16.0° @ 4:30 AM
 own min and max, answered: 18.0° @ 4:30 AM | later 18.0° @ 4:30 AM | asked after 0.5 min 1, 1 min 1, 5 min 1, 5.5 min 2, 10 min 2, 30 min 6
 own min and max, refused at first: 21.0° @ now | later 18.0° @ 4:30 AM | asked after 0.5 min 1, 1 min 2, 5 min 2, 5.5 min 2, 10 min 3, 30 min 7
+never answered: errors 0 | 0 min 21.0° @ now asked 1 ; 6 min 21.0° @ now asked 1 ; 7 min 21.0° @ now asked 1 ; 14.5 min 21.0° @ now asked 1 ; 16 min 21.0° @ now asked 1 ; 21 min 21.0° @ now asked 2 ; 32 min 21.0° @ now asked 2 | left: 21.0° @ now
+answered after 7 min: errors 0 | 0 min 21.0° @ now asked 1 ; 6 min 21.0° @ now asked 1 ; 7 min 18.0° @ 4:30 AM asked 1 ; 14.5 min 18.0° @ 4:30 AM asked 2 ; 16 min 18.0° @ 4:30 AM asked 2 ; 21 min 18.0° @ 4:30 AM asked 2 ; 32 min 18.0° @ 4:30 AM asked 3 | left: 21.0° @ now
 refused for 30 min: asked 9
 chart without the parts we need: 21.0°50 % | 19.0° @ now | tooltip box as it was | finger left | asked 0

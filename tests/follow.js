@@ -122,6 +122,16 @@ const at = async (hours) => { bases.at(-1).chart.point(hours); await settle(); }
     for (let min = 0.5; min <= 30; min += 0.5) { now = NOW + min * 60000; ec = bases.at(-1).chart; ec.point(8.5); if ([0.5, 1, 5, 5.5, 10, 30].includes(min)) { await settle(); counts.push(`${min} min ${asked.length}`); } await settle(); }
     console.log(`own min and max, ${what}:`, was, '| later', show(c), '| asked after', counts.join(', ')); c.remove(); now = NOW;
   }
+  // no answer at all is not a refusal: not asked again for 15 minutes, and pointing at the chart goes on meanwhile; an answer that comes after all counts
+  for (const [what, late] of Object.entries({ 'never answered': null, 'answered after 7 min': 7 })) {
+    let go; answer = () => new Promise((f) => { go ||= f; }); c = await make(own); const seen = []; let thrown = 0;
+    for (let min = 0; min <= 32; min += 0.5) {
+      now = NOW + min * 60000; if (min === late) go(log);
+      try { bases.at(-1).chart.point(8.5); } catch (e) { thrown += 1; } await settle();
+      if ([0, 6, 7, 14.5, 16, 21, 32].includes(min)) seen.push(`${min} min ${show(c)} asked ${asked.length}`);
+    }
+    try { await at(null); } catch (e) { thrown += 1; } console.log(`${what}: errors ${thrown} |`, seen.join(' ; '), '| left:', show(c)); c.remove(); now = NOW;
+  }
   answer = async () => { throw new Error('no'); }; c = await make(own); for (let min = 0; min <= 30; min += 0.25) { now = NOW + min * 60000; await at(8.5); } console.log('refused for 30 min: asked', asked.length); c.remove(); now = NOW; answer = async () => log;
 
   known = false; c = await make(); await at(9.5); finger('touchstart', 100, 60); console.log('chart without the parts we need:', show(c), '| tooltip box', bases.at(-1).chart.getOption().tooltip[0].showContent ?? 'as it was', '| finger', finger('touchmove', 185, 60), '| asked', asked.length);
