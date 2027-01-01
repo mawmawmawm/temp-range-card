@@ -258,13 +258,13 @@ For the whole card (a row's own options are under [Sensors](#sensors)):
 | option | default | |
 |---|---|---|
 | `background_climate` | – | thermostat, or the switch of a boiler: the chart is [shaded](EXAMPLES.md#one-thermostat-for-the-whole-house) while it heats (red) or cools (blue) |
-| `background_open` | – | door, window or switch: the chart is shaded grey while it is open or on |
+| `background_open` | – | door, window or switch, or a group of them: the chart is shaded grey while it is open or on |
 | `activity_shading` | `solid` | `striped`: the times behind the curves as diagonal stripes, always visible or after a tap |
 | `activity_dot` | 30 on a 24 h window, less on a wide card | minutes: shorter times on the lines show as a dot, longer ones as a pill |
 
 - **Tap** a line or the row's name for its times behind the curve and their total. The rest of the row opens the sensor.
 - **Without a tap:** `background_climate` and `background_open` show one thermostat and one door or window behind all curves, all the time ([example](EXAMPLES.md#one-thermostat-for-the-whole-house)). They need no row of their own; while a row is picked, its times take their place.
-- **Several windows** in one row: a binary sensor group (Settings → Devices & services → Helpers).
+- **Several windows** in one row or in `background_open`: a binary sensor group (Settings → Devices & services → Helpers).
 - **Height:** each line adds 11 px to `chart.height`. Without a set height the curves get smaller.
 - **History:** as far back as the recorder goes, 10 days by default. A gap: the entity was unavailable.
 - Needs the chart and Home Assistant 2026.11.

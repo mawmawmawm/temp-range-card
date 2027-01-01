@@ -126,11 +126,15 @@ background, both: full 40+20@15 #c62f2f/0.24 ; full 160+20@15 #c62f2f/0.24 ; ful
 background, climate: full 40+20@15 #c62f2f/0.24 ; full 160+20@15 #c62f2f/0.24 ; full 220+10@15 #1a8cff/0.24 ; full 240+3@15 #1a8cff/0.24 | lines below 0 | height 248px | asked for climate.living
 background, open: full 200+5@15 #898781/0.24 ; full 260+3@15 #898781/0.24 | lines below 0 | height 248px | asked for binary_sensor.window
 background, a boiler, on = heating: full 80+20@15 #c62f2f/0.24 | lines below 0 | height 248px | asked for switch.boiler
-background, mode only, its mode counts: full 40+10@15 #c62f2f/0.24 ; full 270+10@15 #c62f2f/0.24 | lines below 0 | height 248px | asked for climate.old
+background, mode only, neutral as in its row: full 40+10@15 #898781/0.24 ; full 270+10@15 #898781/0.24 | lines below 0 | height 248px | asked for climate.old
 background, unknown entity, not an entity: nothing | lines below 0 | height 248px | asked for nothing
 background, left empty: nothing | lines below - | height 248px | asked for nothing
 background, a list: nothing | lines below 0 | height 248px | asked for nothing
 background, a row has them: its state and colour: full 220+10@15 #1a8cff/0.24 ; full 240+3@15 #1a8cff/0.24 ; full 180+10@15 #9085e9/0.24 | lines below 11 | height 276px | asked for climate.living,sensor.washer
+background, mode only, its row takes the word for it: full 40+10@15 #c62f2f/0.24 ; full 270+10@15 #c62f2f/0.24 | lines below 5 | height 265px | asked for climate.old
+background, two rows have it: what they agree on: full 40+20@15 #c62f2f/0.24 ; full 160+20@15 #c62f2f/0.24 ; full 220+10@15 #1a8cff/0.24 | lines below 10 | height 276px | asked for climate.living
+background, the other way round: full 40+20@15 #c62f2f/0.24 ; full 160+20@15 #c62f2f/0.24 ; full 220+10@15 #1a8cff/0.24 | lines below 10 | height 276px | asked for climate.living
+background, two rows, the same states: full 40+20@15 #c62f2f/0.24 ; full 170+10@15 #c62f2f/0.24 ; full 220+10@15 #1a8cff/0.24 | lines below 18 | height 276px | asked for climate.living
 background, a row has it: its shortest time: full 200+5@15 #898781/0.24 | lines below 4 | height 265px | asked for binary_sensor.window
 background, a row picked instead: full 40+20@15 #c62f2f/0.24 ; full 160+20@15 #c62f2f/0.24 ; full 220+10@15 #1a8cff/0.24 ; full 240+3@15 #1a8cff/0.24 | lines below 18 | height 276px | asked for climate.living,binary_sensor.window,switch.boiler
 background, and let go: full 80+20@15 #c62f2f/0.24 ; full 200+5@15 #898781/0.24 ; full 260+3@15 #898781/0.24 | lines below 18 | height 276px | asked for climate.living,binary_sensor.window,switch.boiler

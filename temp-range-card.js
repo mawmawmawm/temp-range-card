@@ -1071,16 +1071,19 @@ class TempRangeCard extends HTMLElement {
     return runs.filter(([a, b]) => b > start && b - a >= r.activity_ignore * 60000).map(([a, b, kind]) => [Math.max(a, start), b, kind]);
   }
 
-  // What shades the chart while no row is picked. A row with the same entity decides what counts (activity_state, activity_ignore) and
-  // the colour. background_climate only heats or cools: a boiler's switch that is on heats, a thermostat without hvac_action does what its mode says.
+  // What shades the chart while no row is picked. Rows with the same entity decide what counts (activity_state, activity_ignore) and the
+  // colour, as far as they agree: their order must not matter. In background_climate a switch that is on heats; a thermostat without
+  // hvac_action stays neutral, as in its row: its mode does not say that it heats.
   _background() {
     const { background_climate: climate, background_open: open } = this._config;
-    const of = (id) => this._rows.find((r) => r.activity_entity === id) || { activity_entity: id, activity_ignore: 0, activeStates: null };
-    const out = open ? [{ r: of(open), runs: this._runs(of(open)) }] : [];
-    if (climate) {
-      const r = of(climate), activeStates = r.activeStates || (isClimate(climate) ? ['heating', 'preheating', 'cooling'] : null);
-      out.unshift({ r, runs: this._runs({ ...r, activeStates }).map(([a, b, kind]) => [a, b, kind === 'on' ? 'heat' : kind]) });
-    }
+    const back = (id) => {
+      const rows = this._rows.filter((r) => r.activity_entity === id), plain = (v) => JSON.stringify([v].flat().sort());
+      const common = (k) => (rows.every((r) => plain(r[k]) === plain(rows[0][k])) ? rows[0]?.[k] : undefined);
+      const r = { activity_entity: id, activity_ignore: common('activity_ignore') ?? 0, activeStates: common('activeStates') ?? null, activity_color: common('activity_color') };
+      return { r, runs: this._runs(r) };
+    };
+    const out = [climate, open].filter(Boolean).map(back);
+    if (climate && !isClimate(climate)) out[0].runs = out[0].runs.map(([a, b, kind]) => [a, b, kind === 'on' ? 'heat' : kind]);
     return out;
   }
 

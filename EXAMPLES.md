@@ -59,7 +59,10 @@ chart:
 
 - A boiler without a thermostat entity: its switch or binary sensor as `background_climate`, on counts as heating.
 - `activity_shading: striped` draws stripes instead. While the door is open and the heating on, both colours alternate.
-- With the same entity as a row's `activity_entity`, that row's `activity_state`, `activity_color` and `activity_ignore` count here as well.
+- Several windows: a binary sensor group (Settings → Devices & services → Helpers) as `background_open`, open while one of them is.
+- A thermostat [without `hvac_action`](#thermostats-without-hvac_action-and-evohome) shades in the neutral colour while it is switched on.
+- Short times are drawn at least 3 px wide, about 15 minutes on a phone at 24 h.
+- With the same entity as a row's `activity_entity`, that row's `activity_state`, `activity_color` and `activity_ignore` count here as well; with several such rows, what they have in common.
 
 <br clear="right">
 
@@ -145,7 +148,7 @@ chart:
 
 ### Thermostats without hvac_action, and Evohome
 
-Without `hvac_action` the strip shows when the thermostat is switched on (`On`, neutral colour). If it heats whenever it is on, set `activity_state: heat`. If the heater has a power sensor, use a threshold helper on it as `activity_entity`, with `activity_color: '#c62f2f'`.
+Without `hvac_action` the strip shows when the thermostat is switched on (`On`, neutral colour). If it heats whenever it is on, set `activity_state: heat`; that counts for `background_climate`, too. If the heater has a power sensor, use a threshold helper on it as `activity_entity`, with `activity_color: '#c62f2f'`.
 
 Evohome (`ramses_cc`) reports `heating` at any heat demand above 0 %. Use a template `binary_sensor` that is on above a demand you choose.
 

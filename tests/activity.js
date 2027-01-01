@@ -281,11 +281,16 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   await behind('climate', { background_climate: 'climate.living' });
   await behind('open', { background_open: 'binary_sensor.window' });
   await behind('a boiler, on = heating', { background_climate: 'switch.boiler' });
-  await behind('mode only, its mode counts', { background_climate: 'climate.old' });
+  await behind('mode only, neutral as in its row', { background_climate: 'climate.old' });
   await behind('unknown entity, not an entity', { background_climate: 'climate.nope', background_open: 7 });
   await behind('left empty', { background_climate: null, background_open: '' });
   await behind('a list', { background_open: ['binary_sensor.window', 'switch.boiler'] });
   await behind('a row has them: its state and colour', { background_climate: 'climate.living', background_open: 'sensor.washer', entities: [{ ...rows[0], activity_state: 'cool' }, { entity: 'sensor.bath', activity_entity: 'sensor.washer', activity_state: 'washing', activity_color: '#9085e9' }] });
+  await behind('mode only, its row takes the word for it', { background_climate: 'climate.old', entities: [{ entity: 'sensor.living', activity_entity: 'climate.old', activity_state: 'heat' }] });
+  const two = [{ ...rows[0], activity_state: 'heating', activity_ignore: 31 }, { entity: 'sensor.office', activity_entity: 'climate.living', activity_state: 'cooling', activity_ignore: 31 }];
+  await behind('two rows have it: what they agree on', { background_climate: 'climate.living', entities: two });
+  await behind('the other way round', { background_climate: 'climate.living', entities: [...two].reverse() });
+  await behind('two rows, the same states', { background_climate: 'climate.living', entities: two.map((r, i) => ({ ...r, activity_state: ['cool, heating', ['heat', 'cooling']][i] })) });
   await behind('a row has it: its shortest time', { background_open: 'binary_sensor.window', entities: [{ ...rows[1], activity_ignore: 2 }] });
   const mixed = { background_climate: 'switch.boiler', background_open: 'binary_sensor.window', entities: rows };
   await behind('a row picked instead', mixed, () => names(c)[0].click());
