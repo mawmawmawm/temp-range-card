@@ -102,8 +102,8 @@ const api = async (route, body, form) => {
   const behind = async (name, right = shades) => { await until(name, async () => right(await shaded()), 10).catch(() => {}); check(name, right(await shaded()), JSON.stringify(await shaded())); };
   if (strips) {
     await behind('heating and an open window behind the curves');
-    // striped: gaps in the colour (soft edges count as coloured), nothing beside it; and solid again
-    const style = (v) => page.evaluate((activity_shading) => { const c = cards()[4]; c.setConfig({ ...c._config, activity_shading }); }, v), half = (share) => share > 0.3 && share < 0.85;
+    // striped: gaps in the colour (soft edges count as coloured; the fine ones are 1 px in 4), nothing beside it; and solid again
+    const style = (v) => page.evaluate((activity_shading) => { const c = cards()[4]; c.setConfig({ ...c._config, activity_shading }); }, v), half = (share) => share > 0.2 && share < 0.85;
     for (const stripes of ['striped_wide', 'striped_fine', 'striped']) {
       await style(stripes);
       await behind(`the same, ${stripes}`, (v) => !!v && half(v.heating.red) && v.between.any < 0.3 && v.open.red < 0.1 && half(v.open.any));
