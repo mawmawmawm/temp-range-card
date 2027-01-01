@@ -58,6 +58,7 @@ chart:
 ```
 
 - A boiler without a thermostat entity: its switch or binary sensor as `background_climate`, on counts as heating.
+- `background_style: striped` draws stripes instead. While the door is open and the heating on, both colours alternate.
 - With the same entity as a row's `activity_entity`, that row's `activity_state`, `activity_color` and `activity_ignore` count here as well.
 
 <br clear="right">

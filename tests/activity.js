@@ -55,7 +55,7 @@ const hass = { config: { version: '2026.12.1' }, states, entities: {}, devices: 
 const make = async (config, h = hass) => { const c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.opened = []; c.addEventListener('hass-more-info', (e) => c.opened.push(e.detail.entityId)); c.setConfig(config); c.hass = h; await settle(); return c; };
 // the picked row's total: icon (or the entity's own for that state), colour, text
 const total = (c) => [...c.shadowRoot.querySelectorAll('.total > span')].map((x) => { const i = x.firstChild; return `[${i.getAttribute('icon') || `own icon of ${i.stateObj.entity_id} when ${i.stateValue}`} ${i.style.color}] ${x.querySelector('.word').textContent} ${x.lastChild.textContent}`; }).join(' + ');
-const kids = (ec, id) => ec.get(id)?.out.children.map((k) => `${k.style.stroke ? 'border' : k.shape.height === 2 ? 'rest' : 'full'} ${Math.floor(k.shape.x)}+${Math.round(k.shape.width) + (k.style.stroke ? 1 : 0)}@${k.shape.y} ${k.style.stroke || k.style.fill}/${k.style.opacity}`);
+const kids = (ec, id) => ec.get(id)?.out.children.map((k) => (k.type === 'path' ? `stripes ${Math.floor(k.clipPath.shape.x)}+${Math.round(k.clipPath.shape.width)}@${k.clipPath.shape.y} ${k.style.stroke}/${k.style.opacity}, first at ${k.shape.pathData.match(/^M([\d.-]+)/)[1]}, ${k.shape.pathData.split('M').length - 1} lines` : `${k.style.stroke ? 'border' : k.shape.height === 2 ? 'rest' : 'full'} ${Math.floor(k.shape.x)}+${Math.round(k.shape.width) + (k.style.stroke ? 1 : 0)}@${k.shape.y} ${k.style.stroke || k.style.fill}/${k.style.opacity}`));
 const names = (c) => [...c.shadowRoot.querySelectorAll('.name')];
 let plot = 240; // px, the chart's width without the axis
 const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'climate.living' }, { entity: 'sensor.office', color: '#222222', activity_entity: 'binary_sensor.window' }, { entity: 'sensor.plain', color: '#333333' }];
@@ -295,6 +295,10 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   // a minute is less than a pixel: drawn 3 px wide, and joined with its neighbours instead of lying on top of them
   states['switch.relay'] = s('switch.relay', 'off'); history['switch.relay'] = [{ s: 'off', lu: at(25) }, ...[[20, 60], [18.9, 1], [18.8, 1], [18.7, 60], [10, 1], [9, 1]].flatMap(([h, min]) => [{ s: 'on', lu: at(h) }, { s: 'off', lu: at(h - min / 60) }])];
   await behind('short times side by side', { background_climate: 'switch.relay' });
+  const both = { background_climate: 'climate.living', background_open: 'binary_sensor.window' };
+  await behind('striped', { ...both, background_style: 'striped' });
+  await behind('striped, a row picked', { ...mixed, background_style: 'striped' }, () => names(c)[0].click());
+  await behind('an unknown style is solid', { ...both, background_style: 'dots' });
   const same2 = async (version) => { asked = []; c = await make({ entities: bare, background_climate: 'climate.living' }, { ...hass, config: { version } }); const n = asked.length; c.remove(); return n; };
   console.log('background, HA 2026.10.4: history requests', await same2('2026.10.4'), '| 2026.11.0:', await same2('2026.11.0'));
 

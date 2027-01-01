@@ -231,6 +231,7 @@ Default `stops` (°C): `[[14, '#1c5cab'], [17, '#3987e5'], [19, '#898781'], [21,
 | `activity_dot` | 30 on a 24 h window, less on a wide card | minutes: shorter times on the [activity strip](#activity-strip) show as a dot, longer ones as a pill |
 | `background_climate` | – | thermostat, or the switch of a boiler: the chart is [shaded](EXAMPLES.md#one-thermostat-for-the-whole-house) while it heats (red) or cools (blue) |
 | `background_open` | – | door, window or switch: the chart is shaded grey while it is open or on |
+| `background_style` | `solid` | `striped`: diagonal stripes in the same colours, also for a row you tap |
 | `chart` | – | options for Home Assistant's [`statistics-graph`](https://www.home-assistant.io/dashboards/statistics-graph/): `min_y_axis`, `max_y_axis`, `fit_y_data`, `period`, plus `height` (px or CSS length; [activity lines](#activity-strip) are added to it). Its other options, such as `chart_type`, are *YAML only* |
 
 ### Humidity

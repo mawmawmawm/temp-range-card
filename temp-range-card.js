@@ -34,6 +34,7 @@ const NO_STATE = [null, 'unavailable', 'unknown'];
 const drawsStrip = (hass) => { const [y, m] = String(hass?.config?.version || '').split('.').map(Number); return y > 2026 || (y === 2026 && m >= 11); };
 const STRIP = { top: 6, line: 8, gap: 3, rest: 2, pill: 12, inset: 2 }; // px; line = height of a pill and size of a dot, rest = the line between them, inset = border + air around the filling
 const BACKGROUND = ['background_climate', 'background_open']; // one entity each: with more the curves get lost
+const STRIPES = { step: 6, width: 2, opacity: 0.36, tint: 0.1 }; // background_style: striped; px from stripe to stripe, the tint between them keeps short times in one piece
 const stripRoom = (lines) => (lines ? STRIP.top + lines * (STRIP.line + STRIP.gap) : 0);
 // climate: what it does (hvac_action); without one it only says that it is switched on ('mode heat')
 const MODES = { heat: 'heating', cool: 'cooling' };
@@ -134,7 +135,7 @@ const I18N = {
       entities: 'Sensors', include: 'Areas, floors, labels or devices', title: 'Title', icon: 'Title icon', hours: 'Time window', sensor_type: 'Sensor type', frame: 'Card background',
       row_label: 'Label', name_width: 'Label width', reading_position: 'Current reading position', sort: 'Order of values', show_min_max: 'Min and max', show_mean: 'Average', decimals: 'Decimals', dot_ring_color: 'Ring colour', bar_height: 'Bar height', row_gap: 'Space between rows', hold_to_hide: 'Hold a row to hide it', hidden_opacity: 'Opacity of hidden rows',
       show_scale: 'Scale under the bars', scale_min: 'Bars from', scale_max: 'Bars to', scale_reverse: 'Reverse the bars',
-      show_chart: 'Show chart', min_y_axis: 'Chart from', max_y_axis: 'Chart to', fit_y_data: 'Extend chart to fit data', height: 'Height', period: 'One point per', activity_dot: 'Activity: dot up to', background_climate: 'Heating in the background', background_open: 'Door or window in the background',
+      show_chart: 'Show chart', min_y_axis: 'Chart from', max_y_axis: 'Chart to', fit_y_data: 'Extend chart to fit data', height: 'Height', period: 'One point per', activity_dot: 'Activity: dot up to', background_climate: 'Heating in the background', background_open: 'Door or window in the background', background_style: 'Shaded areas',
       humidity: 'Add humidity to temperature rows', chart_mode: 'Chart starts on', humidity_scale_min: 'Bars from', humidity_scale_max: 'Bars to',
     },
     helpers: {
@@ -188,7 +189,7 @@ const I18N = {
       min_entity: ['Min sensor'], max_entity: ['Max sensor'],
     },
     options: {
-      temperature: 'Temperature', humidity: 'Humidity', battery: 'Battery', carbon_dioxide: 'CO2', pm25: 'PM2.5', name: 'Name', icon: 'Icon', both: 'Icon and name',
+      temperature: 'Temperature', humidity: 'Humidity', battery: 'Battery', carbon_dioxide: 'CO2', pm25: 'PM2.5', name: 'Name', icon: 'Icon', both: 'Icon and name', solid: 'Solid', striped: 'Striped',
       end: 'At the end', start: 'Next to the name', lowest: 'Lowest first', highest: 'Highest first', '5minute': '5 minutes', hour: 'Hour', day: 'Day', week: 'Week', month: 'Month',
     },
     titles: { auto: 'Add sensors by area, floor or label', card: 'Card', rows: 'Rows', chart: 'Chart', humidity: 'Humidity with temperature' },
@@ -227,7 +228,7 @@ const I18N = {
       entities: 'Sensoren', include: 'Bereiche, Etagen, Labels oder Geräte', title: 'Titel', icon: 'Titelsymbol', hours: 'Zeitraum', sensor_type: 'Sensortyp', frame: 'Kartenhintergrund',
       row_label: 'Beschriftung', name_width: 'Breite der Beschriftung', reading_position: 'Position aktueller Wert', sort: 'Reihenfolge der Werte', show_min_max: 'Min und Max', show_mean: 'Durchschnitt', decimals: 'Nachkommastellen', dot_ring_color: 'Ringfarbe', bar_height: 'Balkenhöhe', row_gap: 'Abstand der Zeilen', hold_to_hide: 'Zeile halten blendet sie aus', hidden_opacity: 'Deckkraft ausgeblendeter Zeilen',
       show_scale: 'Skala unter den Balken', scale_min: 'Balken von', scale_max: 'Balken bis', scale_reverse: 'Balken umkehren',
-      show_chart: 'Diagramm zeigen', min_y_axis: 'Diagramm von', max_y_axis: 'Diagramm bis', fit_y_data: 'An Daten anpassen', height: 'Höhe', period: 'Ein Punkt pro', activity_dot: 'Aktivität: Punkt bis', background_climate: 'Heizung im Hintergrund', background_open: 'Tür oder Fenster im Hintergrund',
+      show_chart: 'Diagramm zeigen', min_y_axis: 'Diagramm von', max_y_axis: 'Diagramm bis', fit_y_data: 'An Daten anpassen', height: 'Höhe', period: 'Ein Punkt pro', activity_dot: 'Aktivität: Punkt bis', background_climate: 'Heizung im Hintergrund', background_open: 'Tür oder Fenster im Hintergrund', background_style: 'Gefärbte Flächen',
       humidity: 'Luftfeuchtigkeit in Temperatur-Zeilen', chart_mode: 'Diagramm startet mit', humidity_scale_min: 'Balken von', humidity_scale_max: 'Balken bis',
     },
     helpers: {
@@ -281,7 +282,7 @@ const I18N = {
       min_entity: ['Min-Sensor'], max_entity: ['Max-Sensor'],
     },
     options: {
-      temperature: 'Temperatur', humidity: 'Luftfeuchtigkeit', battery: 'Batterie', icon: 'Symbol', both: 'Symbol und Name', end: 'Am Ende', start: 'Neben dem Namen',
+      temperature: 'Temperatur', humidity: 'Luftfeuchtigkeit', battery: 'Batterie', icon: 'Symbol', both: 'Symbol und Name', end: 'Am Ende', start: 'Neben dem Namen', solid: 'Einfarbig', striped: 'Gestreift',
       lowest: 'Niedrigster zuerst', highest: 'Höchster zuerst', '5minute': '5 Minuten', hour: 'Stunde', day: 'Tag', week: 'Woche', month: 'Monat',
     },
     titles: { auto: 'Sensoren nach Bereich, Etage oder Label', card: 'Karte', rows: 'Zeilen', chart: 'Diagramm', humidity: 'Luftfeuchtigkeit zur Temperatur' },
@@ -366,7 +367,7 @@ const formSchema = (l) => {
       grid('', ifChart(grid('chart', field('fit_y_data', bool, false))), ifChart(field('activity_dot', box({ min: 0, max: 1440 }, 'min')))),
       ifChart(grid('chart', field('height', px(80, 1000)), field('period', choice('5minute', 'hour', 'day', 'week', 'month')))),
       ifChart(grid('', field('background_climate', domains('climate', 'switch', 'binary_sensor', 'input_boolean')),
-        field('background_open', domains('binary_sensor', 'cover', 'valve', 'switch', 'fan', 'light', 'input_boolean'))))),
+        field('background_open', domains('binary_sensor', 'cover', 'valve', 'switch', 'fan', 'light', 'input_boolean')), field('background_style', choice('solid', 'striped'), 'solid')))),
     fold('humidity', 'mdi:water-percent', field('humidity', bool, true), grid('', field('humidity_scale_min', percent), field('humidity_scale_max', percent)),
       grid('humidity_chart', { ...field('min_y_axis', axis, 30), help: 'humidity_min' }, { ...field('max_y_axis', axis, 70), help: 'humidity_max' }),
       grid('', grid('humidity_chart', field('fit_y_data', bool, true)), field('chart_mode', choice('temperature', 'humidity'), 'temperature'))),
@@ -550,6 +551,7 @@ class TempRangeCard extends HTMLElement {
     c.row_gap = gap >= 0 ? Math.min(gap, 200) : undefined;
     c.bar_height = bar > 0 ? Math.min(Math.max(bar, 4), 16) : undefined;
     for (const k of BACKGROUND) c[k] = entityId(config[k]);
+    c.background_style = config.background_style === 'striped' ? 'striped' : 'solid';
     this._hidden.clear();
     // unusable numbers (the editor allows none) fall back to the default
     for (const k of ['scale_min', 'scale_max', 'humidity_scale_min', 'humidity_scale_max', 'hours', 'decimals', 'activity_dot']) {
@@ -1248,7 +1250,7 @@ class TempRangeCard extends HTMLElement {
     const back = picked == null ? this._background() : [rows[picked]];
     const drawBack = (params, api) => {
       const box = params.coordSys;
-      return group(back.flatMap(({ r, runs }) => {
+      return group(back.flatMap(({ r, runs }, n) => {
         const areas = []; // [from, to, colour]; short times are drawn wider than they are: joined where they meet, two on top of each other would be darker
         for (const run of runs) {
           const at = span(api, box, run, 3);
@@ -1256,7 +1258,15 @@ class TempRangeCard extends HTMLElement {
           const [x, w] = at, fill = meaning(run[2], r), last = areas.at(-1);
           if (last?.[2] === fill && x <= last[1]) { last[0] = Math.min(last[0], x); last[1] = Math.max(last[1], x + w); } else areas.push([x, x + w, fill]);
         }
-        return areas.map(([x, end, fill]) => rect(x, box.y, end - x, box.height, 0, { fill, opacity: 0.24 }));
+        const area = ([x, end, fill], opacity) => rect(x, box.y, end - x, box.height, 0, { fill, opacity });
+        if (this._config.background_style !== 'striped') return areas.map((a) => area(a, 0.24));
+        // the same diagonals for all areas, cut out by each; those of the second entity run between those of the first, so both stay visible where they meet
+        const { step, width, opacity, tint } = STRIPES;
+        return areas.flatMap((a) => {
+          const [x, end, stroke] = a; let lines = '';
+          for (let at = box.x + (n * step) / 2 + step * Math.floor((x - box.x) / step - 1); at < end + box.height + step; at += step) lines += `M${at} ${box.y}l${-box.height} ${box.height}`;
+          return [area(a, tint), { type: 'path', shape: { pathData: lines }, style: { fill: 'none', stroke, lineWidth: width, opacity }, clipPath: { type: 'rect', shape: { x, y: box.y, width: end - x, height: box.height } } }];
+        });
       }));
     };
     // no x/y encoding: zooming must not filter them out, and the scale must not count them; no tooltip: they are not readings

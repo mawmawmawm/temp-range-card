@@ -99,8 +99,17 @@ const api = async (route, body, form) => {
     }));
   });
   const shades = (v) => !!v && v.heating.red > 0.9 && v.between.any < 0.3 && v.open.red < 0.1 && v.open.any > 0.9;
-  const behind = async (name) => { await until(name, async () => shades(await shaded()), 10).catch(() => {}); check(name, shades(await shaded()), JSON.stringify(await shaded())); };
-  if (strips) await behind('heating and an open window behind the curves');
+  const behind = async (name, right = shades) => { await until(name, async () => right(await shaded()), 10).catch(() => {}); check(name, right(await shaded()), JSON.stringify(await shaded())); };
+  if (strips) {
+    await behind('heating and an open window behind the curves');
+    // striped: gaps in the colour (soft edges count as coloured), nothing beside it; and solid again
+    const style = (v) => page.evaluate((background_style) => { const c = cards()[4]; c.setConfig({ ...c._config, background_style }); }, v), half = (share) => share > 0.3 && share < 0.85;
+    await style('striped');
+    await behind('the same in stripes', (v) => !!v && half(v.heating.red) && v.between.any < 0.3 && v.open.red < 0.1 && half(v.open.any));
+    if (process.env.TRC_SHOT) await page.locator('temp-range-card').nth(4).screenshot({ path: process.env.TRC_SHOT });
+    await style('solid');
+    await behind('and solid again');
+  }
   const lines = () => page.evaluate(() => lines()), names = (ls) => ls.map((l) => l.row).join();
   const whole = (ls) => names(ls) === 'Bedroom,Living room,Kitchen' && ls.every((l) => l.share > 0.7);
   const pick = () => page.evaluate(() => { const c = cards()[0]; return c._pick == null ? null : c._rows[c._pick].name; });
