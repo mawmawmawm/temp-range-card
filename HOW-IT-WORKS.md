@@ -6,7 +6,7 @@ You don't need any of this to use the card.
 
 - **Min, max, average:** `recorder/statistic_during_period` over the last `hours`, every 5 minutes. In between, the live state and the readings of the last hour widen the range, because the recorder writes statistics with a delay.
 - **Any moment of the day:** `recorder/statistics_during_period` for all sensors of the card, when you first point at the chart, then at most every 5 minutes, sooner after a failed request. A reading is the average of the period of the chart on screen (5 minutes, a day or a week, or the `period` you set). What a row shows while the latest statistics are missing: [README](README.md#any-moment-of-the-day).
-- **Activity strip:** `history/history_during_period` for the `activity_entity` ids, the whole window once, then only what is new.
+- **Activity strip:** `history/history_during_period` for the entities in `activity_entity`, `background_climate` and `background_open`, the whole window once, then only what is new.
 
 ## What the card looks up
 

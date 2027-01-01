@@ -80,13 +80,27 @@ const api = async (route, body, form) => {
   await page.reload(); // now with everything there
 
   phase = 'CARD';
-  await until('cards', () => page.evaluate(() => cards().length === 4), 60);
+  await until('cards', () => page.evaluate(() => cards().length === 5), 60);
   await until('rows with min and max', () => page.evaluate(() => cards().every((c) => !c.shadowRoot.querySelector('.rows.loading') && [...c.shadowRoot.querySelectorAll('.row:not([data-entity$=new_temperature]) :is(.mn, .mx)')].every((x) => /\d/.test(x.textContent)))));
   await until('charts', () => page.evaluate(() => cards().every((c) => all('canvas', c._charts.temp.shadowRoot).length)));
   await sleep(1500); // the curves' animation
   check('no error cards', !(await page.evaluate(() => all('hui-error-card').length)));
   check('rows sorted, lowest first', String(await page.evaluate(() => rowNames())) === 'Bedroom,Office,Living room,Kitchen', await page.evaluate(() => rowNames()));
 
+  // behind the curves without a tap: red while it heats, grey while the window is open, nothing in between. Share of coloured pixels near the plot's top
+  const shaded = () => page.evaluate(() => {
+    const c = cards()[4], strip = c._strips.temp, chart = all('ha-chart-base', c._charts.temp.shadowRoot)[0], canvas = all('canvas', chart.shadowRoot)[0];
+    if (!strip?.box) return null;
+    const k = canvas.width / canvas.getBoundingClientRect().width, { x, y, width } = strip.box, g = canvas.getContext('2d');
+    return Object.fromEntries(Object.entries({ heating: 4.25, between: 2.75, open: 1.5 }).map(([what, h]) => {
+      const at = strip.ec.convertToPixel({ xAxisIndex: 0 }, Date.now() - h * 36e5), d = g.getImageData((at - 5) * k, (y + 4) * k, 10 * k, 12 * k).data; let red = 0, any = 0;
+      for (let p = 0; p < d.length; p += 4) { if (d[p + 3] > 30) any += 1; if (d[p + 3] > 30 && d[p] > d[p + 1] + 60) red += 1; }
+      return [what, { red: red / (d.length / 4), any: any / (d.length / 4), width }];
+    }));
+  });
+  const shades = (v) => !!v && v.heating.red > 0.9 && v.between.any < 0.3 && v.open.red < 0.1 && v.open.any > 0.9;
+  const behind = async (name) => { await until(name, async () => shades(await shaded()), 10).catch(() => {}); check(name, shades(await shaded()), JSON.stringify(await shaded())); };
+  if (strips) await behind('heating and an open window behind the curves');
   const lines = () => page.evaluate(() => lines()), names = (ls) => ls.map((l) => l.row).join();
   const whole = (ls) => names(ls) === 'Bedroom,Living room,Kitchen' && ls.every((l) => l.share > 0.7);
   const pick = () => page.evaluate(() => { const c = cards()[0]; return c._pick == null ? null : c._rows[c._pick].name; });
@@ -296,7 +310,7 @@ const api = async (route, body, form) => {
   await until('°F', async () => inF(await cellar()), 10).catch(() => {});
   check('a sensor changed to °F: reading, min, max and average', inF(await cellar()), JSON.stringify(await cellar()));
   check('rows do not move with it', String(await page.evaluate(() => rowNames())) === 'Bedroom,Office,Living room,Kitchen', await page.evaluate(() => rowNames()));
-  check('all cards still there', await page.evaluate(() => cards().length === 4 && !all('hui-error-card').length));
+  check('all cards still there', await page.evaluate(() => cards().length === 5 && !all('hui-error-card').length));
   check('no errors in the browser', !errors.length, `\n${errors.join('\n')}`);
 
   // very narrow cards: every reading inside its card, nothing on top of each other

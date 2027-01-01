@@ -4,6 +4,15 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 
 ## Unreleased
 
+### New
+- **Heating and an open door behind all curves, without a tap.** `background_climate` shades the chart while a thermostat heats or cools, `background_open` while a door or window is open ([example](EXAMPLES.md#one-thermostat-for-the-whole-house)). For one thermostat that heats the whole house, and for wall tablets. Needs Home Assistant 2026.11 ([#10](https://github.com/mawmawmawm/temp-range-card/issues/10)).
+
+### Editor
+- Chart has two new fields: Heating in the background, Door or window in the background.
+
+### Upgrading
+- No config change needed.
+
 ## [1.0.0](https://github.com/mawmawmawm/temp-range-card/releases/tag/v1.0.0) - 2027-01-01
 
 ### New

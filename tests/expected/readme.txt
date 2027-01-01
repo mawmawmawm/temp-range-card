@@ -1,4 +1,4 @@
-options found: 56
+options found: 58
 without a picture: none
 pictures not taken: none | on no page: none
 panel: 2 pictures | equally high: true | dark like light: true

@@ -270,6 +270,31 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   c = await make({ entities: [{ entity: 'sensor.bath', activity_entity: 'binary_sensor.never' }] });
   console.log('no line, no tap area:', JSON.stringify(c.shadowRoot.querySelector('.hit').style.cssText)); c.remove();
 
+  // behind the chart all the time: one that heats or cools, one that opens; no row needs them
+  Object.assign(states, { 'switch.boiler': s('switch.boiler', 'off') });
+  history['switch.boiler'] = [{ s: 'off', lu: at(25) }, { s: 'on', lu: at(20) }, { s: 'off', lu: at(18) }];
+  const bare = rows.map(({ activity_entity, ...r }) => r);
+  const behind = async (label, config, then = () => {}) => {
+    asked = []; c = await make({ entities: bare, chart: { height: 248 }, ...config }); const ec = bases.at(-1).chart; then(ec);
+    console.log(`background, ${label}:`, kids(ec, 'trc-back')?.join(' ; ') || 'nothing', '| lines below', kids(ec, 'trc-strip')?.length ?? '-', '| height', c.shadowRoot.querySelector('.chart').style.height, '| asked for', asked.flatMap((m) => m.entity_ids).join() || 'nothing'); c.remove(); };
+  await behind('both', { background_climate: 'climate.living', background_open: 'binary_sensor.window' });
+  await behind('climate', { background_climate: 'climate.living' });
+  await behind('open', { background_open: 'binary_sensor.window' });
+  await behind('a boiler, on = heating', { background_climate: 'switch.boiler' });
+  await behind('mode only, its mode counts', { background_climate: 'climate.old' });
+  await behind('unknown entity, not an entity', { background_climate: 'climate.nope', background_open: 7 });
+  await behind('left empty', { background_climate: null, background_open: '' });
+  await behind('a list', { background_open: ['binary_sensor.window', 'switch.boiler'] });
+  await behind('a row has them: its state and colour', { background_climate: 'climate.living', background_open: 'sensor.washer', entities: [{ ...rows[0], activity_state: 'cool' }, { entity: 'sensor.bath', activity_entity: 'sensor.washer', activity_state: 'washing', activity_color: '#9085e9' }] });
+  await behind('a row has it: its shortest time', { background_open: 'binary_sensor.window', entities: [{ ...rows[1], activity_ignore: 2 }] });
+  const mixed = { background_climate: 'switch.boiler', background_open: 'binary_sensor.window', entities: rows };
+  await behind('a row picked instead', mixed, () => names(c)[0].click());
+  await behind('and let go', mixed, () => { names(c)[0].click(); names(c)[0].click(); });
+  await behind('its row hidden', { ...mixed, entities: rows }, () => c._hideRow('sensor.office'));
+  await behind('the door opens now', { background_open: 'binary_sensor.window' }, () => { c.hass = { ...hass, states: { ...states, 'binary_sensor.window': s('binary_sensor.window', 'on', { device_class: 'window' }, NOW - H) } }; });
+  const same2 = async (version) => { asked = []; c = await make({ entities: bare, background_climate: 'climate.living' }, { ...hass, config: { version } }); const n = asked.length; c.remove(); return n; };
+  console.log('background, HA 2026.10.4: history requests', await same2('2026.10.4'), '| 2026.11.0:', await same2('2026.11.0'));
+
   // exactly as without the option: no request, plain names
   const plain = rows.map(({ activity_entity, ...r }) => r);
   asked = []; const a = await make({ entities: plain });

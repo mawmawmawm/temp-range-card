@@ -28,3 +28,10 @@ views:
             show_mean: true
             scale_reverse: true
             entities: [sensor.cellar_temperature, sensor.new_temperature]
+      - cards:
+          - type: custom:temp-range-card
+            title: Background
+            chart: { height: 248 }
+            background_climate: climate.living_room
+            background_open: binary_sensor.bedroom_window
+            entities: [sensor.living_room_temperature, sensor.office_temperature]

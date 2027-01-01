@@ -122,6 +122,21 @@ disposed chart: state change ok | tap ok | total "" | tap area none
 tap area: display: block; left: 52px; top: 173px; width: 240px; height: 32px;
 taps: 0px -> 1 | 0px -> -1 | 10px -> 1 | 15px -> -1 | 16px -> 3 | 21px -> -1 | 32px -> 3 | opened 0
 no line, no tap area: "display: none;"
+background, both: full 40+20@15 #c62f2f/0.24 ; full 160+20@15 #c62f2f/0.24 ; full 220+10@15 #1a8cff/0.24 ; full 240+3@15 #1a8cff/0.24 ; full 200+5@15 #898781/0.24 ; full 260+3@15 #898781/0.24 | lines below 0 | height 248px | asked for climate.living,binary_sensor.window
+background, climate: full 40+20@15 #c62f2f/0.24 ; full 160+20@15 #c62f2f/0.24 ; full 220+10@15 #1a8cff/0.24 ; full 240+3@15 #1a8cff/0.24 | lines below 0 | height 248px | asked for climate.living
+background, open: full 200+5@15 #898781/0.24 ; full 260+3@15 #898781/0.24 | lines below 0 | height 248px | asked for binary_sensor.window
+background, a boiler, on = heating: full 80+20@15 #c62f2f/0.24 | lines below 0 | height 248px | asked for switch.boiler
+background, mode only, its mode counts: full 40+10@15 #c62f2f/0.24 ; full 270+10@15 #c62f2f/0.24 | lines below 0 | height 248px | asked for climate.old
+background, unknown entity, not an entity: nothing | lines below 0 | height 248px | asked for nothing
+background, left empty: nothing | lines below - | height 248px | asked for nothing
+background, a list: nothing | lines below 0 | height 248px | asked for nothing
+background, a row has them: its state and colour: full 220+10@15 #1a8cff/0.24 ; full 240+3@15 #1a8cff/0.24 ; full 180+10@15 #9085e9/0.24 | lines below 11 | height 276px | asked for climate.living,sensor.washer
+background, a row has it: its shortest time: full 200+5@15 #898781/0.24 | lines below 4 | height 265px | asked for binary_sensor.window
+background, a row picked instead: full 40+20@15 #c62f2f/0.24 ; full 160+20@15 #c62f2f/0.24 ; full 220+10@15 #1a8cff/0.24 ; full 240+3@15 #1a8cff/0.24 | lines below 18 | height 276px | asked for climate.living,binary_sensor.window,switch.boiler
+background, and let go: full 80+20@15 #c62f2f/0.24 ; full 200+5@15 #898781/0.24 ; full 260+3@15 #898781/0.24 | lines below 18 | height 276px | asked for climate.living,binary_sensor.window,switch.boiler
+background, its row hidden: full 80+20@15 #c62f2f/0.24 ; full 200+5@15 #898781/0.24 ; full 260+3@15 #898781/0.24 | lines below 18 | height 276px | asked for climate.living,binary_sensor.window,switch.boiler
+background, the door opens now: full 200+5@15 #898781/0.24 ; full 260+3@15 #898781/0.24 ; full 270+10@15 #898781/0.24 | lines below 0 | height 248px | asked for binary_sensor.window
+background, HA 2026.10.4: history requests 0 | 2026.11.0: 1
 option not set: history requests 0 | our series false
 HA without chart-setup: rows as without the option true | name opens sensor.living
 chart refuses the series: rows as without the option true | name opens sensor.living | tries 1

@@ -2,7 +2,7 @@
 
 Every option with YAML and picture (demo data). Tables of all options: [README](README.md#options). Other looks: [STYLES.md](STYLES.md).
 
-- **[Chart and activity](#chart-and-activity):** [Heating and open windows](#heating-and-open-windows) · [CO2 and open windows](#co2-and-open-windows) · [Dryer, washing machine and other states](#dryer-washing-machine-and-other-states) · [Ignore short heating times](#ignore-short-heating-times) · [Thermostats without hvac_action, and Evohome](#thermostats-without-hvac_action-and-evohome) · [Daily min and max since midnight](#daily-min-and-max-since-midnight) · [Chart height and axis](#chart-height-and-axis)
+- **[Chart and activity](#chart-and-activity):** [Heating and open windows](#heating-and-open-windows) · [One thermostat for the whole house](#one-thermostat-for-the-whole-house) · [CO2 and open windows](#co2-and-open-windows) · [Dryer, washing machine and other states](#dryer-washing-machine-and-other-states) · [Ignore short heating times](#ignore-short-heating-times) · [Thermostats without hvac_action, and Evohome](#thermostats-without-hvac_action-and-evohome) · [Daily min and max since midnight](#daily-min-and-max-since-midnight) · [Chart height and axis](#chart-height-and-axis)
 - **[Rows](#rows):** [Names, icons and colours](#names-icons-and-colours) · [Bolder or finer bars](#bolder-or-finer-bars) · [More space between the rows](#more-space-between-the-rows) · [Current reading on the left](#current-reading-on-the-left) · [Hide the min and max numbers](#hide-the-min-and-max-numbers) · [Average per row](#average-per-row) · [Hide a row for a while](#hide-a-row-for-a-while) · [High values on the left](#high-values-on-the-left) · [Sensors by area, floor or label](#sensors-by-area-floor-or-label)
 - **[Layout](#layout):** [On a phone, inside a section](#on-a-phone-inside-a-section) · [On a tablet](#on-a-tablet) · [Without chart, humidity, scale or frame](#without-chart-humidity-scale-or-frame)
 - **[Sensors](#sensors):** [Humidity](#humidity) · [Batteries](#batteries) · [PM2.5, power and other sensors](#pm25-power-and-other-sensors)
@@ -32,6 +32,33 @@ chart:
   max_y_axis: 24
   height: 248
 ```
+
+<br clear="right">
+
+### One thermostat for the whole house
+
+`background_climate` shades the chart while the thermostat heats (red) or cools (blue), `background_open` while a door or window is open (grey). Both are always visible and take one entity each.
+
+<img align="right" width="372" alt="Entrance, study and guest room: red areas behind the curves while the house is heated, grey ones while the front door is open" src="images/background.png">
+
+<!-- picture: background.png -->
+```yaml
+type: custom:temp-range-card
+title: Ground floor
+background_climate: climate.house
+background_open: binary_sensor.front_door
+entities:
+  - entity: sensor.entrance_temperature
+  - entity: sensor.study_temperature
+  - entity: sensor.guest_room_temperature
+chart:
+  min_y_axis: 17
+  max_y_axis: 23
+  height: 248
+```
+
+- A boiler without a thermostat entity: its switch or binary sensor as `background_climate`, on counts as heating.
+- With the same entity as a row's `activity_entity`, that row's `activity_state`, `activity_color` and `activity_ignore` count here as well.
 
 <br clear="right">
 

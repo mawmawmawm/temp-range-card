@@ -121,10 +121,12 @@
     'sensor.tank_top_temperature': ['switch.boiler_pump', { on: [[3, 4.6], [13.8, 15.8]] }],
     'sensor.office_co2': ['binary_sensor.office_window', { on: [[12.6, 12.9], [17.9, 18.5]] }],
   };
+  // one thermostat for the whole house, and its front door
+  const HOUSE = { heating: [[5.6, 7.4], [11.3, 12.1], [16.4, 18.3], [20.9, 21.5]] }, DOOR = { on: [[7.5, 7.7], [12.2, 12.5], [13.1, 13.3], [15.6, 15.9], [16.9, 17.3], [17.7, 18], [21.1, 21.25]] };
   // two days in minutes, the second one shown; step(hour, active(kind)) returns the reading
-  const simulate = (id, step, digits, noise) => {
+  const simulate = (id, step, digits, noise, runs = ACTIVITY[id]?.[1] || {}) => {
     const k = id.replace('_temperature', ''); let n = 0, sd = 11 + k.length * 97 + k.charCodeAt(9); const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    const runs = ACTIVITY[id]?.[1] || {}, on = (h) => (kind) => (runs[kind] || []).some(([a, b]) => h >= a && h < b), out = [];
+    const on = (h) => (kind) => (runs[kind] || []).some(([a, b]) => h >= a && h < b), out = [];
     for (let t = times[0] - 864e5; t <= end; t += 60000) {
       const h = hourOf(t), v = step(h, on(h));
       if (t >= times[0] && (t - times[0]) % dt === 0) { n = n * 0.85 + (r() - 0.5) * noise; out.push(+(v + n).toFixed(digits)); }
@@ -158,6 +160,11 @@
       'sensor.kids_temperature': room({ start: 20.3, rest: 19.5, hold: 7, drop: 2.3, extra: (h) => (asleep(20, 7)(h) ? 0.2 : 0.1) }),
     };
     for (const [id, step] of Object.entries(T)) R[id][1] = simulate(id, step, 2, 0.06);
+    Object.assign(X, {
+      'sensor.entrance_temperature': ['Entrance', simulate('sensor.entrance_temperature', room({ start: 20, rest: 18.6, gain: 1.5, hold: 6, drop: 2.6 }), 2, 0.06, { ...HOUSE, ...DOOR })],
+      'sensor.study_temperature': ['Study', simulate('sensor.study_temperature', room({ start: 21.6, rest: 20, gain: 1.1 }), 2, 0.06, HOUSE)],
+      'sensor.guest_room_temperature': ['Guest room', simulate('sensor.guest_room_temperature', room({ start: 19.6, rest: 18, gain: 1 }), 2, 0.06, HOUSE)],
+    });
   }
   const all = { ...R, ...O, ...X };
   const unit = params.get('unit') === 'F' ? '°F' : '°C'; // &unit=F
@@ -247,7 +254,7 @@
   entities['sensor.bedroom_valve_temperature'] = { entity_id: 'sensor.bedroom_valve_temperature', area_id: 'bedroom' };
 
   const history = {};
-  for (const [act, on] of Object.values(ACTIVITY)) {
+  for (const [act, on] of [...Object.values(ACTIVITY), ['climate.house', HOUSE], ['binary_sensor.front_door', DOOR]]) {
     const climate = act.startsWith('climate.'), row = (v, t) => (climate ? { s: 'auto', a: { hvac_action: v || 'idle' }, lu: t / 1000 } : { s: v || 'off', lu: t / 1000 });
     const midnight = new Date(end).setHours(0, 0, 0, 0), at = (h) => { const t = midnight + h * 36e5; return t > end ? t - 864e5 : t; };
     history[act] = [row(null, times[0] - 36e5), ...Object.entries(on).flatMap(([v, runs]) => runs.flatMap(([a, b]) => [row(v, at(a)), row(null, at(b))]))].sort((a, b) => a.lu - b.lu);
