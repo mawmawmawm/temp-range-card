@@ -40,6 +40,12 @@ cmp released.js rebuilt.js && echo same
 
 [`bin/minify`](bin/minify) is terser with a fixed version and options. The tests run on its result as well, on GitHub with every push.
 
+From 1.1 on, GitHub builds the file from the tag as well and signs the result (a build attestation). [GitHub's command line tool](https://cli.github.com) checks a download against it, with your version in the last part:
+
+```sh
+gh attestation verify temp-range-card.js --repo mawmawmawm/temp-range-card --source-ref refs/tags/v1.1.0
+```
+
 Up to 1.0.0-beta.3 it is the tag's file as it is.
 
 ## Past reports

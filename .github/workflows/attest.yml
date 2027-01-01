@@ -1,0 +1,44 @@
+# Builds the file a release carries from the version tag and signs that it did (SECURITY.md, "The released file").
+# The release itself is made by hand, with the same bytes. Pushes that change the build run the first job only.
+name: Build attestation
+
+on:
+  push:
+    tags: ['v*']
+    branches: ['**']
+    paths: [bin/minify, .github/workflows/attest.yml] # counts for branches only, tags always run
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      digest: ${{ steps.minify.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - id: minify
+        run: |
+          bin/minify temp-range-card.js "$RUNNER_TEMP/temp-range-card.js"
+          digest=$(sha256sum "$RUNNER_TEMP/temp-range-card.js" | cut -d ' ' -f 1)
+          echo "digest=sha256:$digest" | tee -a "$GITHUB_OUTPUT"
+
+  # apart from the build: only this job may sign, and nothing from npm runs in it
+  attest:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/attest@v4
+        with:
+          subject-name: temp-range-card.js
+          subject-digest: ${{ needs.build.outputs.digest }}
