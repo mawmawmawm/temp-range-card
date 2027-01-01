@@ -6,7 +6,7 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 
 ### New
 - **Heating and an open door behind all curves, without a tap.** `background_climate` shades the chart while a thermostat heats or cools, `background_open` while a door or window is open ([example](EXAMPLES.md#one-thermostat-for-the-whole-house)). For one thermostat that heats the whole house, and for wall tablets. Needs Home Assistant 2026.11 ([#10](https://github.com/mawmawmawm/temp-range-card/issues/10)).
-- `activity_shading: striped` draws the times behind the curves as diagonal stripes instead of solid areas, also those of a row you tap.
+- `activity_shading` draws the times behind the curves as diagonal stripes instead of solid areas, also those of a row you tap: `striped`, `striped_wide` or `striped_fine` ([example](EXAMPLES.md#striped-shading)).
 - **Build attestation:** GitHub builds the released file from the tag as well and signs the result, so one command checks that a download comes from this source ([how](SECURITY.md#the-released-file)).
 
 ### Fixed

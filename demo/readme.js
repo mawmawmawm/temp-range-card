@@ -1,7 +1,7 @@
 // Takes the pictures of README.md, EXAMPLES.md and STYLES.md from the YAML next to them, so that a picture always shows what its code does.
 //   node demo/readme.js <dir with node_modules/{playwright,js-yaml}> [picture name …]
 // A picture's code block has a line before it: <!-- picture: strip.png width=380 pick=2 -->
-// (options are the demo page's parameters: theme, pick, hide, unit, width, annotate, tall, mean, at, hand, bg; until=word ends the code before the CSS comment with that word, without=word leaves out the sensors with that word in their id). Every other YAML block is only tried.
+// (options are the demo page's parameters: theme, pick, hide, unit, width, annotate, tall, mean, at, hand, bg; until=word ends the code before the CSS comment with that word, without=word leaves out the sensors with that word in their id, activity_shading=value replaces the code's). Every other YAML block is only tried.
 // A theme's variables are shown on the card of another picture (card=comfort.png) or on the one after them, below a ---
 // A .gif moves the hand of &hand along the chart, or with annotate=tap from row to row (TOUR); it needs ffmpeg.
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process');
@@ -83,6 +83,7 @@ const blocks = [...text.matchAll(/((?:<!-- picture: .+? -->\n+)*)```yaml\n([\s\S
       const errors = []; page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => (m.type() === 'error' || m.text().startsWith('temp-range-card')) && errors.push(m.text()));
       const docs = yaml.loadAll(job.options.until ? job.code.split(new RegExp(`\\n *\\/\\* ${job.options.until}`))[0] : job.code), loaded = docs[0], on = job.options.card && blocks.find((b) => b.pictures.some((p) => p.name === job.options.card));
       const config = docs[1] || (on ? yaml.load(on.code) : loaded); if (job.options.without) config.entities = config.entities.filter((e) => !e.entity.includes(job.options.without));
+      if (job.options.activity_shading) config.activity_shading = job.options.activity_shading;
       const theme = on || docs[1] ? Object.values(loaded)[0] : {}, label = job.name || JSON.stringify(config).slice(0, 70);
       await page.goto(`file://${__dirname}/index.html?${new URLSearchParams({ ...job.options, config: JSON.stringify(config), vars: JSON.stringify(theme) })}`);
       await page.waitForTimeout(job.options.annotate ? 1600 : config.card_mod || config.cards?.some((c) => c.card_mod) ? 2500 : 900);

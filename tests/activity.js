@@ -55,7 +55,7 @@ const hass = { config: { version: '2026.12.1' }, states, entities: {}, devices: 
 const make = async (config, h = hass) => { const c = w.document.createElement('temp-range-card'); w.document.body.appendChild(c); c.opened = []; c.addEventListener('hass-more-info', (e) => c.opened.push(e.detail.entityId)); c.setConfig(config); c.hass = h; await settle(); return c; };
 // the picked row's total: icon (or the entity's own for that state), colour, text
 const total = (c) => [...c.shadowRoot.querySelectorAll('.total > span')].map((x) => { const i = x.firstChild; return `[${i.getAttribute('icon') || `own icon of ${i.stateObj.entity_id} when ${i.stateValue}`} ${i.style.color}] ${x.querySelector('.word').textContent} ${x.lastChild.textContent}`; }).join(' + ');
-const kids = (ec, id) => ec.get(id)?.out.children.map((k) => (k.type === 'path' ? `stripes ${Math.floor(k.clipPath.shape.x)}+${Math.round(k.clipPath.shape.width)}@${k.clipPath.shape.y} ${k.style.stroke}/${k.style.opacity}, first at ${k.shape.pathData.match(/^M([\d.-]+)/)[1]}, ${k.shape.pathData.split('M').length - 1} lines` : `${k.style.stroke ? 'border' : k.shape.height === 2 ? 'rest' : 'full'} ${Math.floor(k.shape.x)}+${Math.round(k.shape.width) + (k.style.stroke ? 1 : 0)}@${k.shape.y} ${k.style.stroke || k.style.fill}/${k.style.opacity}`));
+const kids = (ec, id) => ec.get(id)?.out.children.map((k) => (k.type === 'path' ? `stripes ${Math.floor(k.clipPath.shape.x)}+${Math.round(k.clipPath.shape.width)}@${k.clipPath.shape.y} ${k.style.stroke}/${k.style.opacity}, ${k.style.lineWidth} px, first at ${k.shape.pathData.match(/^M([\d.-]+)/)[1]}, ${k.shape.pathData.split('M').length - 1} lines` : `${k.style.stroke ? 'border' : k.shape.height === 2 ? 'rest' : 'full'} ${Math.floor(k.shape.x)}+${Math.round(k.shape.width) + (k.style.stroke ? 1 : 0)}@${k.shape.y} ${k.style.stroke || k.style.fill}/${k.style.opacity}`));
 const names = (c) => [...c.shadowRoot.querySelectorAll('.name')];
 let plot = 240; // px, the chart's width without the axis
 const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'climate.living' }, { entity: 'sensor.office', color: '#222222', activity_entity: 'binary_sensor.window' }, { entity: 'sensor.plain', color: '#333333' }];
@@ -304,7 +304,9 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   await behind('striped', { ...both, activity_shading: 'striped' });
   await behind("striped, the door's row picked: its stripes stay in place", { ...both, activity_shading: 'striped', entities: [{ entity: 'sensor.office', activity_entity: both.background_open }] }, () => names(c)[0].click());
   await behind('striped, a row picked', { ...mixed, activity_shading: 'striped' }, () => names(c)[0].click());
-  await behind('an unknown style is solid', { ...both, activity_shading: 'dots' });
+  await behind('striped_wide', { ...both, activity_shading: 'striped_wide' });
+  await behind('striped_fine', { ...both, activity_shading: 'striped_fine' });
+  for (const wrong of ['dots', 'constructor', true]) await behind(`unknown shading ${JSON.stringify(wrong)} is solid`, { ...both, activity_shading: wrong });
   const same2 = async (version) => { asked = []; c = await make({ entities: bare, background_climate: 'climate.living' }, { ...hass, config: { version } }); const n = asked.length; c.remove(); return n; };
   console.log('background, HA 2026.10.4: history requests', await same2('2026.10.4'), '| 2026.11.0:', await same2('2026.11.0'));
 

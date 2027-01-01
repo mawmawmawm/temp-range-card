@@ -104,8 +104,10 @@ const api = async (route, body, form) => {
     await behind('heating and an open window behind the curves');
     // striped: gaps in the colour (soft edges count as coloured), nothing beside it; and solid again
     const style = (v) => page.evaluate((activity_shading) => { const c = cards()[4]; c.setConfig({ ...c._config, activity_shading }); }, v), half = (share) => share > 0.3 && share < 0.85;
-    await style('striped');
-    await behind('the same in stripes', (v) => !!v && half(v.heating.red) && v.between.any < 0.3 && v.open.red < 0.1 && half(v.open.any));
+    for (const stripes of ['striped_wide', 'striped_fine', 'striped']) {
+      await style(stripes);
+      await behind(`the same, ${stripes}`, (v) => !!v && half(v.heating.red) && v.between.any < 0.3 && v.open.red < 0.1 && half(v.open.any));
+    }
     if (process.env.TRC_SHOT) await page.locator('temp-range-card').nth(4).screenshot({ path: process.env.TRC_SHOT });
     await style('solid');
     await behind('and solid again');

@@ -34,7 +34,12 @@ const NO_STATE = [null, 'unavailable', 'unknown'];
 const drawsStrip = (hass) => { const [y, m] = String(hass?.config?.version || '').split('.').map(Number); return y > 2026 || (y === 2026 && m >= 11); };
 const STRIP = { top: 6, line: 8, gap: 3, rest: 2, pill: 12, inset: 2 }; // px; line = height of a pill and size of a dot, rest = the line between them, inset = border + air around the filling
 const BACKGROUND = ['background_climate', 'background_open']; // one entity each: with more the curves get lost
-const STRIPES = { step: 6, width: 2, opacity: 0.36, tint: 0.1 }; // activity_shading: striped; px from stripe to stripe, the tint between them keeps short times in one piece
+// activity_shading, all but solid: px from stripe to stripe and across one; the tint between them keeps short times in one piece
+const STRIPES = {
+  striped: { step: 6, width: 2, opacity: 0.36, tint: 0.1 },
+  striped_wide: { step: 10, width: 3.5, opacity: 0.32, tint: 0.1 },
+  striped_fine: { step: 4, width: 1, opacity: 0.5, tint: 0.1 },
+};
 const stripRoom = (lines) => (lines ? STRIP.top + lines * (STRIP.line + STRIP.gap) : 0);
 // climate: what it does (hvac_action); without one it only says that it is switched on ('mode heat')
 const MODES = { heat: 'heating', cool: 'cooling' };
@@ -190,7 +195,7 @@ const I18N = {
       min_entity: ['Min sensor'], max_entity: ['Max sensor'],
     },
     options: {
-      temperature: 'Temperature', humidity: 'Humidity', battery: 'Battery', carbon_dioxide: 'CO2', pm25: 'PM2.5', name: 'Name', icon: 'Icon', both: 'Icon and name', solid: 'Solid', striped: 'Striped',
+      temperature: 'Temperature', humidity: 'Humidity', battery: 'Battery', carbon_dioxide: 'CO2', pm25: 'PM2.5', name: 'Name', icon: 'Icon', both: 'Icon and name', solid: 'Solid', striped: 'Striped', striped_wide: 'Striped, wide', striped_fine: 'Striped, fine',
       end: 'At the end', start: 'Next to the name', lowest: 'Lowest first', highest: 'Highest first', '5minute': '5 minutes', hour: 'Hour', day: 'Day', week: 'Week', month: 'Month',
     },
     titles: { auto: 'Add sensors by area, floor or label', card: 'Card', rows: 'Rows', chart: 'Chart', activity: 'Activity: heating, doors, windows',
@@ -285,7 +290,7 @@ const I18N = {
       min_entity: ['Min-Sensor'], max_entity: ['Max-Sensor'],
     },
     options: {
-      temperature: 'Temperatur', humidity: 'Luftfeuchtigkeit', battery: 'Batterie', icon: 'Symbol', both: 'Symbol und Name', end: 'Am Ende', start: 'Neben dem Namen', solid: 'Einfarbig', striped: 'Gestreift',
+      temperature: 'Temperatur', humidity: 'Luftfeuchtigkeit', battery: 'Batterie', icon: 'Symbol', both: 'Symbol und Name', end: 'Am Ende', start: 'Neben dem Namen', solid: 'Einfarbig', striped: 'Gestreift', striped_wide: 'Gestreift, breit', striped_fine: 'Gestreift, fein',
       lowest: 'Niedrigster zuerst', highest: 'Höchster zuerst', '5minute': '5 Minuten', hour: 'Stunde', day: 'Tag', week: 'Woche', month: 'Monat',
     },
     titles: { auto: 'Sensoren nach Bereich, Etage oder Label', card: 'Karte', rows: 'Zeilen', chart: 'Diagramm', activity: 'Aktivität: Heizung, Türen, Fenster',
@@ -372,7 +377,7 @@ const formSchema = (l) => {
     fold('activity', 'mdi:radiator', field('activity_about', { constant: { value: '', label: tx(l, 'titles', 'activity_about') } }),
       grid('', ifChart(field('background_climate', domains('climate', 'switch', 'binary_sensor', 'input_boolean'))),
         ifChart(field('background_open', domains('binary_sensor', 'cover', 'valve', 'switch', 'fan', 'light', 'input_boolean')))),
-      grid('', ifChart(field('activity_shading', choice('solid', 'striped'), 'solid')), ifChart(field('activity_dot', box({ min: 0, max: 1440 }, 'min'))))),
+      grid('', ifChart(field('activity_shading', choice('solid', ...Object.keys(STRIPES)), 'solid')), ifChart(field('activity_dot', box({ min: 0, max: 1440 }, 'min'))))),
     fold('humidity', 'mdi:water-percent', field('humidity', bool, true), grid('', field('humidity_scale_min', percent), field('humidity_scale_max', percent)),
       grid('humidity_chart', { ...field('min_y_axis', axis, 30), help: 'humidity_min' }, { ...field('max_y_axis', axis, 70), help: 'humidity_max' }),
       grid('', grid('humidity_chart', field('fit_y_data', bool, true)), field('chart_mode', choice('temperature', 'humidity'), 'temperature'))),
@@ -556,7 +561,7 @@ class TempRangeCard extends HTMLElement {
     c.row_gap = gap >= 0 ? Math.min(gap, 200) : undefined;
     c.bar_height = bar > 0 ? Math.min(Math.max(bar, 4), 16) : undefined;
     for (const k of BACKGROUND) c[k] = entityId(config[k]);
-    c.activity_shading = config.activity_shading === 'striped' ? 'striped' : 'solid';
+    c.activity_shading = own(STRIPES, config.activity_shading) ? config.activity_shading : 'solid';
     this._hidden.clear();
     // unusable numbers (the editor allows none) fall back to the default
     for (const k of ['scale_min', 'scale_max', 'humidity_scale_min', 'humidity_scale_max', 'hours', 'decimals', 'activity_dot']) {
@@ -1267,9 +1272,10 @@ class TempRangeCard extends HTMLElement {
           if (last?.[2] === fill && x <= last[1]) { last[0] = Math.min(last[0], x); last[1] = Math.max(last[1], x + w); } else areas.push([x, x + w, fill]);
         }
         const area = ([x, end, fill], opacity) => rect(x, box.y, end - x, box.height, 0, { fill, opacity });
-        if (this._config.activity_shading !== 'striped') return areas.map((a) => area(a, 0.24));
+        const stripes = STRIPES[this._config.activity_shading];
+        if (!stripes) return areas.map((a) => area(a, 0.24));
         // the same diagonals for all areas, cut out by each; those of background_open run between the others, so both stay visible where they meet; also when its row is picked, else they would jump
-        const { step, width, opacity, tint } = STRIPES, shift = r.activity_entity === this._config.background_open ? step / 2 : 0;
+        const { step, width, opacity, tint } = stripes, shift = r.activity_entity === this._config.background_open ? step / 2 : 0;
         return areas.flatMap((a) => {
           const [x, end, stroke] = a; let lines = '';
           for (let at = box.x + shift + step * Math.floor((x - box.x) / step - 1); at < end + box.height + step; at += step) lines += `M${at} ${box.y}l${-box.height} ${box.height}`;

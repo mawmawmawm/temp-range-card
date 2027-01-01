@@ -2,7 +2,7 @@
 
 Every option with YAML and picture (demo data). Tables of all options: [README](README.md#options). Other looks: [STYLES.md](STYLES.md).
 
-- **[Chart and activity](#chart-and-activity):** [Heating and open windows](#heating-and-open-windows) · [One thermostat for the whole house](#one-thermostat-for-the-whole-house) · [CO2 and open windows](#co2-and-open-windows) · [Dryer, washing machine and other states](#dryer-washing-machine-and-other-states) · [Ignore short heating times](#ignore-short-heating-times) · [Thermostats without hvac_action, and Evohome](#thermostats-without-hvac_action-and-evohome) · [Daily min and max since midnight](#daily-min-and-max-since-midnight) · [Chart height and axis](#chart-height-and-axis)
+- **[Chart and activity](#chart-and-activity):** [Heating and open windows](#heating-and-open-windows) · [One thermostat for the whole house](#one-thermostat-for-the-whole-house) · [Striped shading](#striped-shading) · [CO2 and open windows](#co2-and-open-windows) · [Dryer, washing machine and other states](#dryer-washing-machine-and-other-states) · [Ignore short heating times](#ignore-short-heating-times) · [Thermostats without hvac_action, and Evohome](#thermostats-without-hvac_action-and-evohome) · [Daily min and max since midnight](#daily-min-and-max-since-midnight) · [Chart height and axis](#chart-height-and-axis)
 - **[Rows](#rows):** [Names, icons and colours](#names-icons-and-colours) · [Bolder or finer bars](#bolder-or-finer-bars) · [More space between the rows](#more-space-between-the-rows) · [Current reading on the left](#current-reading-on-the-left) · [Hide the min and max numbers](#hide-the-min-and-max-numbers) · [Average per row](#average-per-row) · [Hide a row for a while](#hide-a-row-for-a-while) · [High values on the left](#high-values-on-the-left) · [Sensors by area, floor or label](#sensors-by-area-floor-or-label)
 - **[Layout](#layout):** [On a phone, inside a section](#on-a-phone-inside-a-section) · [On a tablet](#on-a-tablet) · [Without chart, humidity, scale or frame](#without-chart-humidity-scale-or-frame)
 - **[Sensors](#sensors):** [Humidity](#humidity) · [Batteries](#batteries) · [PM2.5, power and other sensors](#pm25-power-and-other-sensors)
@@ -58,13 +58,40 @@ chart:
 ```
 
 - A boiler without a thermostat entity: its switch or binary sensor as `background_climate`, on counts as heating.
-- `activity_shading: striped` draws stripes instead. While the door is open and the heating on, both colours alternate.
+- [Stripes](#striped-shading) instead of solid areas: `activity_shading`.
 - Several windows: a binary sensor group (Settings → Devices & services → Helpers) as `background_open`, open while one of them is.
 - A thermostat [without `hvac_action`](#thermostats-without-hvac_action-and-evohome) shades in the neutral colour while it is switched on.
 - Short times are drawn at least 3 px wide, about 15 minutes on a phone at 24 h.
 - With the same entity as a row's `activity_entity`, that row's `activity_state`, `activity_color` and `activity_ignore` count here as well; with several such rows, what they have in common.
 
 <br clear="right">
+
+### Striped shading
+
+`activity_shading` draws the times behind the curves as diagonal stripes, also those of a row you tap. While the door is open and the heating on, both colours alternate.
+
+<!-- picture: striped.png -->
+<!-- picture: striped-wide.png activity_shading=striped_wide -->
+<!-- picture: striped-fine.png activity_shading=striped_fine -->
+```yaml
+type: custom:temp-range-card
+background_climate: climate.house
+background_open: binary_sensor.front_door
+activity_shading: striped
+entities:
+  - entity: sensor.entrance_temperature
+chart:
+  min_y_axis: 18
+  max_y_axis: 22
+  height: 248
+```
+
+| `striped` | `striped_wide` | `striped_fine` |
+|---|---|---|
+| <img alt="Red stripes while the house is heated, grey ones while the front door is open" src="images/striped.png"> | <img alt="The same with wide stripes" src="images/striped-wide.png"> | <img alt="The same with fine stripes" src="images/striped-fine.png"> |
+
+- `striped_wide` is for wide cards and wall tablets; on a phone, short times break up into dashes.
+- `solid` is the default.
 
 ### CO2 and open windows
 

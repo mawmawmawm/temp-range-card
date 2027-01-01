@@ -259,7 +259,7 @@ For the whole card (a row's own options are under [Sensors](#sensors)):
 |---|---|---|
 | `background_climate` | – | thermostat, or the switch of a boiler: the chart is [shaded](EXAMPLES.md#one-thermostat-for-the-whole-house) while it heats (red) or cools (blue) |
 | `background_open` | – | door, window or switch, or a group of them: the chart is shaded grey while it is open or on |
-| `activity_shading` | `solid` | `striped`: the times behind the curves as diagonal stripes, always visible or after a tap |
+| `activity_shading` | `solid` | `striped`, `striped_wide` or `striped_fine`: the times behind the curves as [diagonal stripes](EXAMPLES.md#striped-shading), always visible or after a tap |
 | `activity_dot` | 30 on a 24 h window, less on a wide card | minutes: shorter times on the lines show as a dot, longer ones as a pill |
 
 - **Tap** a line or the row's name for its times behind the curve and their total. The rest of the row opens the sensor.
