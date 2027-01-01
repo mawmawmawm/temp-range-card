@@ -1248,10 +1248,16 @@ class TempRangeCard extends HTMLElement {
     const back = picked == null ? this._background() : [rows[picked]];
     const drawBack = (params, api) => {
       const box = params.coordSys;
-      return group(back.flatMap(({ r, runs }) => runs.flatMap((run) => {
-        const at = span(api, box, run, 3);
-        return at ? [rect(at[0], box.y, at[1], box.height, 0, { fill: meaning(run[2], r), opacity: 0.24 })] : [];
-      })));
+      return group(back.flatMap(({ r, runs }) => {
+        const areas = []; // [from, to, colour]; short times are drawn wider than they are: joined where they meet, two on top of each other would be darker
+        for (const run of runs) {
+          const at = span(api, box, run, 3);
+          if (!at) continue;
+          const [x, w] = at, fill = meaning(run[2], r), last = areas.at(-1);
+          if (last?.[2] === fill && x <= last[1]) { last[0] = Math.min(last[0], x); last[1] = Math.max(last[1], x + w); } else areas.push([x, x + w, fill]);
+        }
+        return areas.map(([x, end, fill]) => rect(x, box.y, end - x, box.height, 0, { fill, opacity: 0.24 }));
+      }));
     };
     // no x/y encoding: zooming must not filter them out, and the scale must not count them; no tooltip: they are not readings
     const own = { type: 'custom', silent: true, animation: false, tooltip: { show: false }, encode: { x: -1, y: -1 }, data: [[0]] };

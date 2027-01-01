@@ -292,6 +292,9 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   await behind('and let go', mixed, () => { names(c)[0].click(); names(c)[0].click(); });
   await behind('its row hidden', { ...mixed, entities: rows }, () => c._hideRow('sensor.office'));
   await behind('the door opens now', { background_open: 'binary_sensor.window' }, () => { c.hass = { ...hass, states: { ...states, 'binary_sensor.window': s('binary_sensor.window', 'on', { device_class: 'window' }, NOW - H) } }; });
+  // a minute is less than a pixel: drawn 3 px wide, and joined with its neighbours instead of lying on top of them
+  states['switch.relay'] = s('switch.relay', 'off'); history['switch.relay'] = [{ s: 'off', lu: at(25) }, ...[[20, 60], [18.9, 1], [18.8, 1], [18.7, 60], [10, 1], [9, 1]].flatMap(([h, min]) => [{ s: 'on', lu: at(h) }, { s: 'off', lu: at(h - min / 60) }])];
+  await behind('short times side by side', { background_climate: 'switch.relay' });
   const same2 = async (version) => { asked = []; c = await make({ entities: bare, background_climate: 'climate.living' }, { ...hass, config: { version } }); const n = asked.length; c.remove(); return n; };
   console.log('background, HA 2026.10.4: history requests', await same2('2026.10.4'), '| 2026.11.0:', await same2('2026.11.0'));
 
