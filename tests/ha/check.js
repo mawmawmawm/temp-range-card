@@ -93,20 +93,21 @@ const api = async (route, body, form) => {
     if (!strip?.box) return null;
     const k = canvas.width / canvas.getBoundingClientRect().width, { x, y, width } = strip.box, g = canvas.getContext('2d');
     return Object.fromEntries(Object.entries({ heating: 4.25, between: 2.75, open: 1.5 }).map(([what, h]) => {
-      const at = strip.ec.convertToPixel({ xAxisIndex: 0 }, Date.now() - h * 36e5), d = g.getImageData((at - 5) * k, (y + 4) * k, 10 * k, 12 * k).data; let red = 0, any = 0;
-      for (let p = 0; p < d.length; p += 4) { if (d[p + 3] > 30) any += 1; if (d[p + 3] > 30 && d[p] > d[p + 1] + 60) red += 1; }
-      return [what, { red: red / (d.length / 4), any: any / (d.length / 4), width }];
+      const at = strip.ec.convertToPixel({ xAxisIndex: 0 }, Date.now() - h * 36e5), d = g.getImageData((at - 3) * k, (y + 4) * k, 6 * k, 12 * k).data; let red = 0, any = 0, low = 255, high = 0;
+      for (let p = 0; p < d.length; p += 4) { low = Math.min(low, d[p + 3]); high = Math.max(high, d[p + 3]); if (d[p + 3] > 30) any += 1; if (d[p + 3] > 30 && d[p] > d[p + 1] + 60) red += 1; }
+      return [what, { red: red / (d.length / 4), any: any / (d.length / 4), low, high, width }];
     }));
   });
-  const shades = (v) => !!v && v.heating.red > 0.9 && v.between.any < 0.3 && v.open.red < 0.1 && v.open.any > 0.9;
+  const lined = ({ low, high }) => low > 15 && high - low > 40;
+  const shades = (v) => !!v && v.heating.red > 0.9 && v.between.any < 0.3 && v.open.red < 0.1 && v.open.any > 0.9 && !lined(v.heating) && !lined(v.open);
   const behind = async (name, right = shades) => { await until(name, async () => right(await shaded()), 10).catch(() => {}); check(name, right(await shaded()), JSON.stringify(await shaded())); };
   if (strips) {
     await behind('heating and an open window behind the curves');
-    // striped: gaps in the colour (soft edges count as coloured; the fine ones are 1 px in 4), nothing beside it; and solid again
-    const style = (v) => page.evaluate((activity_shading) => { const c = cards()[4]; c.setConfig({ ...c._config, activity_shading }); }, v), half = (share) => share > 0.2 && share < 0.85;
+    // striped: a tint everywhere and much darker lines on it, nothing beside it; and solid again. Not by the share of coloured pixels: it depends on where the soft edges fall
+    const style = (v) => page.evaluate((activity_shading) => { const c = cards()[4]; c.setConfig({ ...c._config, activity_shading }); }, v);
     for (const stripes of ['striped_wide', 'striped_fine', 'striped']) {
       await style(stripes);
-      await behind(`the same, ${stripes}`, (v) => !!v && half(v.heating.red) && v.between.any < 0.3 && v.open.red < 0.1 && half(v.open.any));
+      await behind(`the same, ${stripes}`, (v) => !!v && lined(v.heating) && v.heating.red > 0.2 && v.between.any < 0.3 && v.open.red < 0.1 && lined(v.open));
     }
     if (process.env.TRC_SHOT) await page.locator('temp-range-card').nth(4).screenshot({ path: process.env.TRC_SHOT });
     await style('solid');
