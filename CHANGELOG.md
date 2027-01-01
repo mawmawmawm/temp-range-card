@@ -4,6 +4,8 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 
 ## Unreleased
 
+## [1.0.0](https://github.com/mawmawmawm/temp-range-card/releases/tag/v1.0.0) - 2027-01-01
+
 ### New
 - **The rows follow the chart.** Move the mouse along it, or drag a finger sideways, and every row shows that moment, with the time above the line ([any moment of the day](README.md#any-moment-of-the-day)). This replaces the tooltip over the curves. Needs Home Assistant 2026.11; older versions keep their tooltip.
 - **Hide a row for a while.** Hold it for half a second, or right-click it (two fingers on a trackpad): it fades, its curve goes, and chart and bars scale to the other rows. A tap brings it back ([hide a row](README.md#hide-a-row-for-a-while)). `hidden_opacity` sets how much of the row is left, `hold_to_hide: false` turns it off.
