@@ -296,9 +296,9 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   states['switch.relay'] = s('switch.relay', 'off'); history['switch.relay'] = [{ s: 'off', lu: at(25) }, ...[[20, 60], [18.9, 1], [18.8, 1], [18.7, 60], [10, 1], [9, 1]].flatMap(([h, min]) => [{ s: 'on', lu: at(h) }, { s: 'off', lu: at(h - min / 60) }])];
   await behind('short times side by side', { background_climate: 'switch.relay' });
   const both = { background_climate: 'climate.living', background_open: 'binary_sensor.window' };
-  await behind('striped', { ...both, background_style: 'striped' });
-  await behind('striped, a row picked', { ...mixed, background_style: 'striped' }, () => names(c)[0].click());
-  await behind('an unknown style is solid', { ...both, background_style: 'dots' });
+  await behind('striped', { ...both, activity_shading: 'striped' });
+  await behind('striped, a row picked', { ...mixed, activity_shading: 'striped' }, () => names(c)[0].click());
+  await behind('an unknown style is solid', { ...both, activity_shading: 'dots' });
   const same2 = async (version) => { asked = []; c = await make({ entities: bare, background_climate: 'climate.living' }, { ...hass, config: { version } }); const n = asked.length; c.remove(); return n; };
   console.log('background, HA 2026.10.4: history requests', await same2('2026.10.4'), '| 2026.11.0:', await same2('2026.11.0'));
 

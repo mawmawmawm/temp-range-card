@@ -34,7 +34,7 @@ const NO_STATE = [null, 'unavailable', 'unknown'];
 const drawsStrip = (hass) => { const [y, m] = String(hass?.config?.version || '').split('.').map(Number); return y > 2026 || (y === 2026 && m >= 11); };
 const STRIP = { top: 6, line: 8, gap: 3, rest: 2, pill: 12, inset: 2 }; // px; line = height of a pill and size of a dot, rest = the line between them, inset = border + air around the filling
 const BACKGROUND = ['background_climate', 'background_open']; // one entity each: with more the curves get lost
-const STRIPES = { step: 6, width: 2, opacity: 0.36, tint: 0.1 }; // background_style: striped; px from stripe to stripe, the tint between them keeps short times in one piece
+const STRIPES = { step: 6, width: 2, opacity: 0.36, tint: 0.1 }; // activity_shading: striped; px from stripe to stripe, the tint between them keeps short times in one piece
 const stripRoom = (lines) => (lines ? STRIP.top + lines * (STRIP.line + STRIP.gap) : 0);
 // climate: what it does (hvac_action); without one it only says that it is switched on ('mode heat')
 const MODES = { heat: 'heating', cool: 'cooling' };
@@ -135,7 +135,7 @@ const I18N = {
       entities: 'Sensors', include: 'Areas, floors, labels or devices', title: 'Title', icon: 'Title icon', hours: 'Time window', sensor_type: 'Sensor type', frame: 'Card background',
       row_label: 'Label', name_width: 'Label width', reading_position: 'Current reading position', sort: 'Order of values', show_min_max: 'Min and max', show_mean: 'Average', decimals: 'Decimals', dot_ring_color: 'Ring colour', bar_height: 'Bar height', row_gap: 'Space between rows', hold_to_hide: 'Hold a row to hide it', hidden_opacity: 'Opacity of hidden rows',
       show_scale: 'Scale under the bars', scale_min: 'Bars from', scale_max: 'Bars to', scale_reverse: 'Reverse the bars',
-      show_chart: 'Show chart', min_y_axis: 'Chart from', max_y_axis: 'Chart to', fit_y_data: 'Extend chart to fit data', height: 'Height', period: 'One point per', activity_dot: 'Activity: dot up to', background_climate: 'Heating in the background', background_open: 'Door or window in the background', background_style: 'Shaded areas',
+      show_chart: 'Show chart', min_y_axis: 'Chart from', max_y_axis: 'Chart to', fit_y_data: 'Extend chart to fit data', height: 'Height', period: 'One point per', activity_dot: 'Dot up to', background_climate: 'Heating in the background', background_open: 'Door or window in the background', activity_shading: 'Shading',
       humidity: 'Add humidity to temperature rows', chart_mode: 'Chart starts on', humidity_scale_min: 'Bars from', humidity_scale_max: 'Bars to',
     },
     helpers: {
@@ -165,7 +165,8 @@ const I18N = {
       fit_y_data: 'Off: curves beyond these values are cut off.',
       height: 'Default: the chart decides. 4 section rows = 248 px.',
       period: 'Default: 5 minutes, past 10 days a day, past 90 days a week.',
-      activity_dot: 'Longer times are a pill. Default: 30 min at 24 h, more on longer windows, less on wide cards.',
+      activity_shading: 'For the background and for a row you tap.',
+      activity_dot: 'On the lines under the chart. Longer times are a pill. Default: 30 min at 24 h, more on longer windows, less on wide cards.',
       background_climate: 'Shades the chart while it heats or cools, e.g. the thermostat for the whole house.',
       background_open: 'Shades the chart while it is open or on, e.g. the front door.',
       humidity: 'Many thermometers and thermostats measure humidity as well: this adds it as a second bar per row, with a °C / % switch on the chart. Not needed for a card of humidity sensors only: add those under Sensors, the ranges below apply there too.',
@@ -192,7 +193,8 @@ const I18N = {
       temperature: 'Temperature', humidity: 'Humidity', battery: 'Battery', carbon_dioxide: 'CO2', pm25: 'PM2.5', name: 'Name', icon: 'Icon', both: 'Icon and name', solid: 'Solid', striped: 'Striped',
       end: 'At the end', start: 'Next to the name', lowest: 'Lowest first', highest: 'Highest first', '5minute': '5 minutes', hour: 'Hour', day: 'Day', week: 'Week', month: 'Month',
     },
-    titles: { auto: 'Add sensors by area, floor or label', card: 'Card', rows: 'Rows', chart: 'Chart', humidity: 'Humidity with temperature' },
+    titles: { auto: 'Add sensors by area, floor or label', card: 'Card', rows: 'Rows', chart: 'Chart', activity: 'Activity: heating, doors, windows',
+      activity_about: 'When something heats, cools, is open or on. For one sensor: set its Activity under Sensors. For the whole card, always visible:', humidity: 'Humidity with temperature' },
     types: { carbon_dioxide: 'CO2', pm25: 'PM2.5' }, // else the device class itself
     text: {
       warn: '{names}: not a {type} sensor. One sensor type per card (sensor_type).',
@@ -228,7 +230,7 @@ const I18N = {
       entities: 'Sensoren', include: 'Bereiche, Etagen, Labels oder Geräte', title: 'Titel', icon: 'Titelsymbol', hours: 'Zeitraum', sensor_type: 'Sensortyp', frame: 'Kartenhintergrund',
       row_label: 'Beschriftung', name_width: 'Breite der Beschriftung', reading_position: 'Position aktueller Wert', sort: 'Reihenfolge der Werte', show_min_max: 'Min und Max', show_mean: 'Durchschnitt', decimals: 'Nachkommastellen', dot_ring_color: 'Ringfarbe', bar_height: 'Balkenhöhe', row_gap: 'Abstand der Zeilen', hold_to_hide: 'Zeile halten blendet sie aus', hidden_opacity: 'Deckkraft ausgeblendeter Zeilen',
       show_scale: 'Skala unter den Balken', scale_min: 'Balken von', scale_max: 'Balken bis', scale_reverse: 'Balken umkehren',
-      show_chart: 'Diagramm zeigen', min_y_axis: 'Diagramm von', max_y_axis: 'Diagramm bis', fit_y_data: 'An Daten anpassen', height: 'Höhe', period: 'Ein Punkt pro', activity_dot: 'Aktivität: Punkt bis', background_climate: 'Heizung im Hintergrund', background_open: 'Tür oder Fenster im Hintergrund', background_style: 'Gefärbte Flächen',
+      show_chart: 'Diagramm zeigen', min_y_axis: 'Diagramm von', max_y_axis: 'Diagramm bis', fit_y_data: 'An Daten anpassen', height: 'Höhe', period: 'Ein Punkt pro', activity_dot: 'Punkt bis', background_climate: 'Heizung im Hintergrund', background_open: 'Tür oder Fenster im Hintergrund', activity_shading: 'Färbung',
       humidity: 'Luftfeuchtigkeit in Temperatur-Zeilen', chart_mode: 'Diagramm startet mit', humidity_scale_min: 'Balken von', humidity_scale_max: 'Balken bis',
     },
     helpers: {
@@ -258,7 +260,8 @@ const I18N = {
       fit_y_data: 'Aus: Kurven jenseits dieser Werte werden abgeschnitten.',
       height: 'Standard: das Diagramm entscheidet. 4 Abschnittszeilen = 248 px.',
       period: 'Standard: 5 Minuten, ab 10 Tagen ein Tag, ab 90 Tagen eine Woche.',
-      activity_dot: 'Längere Zeiten sind eine Pille. Standard: 30 min bei 24 h, bei längeren Zeiträumen mehr, auf breiten Karten weniger.',
+      activity_shading: 'Für den Hintergrund und für eine angetippte Zeile.',
+      activity_dot: 'Auf den Linien unter dem Diagramm. Längere Zeiten sind eine Pille. Standard: 30 min bei 24 h, bei längeren Zeiträumen mehr, auf breiten Karten weniger.',
       background_climate: 'Färbt das Diagramm, während sie heizt oder kühlt, z. B. das Thermostat für das ganze Haus.',
       background_open: 'Färbt das Diagramm, solange offen oder an, z. B. die Haustür.',
       humidity: 'Viele Thermometer und Thermostate messen auch Luftfeuchtigkeit: hier kommt sie als zweiter Balken pro Zeile dazu, mit einem °C / %-Schalter am Diagramm. Nicht nötig für eine Karte nur mit Feuchtesensoren: die gehören unter Sensoren, die Bereiche unten gelten auch dort.',
@@ -285,7 +288,8 @@ const I18N = {
       temperature: 'Temperatur', humidity: 'Luftfeuchtigkeit', battery: 'Batterie', icon: 'Symbol', both: 'Symbol und Name', end: 'Am Ende', start: 'Neben dem Namen', solid: 'Einfarbig', striped: 'Gestreift',
       lowest: 'Niedrigster zuerst', highest: 'Höchster zuerst', '5minute': '5 Minuten', hour: 'Stunde', day: 'Tag', week: 'Woche', month: 'Monat',
     },
-    titles: { auto: 'Sensoren nach Bereich, Etage oder Label', card: 'Karte', rows: 'Zeilen', chart: 'Diagramm', humidity: 'Luftfeuchtigkeit zur Temperatur' },
+    titles: { auto: 'Sensoren nach Bereich, Etage oder Label', card: 'Karte', rows: 'Zeilen', chart: 'Diagramm', activity: 'Aktivität: Heizung, Türen, Fenster',
+      activity_about: 'Wann etwas heizt, kühlt, offen oder an ist. Für einen Sensor: unter Sensoren seine Aktivität wählen. Für die ganze Karte, immer sichtbar:', humidity: 'Luftfeuchtigkeit zur Temperatur' },
     types: { temperature: 'Temperatur', humidity: 'Luftfeuchtigkeit', battery: 'Batterie' },
     text: {
       warn: '{names}: kein Sensor vom Typ {type}. Ein Sensortyp pro Karte (sensor_type).',
@@ -336,6 +340,7 @@ const formSchema = (l) => {
   const choice = (...values) => ({ select: { mode: 'dropdown', options: values.map((value) => ({ value, label: tx(l, 'options', value) })) } });
   const grid = (name, ...schema) => ({ type: 'grid', name, schema });
   const fold = (title, icon, ...schema) => ({ type: 'expandable', name: '', title: tx(l, 'titles', title), icon, schema });
+  // only on fields and grids with a name: Home Assistant hides by name, so one without would take all others without along
   const ifChart = (item) => ({ ...item, visible: { field: 'show_chart', operator: 'not_eq', value: false } }), colour = { ui_color: {} }, axis = box({ step: 'any' }, '%');
   const note = { constant: {} }, domains = (...domain) => ({ entity: { filter: { domain } } });
   const rowFields = {
@@ -361,13 +366,13 @@ const formSchema = (l) => {
       field('show_scale', bool, true), field('scale_reverse', bool, false),
       field('scale_min', box({ step: 1 })), field('scale_max', box({ step: 1 })), field('decimals', box({ min: 0, max: 2 })), field('dot_ring_color', colour), field('bar_height', px(4, 16)), field('row_gap', px(0, 30)),
       field('hold_to_hide', bool, true), field('hidden_opacity', percent))),
-    // several grids for the one chart object: activity_dot, which is not in it, sits next to fit_y_data
     fold('chart', 'mdi:chart-line', field('show_chart', bool, true),
-      ifChart(grid('chart', field('min_y_axis', box({ step: 'any' })), field('max_y_axis', box({ step: 'any' })))),
-      grid('', ifChart(grid('chart', field('fit_y_data', bool, false))), ifChart(field('activity_dot', box({ min: 0, max: 1440 }, 'min')))),
-      ifChart(grid('chart', field('height', px(80, 1000)), field('period', choice('5minute', 'hour', 'day', 'week', 'month')))),
-      ifChart(grid('', field('background_climate', domains('climate', 'switch', 'binary_sensor', 'input_boolean')),
-        field('background_open', domains('binary_sensor', 'cover', 'valve', 'switch', 'fan', 'light', 'input_boolean')), field('background_style', choice('solid', 'striped'), 'solid')))),
+      ifChart(grid('chart', field('min_y_axis', box({ step: 'any' })), field('max_y_axis', box({ step: 'any' })))), ifChart(grid('chart', field('fit_y_data', bool, false))),
+      ifChart(grid('chart', field('height', px(80, 1000)), field('period', choice('5minute', 'hour', 'day', 'week', 'month'))))),
+    fold('activity', 'mdi:radiator', field('activity_about', { constant: { value: '', label: tx(l, 'titles', 'activity_about') } }),
+      grid('', ifChart(field('background_climate', domains('climate', 'switch', 'binary_sensor', 'input_boolean'))),
+        ifChart(field('background_open', domains('binary_sensor', 'cover', 'valve', 'switch', 'fan', 'light', 'input_boolean')))),
+      grid('', ifChart(field('activity_shading', choice('solid', 'striped'), 'solid')), ifChart(field('activity_dot', box({ min: 0, max: 1440 }, 'min'))))),
     fold('humidity', 'mdi:water-percent', field('humidity', bool, true), grid('', field('humidity_scale_min', percent), field('humidity_scale_max', percent)),
       grid('humidity_chart', { ...field('min_y_axis', axis, 30), help: 'humidity_min' }, { ...field('max_y_axis', axis, 70), help: 'humidity_max' }),
       grid('', grid('humidity_chart', field('fit_y_data', bool, true)), field('chart_mode', choice('temperature', 'humidity'), 'temperature'))),
@@ -551,7 +556,7 @@ class TempRangeCard extends HTMLElement {
     c.row_gap = gap >= 0 ? Math.min(gap, 200) : undefined;
     c.bar_height = bar > 0 ? Math.min(Math.max(bar, 4), 16) : undefined;
     for (const k of BACKGROUND) c[k] = entityId(config[k]);
-    c.background_style = config.background_style === 'striped' ? 'striped' : 'solid';
+    c.activity_shading = config.activity_shading === 'striped' ? 'striped' : 'solid';
     this._hidden.clear();
     // unusable numbers (the editor allows none) fall back to the default
     for (const k of ['scale_min', 'scale_max', 'humidity_scale_min', 'humidity_scale_max', 'hours', 'decimals', 'activity_dot']) {
@@ -1259,7 +1264,7 @@ class TempRangeCard extends HTMLElement {
           if (last?.[2] === fill && x <= last[1]) { last[0] = Math.min(last[0], x); last[1] = Math.max(last[1], x + w); } else areas.push([x, x + w, fill]);
         }
         const area = ([x, end, fill], opacity) => rect(x, box.y, end - x, box.height, 0, { fill, opacity });
-        if (this._config.background_style !== 'striped') return areas.map((a) => area(a, 0.24));
+        if (this._config.activity_shading !== 'striped') return areas.map((a) => area(a, 0.24));
         // the same diagonals for all areas, cut out by each; those of the second entity run between those of the first, so both stay visible where they meet
         const { step, width, opacity, tint } = STRIPES;
         return areas.flatMap((a) => {

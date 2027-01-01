@@ -228,10 +228,6 @@ Default `stops` (°C): `[[14, '#1c5cab'], [17, '#3987e5'], [19, '#898781'], [21,
 | option | default | |
 |---|---|---|
 | `show_chart` | `true` | `false` hides the chart and the rows' colour swatches |
-| `activity_dot` | 30 on a 24 h window, less on a wide card | minutes: shorter times on the [activity strip](#activity-strip) show as a dot, longer ones as a pill |
-| `background_climate` | – | thermostat, or the switch of a boiler: the chart is [shaded](EXAMPLES.md#one-thermostat-for-the-whole-house) while it heats (red) or cools (blue) |
-| `background_open` | – | door, window or switch: the chart is shaded grey while it is open or on |
-| `background_style` | `solid` | `striped`: diagonal stripes in the same colours, also for a row you tap |
 | `chart` | – | options for Home Assistant's [`statistics-graph`](https://www.home-assistant.io/dashboards/statistics-graph/): `min_y_axis`, `max_y_axis`, `fit_y_data`, `period`, plus `height` (px or CSS length; [activity lines](#activity-strip) are added to it). Its other options, such as `chart_type`, are *YAML only* |
 
 ### Humidity
@@ -256,6 +252,15 @@ A line under the chart for every row with an `activity_entity`. The marks are re
 | `cover`, `valve` | open, opening, closing |
 | `binary_sensor`, `switch`, `input_boolean`, `light`, `fan` | on (a window or door sensor: open) |
 | anything else | the row's `activity_state` |
+
+For the whole card (a row's own options are under [Sensors](#sensors)):
+
+| option | default | |
+|---|---|---|
+| `background_climate` | – | thermostat, or the switch of a boiler: the chart is [shaded](EXAMPLES.md#one-thermostat-for-the-whole-house) while it heats (red) or cools (blue) |
+| `background_open` | – | door, window or switch: the chart is shaded grey while it is open or on |
+| `activity_shading` | `solid` | `striped`: the times behind the curves as diagonal stripes, always visible or after a tap |
+| `activity_dot` | 30 on a 24 h window, less on a wide card | minutes: shorter times on the lines show as a dot, longer ones as a pill |
 
 - **Tap** a line or the row's name for its times behind the curve and their total. The rest of the row opens the sensor.
 - **Without a tap:** `background_climate` and `background_open` show one thermostat and one door or window behind all curves, all the time ([example](EXAMPLES.md#one-thermostat-for-the-whole-house)). They need no row of their own; while a row is picked, its times take their place.

@@ -103,7 +103,7 @@ const api = async (route, body, form) => {
   if (strips) {
     await behind('heating and an open window behind the curves');
     // striped: gaps in the colour (soft edges count as coloured), nothing beside it; and solid again
-    const style = (v) => page.evaluate((background_style) => { const c = cards()[4]; c.setConfig({ ...c._config, background_style }); }, v), half = (share) => share > 0.3 && share < 0.85;
+    const style = (v) => page.evaluate((activity_shading) => { const c = cards()[4]; c.setConfig({ ...c._config, activity_shading }); }, v), half = (share) => share > 0.3 && share < 0.85;
     await style('striped');
     await behind('the same in stripes', (v) => !!v && half(v.heating.red) && v.between.any < 0.3 && v.open.red < 0.1 && half(v.open.any));
     if (process.env.TRC_SHOT) await page.locator('temp-range-card').nth(4).screenshot({ path: process.env.TRC_SHOT });
@@ -408,6 +408,11 @@ const api = async (route, body, form) => {
   await sleep(500);
   await save();
   check('a sensor changed in its dialog', same(await stored(), { ...after, show_min_max: true, entities: [{ entity: id, name: 'Lounge', activity_ignore: 1.5 }, before.entities[1]] }), JSON.stringify(await stored()));
+  await open(); // not saved
+  await flip('show_chart');
+  await sleep(500);
+  const lost = await page.evaluate(() => ['include', 'title', 'row_label', 'activity_about', 'humidity'].filter((n) => !all('ha-selector').some((x) => x.name === n)));
+  check('editor without a chart: all sections stay', !lost.length, lost.join(', '));
   const ours = errors.filter((e) => /temp-range-card/.test(e));
   check('no errors from the card in the editor', !ours.length, `\n${ours.join('\n')}`);
   console.log(failed ? `CARD: ${failed} failed` : 'all ok');
