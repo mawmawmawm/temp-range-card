@@ -302,6 +302,7 @@ const rows = [{ entity: 'sensor.living', color: '#111111', activity_entity: 'cli
   await behind('short times side by side', { background_climate: 'switch.relay' });
   const both = { background_climate: 'climate.living', background_open: 'binary_sensor.window' };
   await behind('striped', { ...both, activity_shading: 'striped' });
+  await behind("striped, the door's row picked: its stripes stay in place", { ...both, activity_shading: 'striped', entities: [{ entity: 'sensor.office', activity_entity: both.background_open }] }, () => names(c)[0].click());
   await behind('striped, a row picked', { ...mixed, activity_shading: 'striped' }, () => names(c)[0].click());
   await behind('an unknown style is solid', { ...both, activity_shading: 'dots' });
   const same2 = async (version) => { asked = []; c = await make({ entities: bare, background_climate: 'climate.living' }, { ...hass, config: { version } }); const n = asked.length; c.remove(); return n; };

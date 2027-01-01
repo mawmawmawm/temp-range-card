@@ -1258,7 +1258,7 @@ class TempRangeCard extends HTMLElement {
     const back = picked == null ? this._background() : [rows[picked]];
     const drawBack = (params, api) => {
       const box = params.coordSys;
-      return group(back.flatMap(({ r, runs }, n) => {
+      return group(back.flatMap(({ r, runs }) => {
         const areas = []; // [from, to, colour]; short times are drawn wider than they are: joined where they meet, two on top of each other would be darker
         for (const run of runs) {
           const at = span(api, box, run, 3);
@@ -1268,11 +1268,11 @@ class TempRangeCard extends HTMLElement {
         }
         const area = ([x, end, fill], opacity) => rect(x, box.y, end - x, box.height, 0, { fill, opacity });
         if (this._config.activity_shading !== 'striped') return areas.map((a) => area(a, 0.24));
-        // the same diagonals for all areas, cut out by each; those of the second entity run between those of the first, so both stay visible where they meet
-        const { step, width, opacity, tint } = STRIPES;
+        // the same diagonals for all areas, cut out by each; those of background_open run between the others, so both stay visible where they meet; also when its row is picked, else they would jump
+        const { step, width, opacity, tint } = STRIPES, shift = r.activity_entity === this._config.background_open ? step / 2 : 0;
         return areas.flatMap((a) => {
           const [x, end, stroke] = a; let lines = '';
-          for (let at = box.x + (n * step) / 2 + step * Math.floor((x - box.x) / step - 1); at < end + box.height + step; at += step) lines += `M${at} ${box.y}l${-box.height} ${box.height}`;
+          for (let at = box.x + shift + step * Math.floor((x - box.x) / step - 1); at < end + box.height + step; at += step) lines += `M${at} ${box.y}l${-box.height} ${box.height}`;
           return [area(a, tint), { type: 'path', shape: { pathData: lines }, style: { fill: 'none', stroke, lineWidth: width, opacity }, clipPath: { type: 'rect', shape: { x, y: box.y, width: end - x, height: box.height } } }];
         });
       }));
