@@ -10,5 +10,7 @@ numeric strings as positions     | accepted | img: false | raw stop text: false 
 low to high                      | accepted | img: false | raw stop text: false | segs: rgb(128,131,133), rgb(137,135,129) 8.3%, rgb(198,47,47) 91.7%, rgb(198,47,47) / rgb(28,92,171), rgb(28,92,171) 33.3%, rgb(83,114,150)
 the same, any order              | accepted | img: false | raw stop text: false | segs: rgb(128,131,133), rgb(137,135,129) 8.3%, rgb(198,47,47) 91.7%, rgb(198,47,47) / rgb(28,92,171), rgb(28,92,171) 33.3%, rgb(83,114,150)
 the same value twice             | accepted | img: false | raw stop text: false | segs: rgb(174,82,80), rgb(198,47,47) 50%, rgb(198,47,47) / rgb(28,92,171), rgb(28,92,171) 55.6%, rgb(137,135,129) 55.6%, rgb(153,112,107)
+humidity, default stops:  82 % (now wet) | 55 % (now) | 30 % (now dry)
+humidity, own stops:      82 % (now, rgb(198, 47, 47)) | 55 % (now) | 30 % (now)
 pwned: false
-expect: evil, names, missing, non-number, not a list, empty -> rejected; hex forms and numeric strings accepted; any order gives the colours of low to high, the same value twice a hard edge; never img, raw stop text or pwned
+expect: evil, names, missing, non-number, not a list, empty -> rejected; hex forms and numeric strings accepted; any order gives the colours of low to high, the same value twice a hard edge; humidity with its own stops: no wet or dry, 82 % in their red, grey stays uncoloured; never img, raw stop text or pwned

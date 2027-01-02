@@ -11,6 +11,9 @@ All notable changes to the Temperature Range Card. Versions follow [semantic ver
 
 ### Fixed
 - [Activity strip](README.md#activity-strip): short times close together no longer leave darker stripes behind the curve of a picked row.
+- Humidity cards with their own `stops`: the reading has the colour of the bar, no longer blue or amber by the comfort band.
+- The comfort band shows in every theme, also where `divider-color` is the colour of the page.
+- A dot at the end of the bar no longer touches the minimum or maximum next to it.
 
 ### Editor
 - New section Activity: Heating in the background, Door or window in the background, Shading, and Dot up to (was under Chart).

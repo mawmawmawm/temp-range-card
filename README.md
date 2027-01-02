@@ -240,7 +240,7 @@ The second bar of a temperature row: from the humidity sensor on the same device
 | `chart_mode` | `temperature` | the chart shown first, `temperature` or `humidity`; after that each device remembers the last switch |
 | `humidity_scale_min`, `humidity_scale_max` | 30–70 %, widened to the data | humidity scale |
 | `humidity_chart` | `min_y_axis: 30`, `max_y_axis: 70`, `fit_y_data: true` | `statistics-graph` options for the % chart; anything not set (period, height, …) comes from `chart` |
-| `humidity_comfort` | `[40, 60]` | shaded band; below it the reading turns amber, above it blue (*YAML only*) |
+| `humidity_comfort` | `[40, 60]` | shaded band; below it the reading turns amber, above it blue; on a humidity card with `stops` it takes their colour (*YAML only*) |
 
 ### Activity strip
 

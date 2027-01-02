@@ -32,7 +32,14 @@ const cases = {
       console.log(k.padEnd(32), '| accepted | img:', !!card.shadowRoot.querySelector('img'), '| raw stop text:', html.includes('onerror') || html.includes('blue'), '| segs:', segs.join(' / '));
     } catch (e) { console.log(k.padEnd(32), '| rejected:', e.message); }
   }
+  // a humidity card: with stops of its own the reading has the bar's colour, without them that of the comfort band
+  const damp = { states: Object.fromEntries([['sensor.a', 82], ['sensor.b', 55], ['sensor.c', 30]].map(([id, v]) => [id, { ...t(id, v), attributes: { ...t(id, v).attributes, unit_of_measurement: '%', device_class: 'humidity' } }])), callWS: async () => ({ min: 30, max: 90 }) };
+  for (const stops of [undefined, [[70, '#898781'], [70, '#d08a2e'], [80, '#c62f2f']]]) {
+    const card = w.document.createElement('temp-range-card'); w.document.body.appendChild(card);
+    card.setConfig({ entities: Object.keys(damp.states), sensor_type: 'humidity', stops }); card.hass = damp; await settle();
+    console.log(`humidity, ${stops ? 'own' : 'default'} stops:`.padEnd(25), [...card.shadowRoot.querySelectorAll('.now')].map((n) => `${n.textContent} (${n.className}${n.style.color ? `, ${n.style.color}` : ''})`).join(' | '));
+  }
   console.log('pwned:', !!w.pwned);
-  console.log('expect: evil, names, missing, non-number, not a list, empty -> rejected; hex forms and numeric strings accepted; any order gives the colours of low to high, the same value twice a hard edge; never img, raw stop text or pwned');
+  console.log('expect: evil, names, missing, non-number, not a list, empty -> rejected; hex forms and numeric strings accepted; any order gives the colours of low to high, the same value twice a hard edge; humidity with its own stops: no wet or dry, 82 % in their red, grey stays uncoloured; never img, raw stop text or pwned');
   process.exit(0);
 })();

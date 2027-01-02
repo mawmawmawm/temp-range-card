@@ -425,6 +425,8 @@ const STYLE = `
   .mn, .mx, .now { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--secondary-text-color); }
   .mn, .now, .flip .mx { text-align: right; }
   .flip .mn { text-align: left; }
+  .mn, .flip .mx { padding: 0 3px 0 0; } /* a dot at the very end of the bar fills the column gap */
+  .mx, .flip .mn { padding: 0 0 0 3px; }
   .now { font-size: 15px; font-weight: 600; color: var(--primary-text-color); }
   .bar { position: relative; height: var(--_bar); border-radius: calc(var(--_bar) / 2); background: var(--secondary-background-color); }
   .tick { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -0.5px; }
@@ -451,7 +453,7 @@ const STYLE = `
   .bars { display: flex; flex-direction: column; gap: 5px; }
   .hbar { --_dot: calc(var(--_hbar) / 2 + 4px); position: relative; height: var(--_hbar); border-radius: calc(var(--_hbar) / 2); background: var(--secondary-background-color); }
   .bar.none, .hbar.none { visibility: hidden; }
-  .hbar .band, .bar .band { position: absolute; top: -1px; bottom: -1px; margin-left: -0.5px; padding-right: 1px; background: var(--divider-color); } /* as far as the ticks at its ends */
+  .hbar .band, .bar .band { position: absolute; top: -1px; bottom: -1px; margin-left: -0.5px; padding-right: 1px; background: var(--primary-text-color); opacity: 0.12; } /* as far as the ticks at its ends; not --divider-color, which can be the page's own colour */
   .band.first { margin-left: 0; border-radius: calc(var(--_bar) / 2) 0 0 calc(var(--_bar) / 2); }
   .band.last { padding-right: 0; border-radius: 0 calc(var(--_bar) / 2) calc(var(--_bar) / 2) 0; }
   .band.first.last { border-radius: calc(var(--_bar) / 2); }
@@ -1473,8 +1475,9 @@ class TempRangeCard extends HTMLElement {
     const inBar = (S, col, x, color) => (S.band ? comfort(S.ends(...band)) : '')
       + this._seg(S, col, x.mn, x.mx, color) + (x.now !== null ? dot(S.pos(x.now), x.now < S.lo || x.now > S.hi) : '');
     const wetness = (v) => (v === null ? '' : v < band[0] ? ' dry' : v > band[1] ? ' wet' : '');
-    // presets: the reading takes the bar colour once it leaves neutral grey (a battery's range can be a sliver)
-    const tint = (v) => { const t = P && v !== null ? colorAt(stops, v) : null; return t && t !== rgb('#898781') ? ` style="color:${t}"` : ''; };
+    // presets, and humidity with its own stops: the reading takes the bar colour once it leaves neutral grey (a battery's range can be a sliver)
+    const ownStops = isHum && !!c.stops;
+    const tint = (v) => { const t = (P || ownStops) && v !== null ? colorAt(stops, v) : null; return t && t !== rgb('#898781') ? ` style="color:${t}"` : ''; };
 
     const start = c.reading_position === 'start', bare = c.show_min_max === false, flip = c.scale_reverse === true, strip = !!this._strips[this._mode]; // names pick their row only while the chart shows a strip
     // the mean's number stands right of its mark, left past 60 %; all of them left when one has to and all have the room
@@ -1499,7 +1502,7 @@ class TempRangeCard extends HTMLElement {
         }
         bars = `<div class="bars">${bars}${hbar}</div>`;
       }
-      const nowDiv = `<div class="now${isHum && !off ? wetness(now) : ''}"${off ? '' : tint(now)}>${nowCell}</div>`;
+      const nowDiv = `<div class="now${isHum && !ownStops && !off ? wetness(now) : ''}"${off ? '' : tint(now)}>${nowCell}</div>`;
       return `<div class="row${active && this._pick === i ? ' me' : ''}${gone ? ' off' : ''}" data-entity="${esc(id)}">`
         + this._label(r, name, active ? [say, ...this._totals(r).map((t) => `${t.label} ${t.amount}`)].join(', ') : say, active ? i : null) + (start ? nowDiv : '')
         + (bare ? bars : turn([`<div class="mn">${mn}</div>`, `<div class="mx">${mx}</div>`], flip).join(bars)) + `${start ? '' : nowDiv}</div>`;
